@@ -1,0 +1,15 @@
+[project]
+name = "seenly"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn[standard]", "pymysql", "bcrypt", "cryptography", "httpx",
+  "pypdf", "apscheduler<4", "pywebpush", "python-multipart", "itsdangerous",
+  "tzdata; sys_platform == 'win32'",  # Windows has no system time zone database for zoneinfo
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["seenly", "seenly.routes"]

@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pymysql
+bcrypt
+cryptography
+httpx
+pypdf
+apscheduler<4
+pywebpush
+python-multipart
+itsdangerous
+
+[test]
+pytest
