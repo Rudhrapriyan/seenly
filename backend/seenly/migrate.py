@@ -40,3 +40,47 @@ def _v17(c):
             cur.execute("UPDATE students SET old_ref_code=ref_code, ref_code=%s WHERE user_id=%s", (code, r["user_id"]))
 
 
+def migrate(seed=config.DEV):
+    found = {}
+    for d in ["migration"] + (["seed"] if seed else []):
+        for f in (ROOT / d).glob("V*__*.sql"):
+            v, desc = f.stem[1:].split("__", 1)
+            found[v.replace("_", ".")] = (desc.replace("_", " "), f)
+    found["17"] = ("Ref codes without phone", None)
+    c = db.connect(multi=True)
+    try:
+        with c.cursor() as cur:
+            cur.execute(HISTORY)
+            # Same as the Java app's repair(): drop failed rows so a fixed migration can re-run.
+            cur.execute("DELETE FROM flyway_schema_history WHERE success=0")
+            cur.execute("SELECT version FROM flyway_schema_history WHERE version IS NOT NULL")
+            done = {r["version"] for r in cur.fetchall()}
+            cur.execute("SELECT COALESCE(MAX(installed_rank),0) m FROM flyway_schema_history")
+            rank = cur.fetchone()["m"]
+        for v in sorted(found, key=_version_key):
+            if v in done:
+                continue
+            desc, f = found[v]
+            if f is None:
+                _v17(c)
+                kind, script, checksum = "JDBC", "db.migration.V17__Ref_codes_without_phone", None
+            else:
+                sql = f.read_text(encoding="utf-8")
+                with c.cursor() as cur:
+                    cur.execute(sql)
+                    while cur.nextset():
+                        pass
+                kind, script = "SQL", f.name
+                checksum = zlib.crc32(sql.encode()) - (1 << 32 if zlib.crc32(sql.encode()) >= 1 << 31 else 0)
+            rank += 1
+            with c.cursor() as cur:
+                cur.execute("INSERT INTO flyway_schema_history (installed_rank, version, description, type, script, checksum,"
+                            " installed_by, execution_time, success) VALUES (%s,%s,%s,%s,%s,%s,'seenly-py',0,1)",
+                            (rank, v, desc, kind, script, checksum))
+            print(f"migrated V{v} {desc}")
+    finally:
+        c.close()
+
+
+if __name__ == "__main__":
+    migrate()
