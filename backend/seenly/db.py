@@ -62,3 +62,8 @@ def _cur(sql, params):
     return cur
 
 
+def rows(sql, *params):
+    with _cur(sql, params) as cur:
+        return list(cur.fetchall())
+
+
