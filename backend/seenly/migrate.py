@@ -1,0 +1,22 @@
+"""Flyway-compatible migrations. Reads and writes flyway_schema_history, so a database the Java app already
+migrated is left alone, and a database this app migrated can be handed back to the Java app.
+Runs db/migration (+ db/seed in dev) in version order; V17 was a Java migration and is ported below."""
+import pathlib
+import re
+import zlib
+
+from . import config, db
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "db"
+
+HISTORY = """CREATE TABLE IF NOT EXISTS flyway_schema_history (
+  installed_rank INT NOT NULL PRIMARY KEY, version VARCHAR(50), description VARCHAR(200) NOT NULL,
+  type VARCHAR(20) NOT NULL, script VARCHAR(1000) NOT NULL, checksum INT, installed_by VARCHAR(100) NOT NULL,
+  installed_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, execution_time INT NOT NULL, success TINYINT(1) NOT NULL,
+  KEY flyway_schema_history_s_idx (success))"""
+
+
+def _version_key(v):
+    return tuple(int(p) for p in v.split("."))
+
+
