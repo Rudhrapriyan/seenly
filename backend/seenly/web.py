@@ -41,3 +41,9 @@ def failed(request: Request):
     request.state.failed = True
 
 
+def ip(request: Request):
+    return request.client.host if request.client else None
+
+
+# ---------- passwords and the logged-in user ----------
+
