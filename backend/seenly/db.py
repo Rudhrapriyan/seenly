@@ -36,3 +36,11 @@ class Cursor(pymysql.cursors.DictCursor):
         super()._do_get_result()
 
 
+def connect(database=None, multi=False):
+    return pymysql.connect(**{**config.DB, **({"database": database} if database else {})}, autocommit=True,
+                           charset="utf8mb4", cursorclass=Cursor,
+                           init_command="SET time_zone='+05:30'",  # every time in the app is IST, like the Java pool
+                           # FOUND_ROWS: an UPDATE reports matched rows, like the Java driver, not only changed ones.
+                           client_flag=CLIENT.FOUND_ROWS | (CLIENT.MULTI_STATEMENTS if multi else 0))
+
+
