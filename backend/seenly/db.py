@@ -78,3 +78,8 @@ def val(sql, *params):
     return None if r is None else next(iter(r.values()))
 
 
+def col(sql, *params):
+    """First column of every row."""
+    return [next(iter(r.values())) for r in rows(sql, *params)]
+
+
