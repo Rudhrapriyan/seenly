@@ -101,3 +101,10 @@ def me_or_none(request: Request):
     return current_user(request)
 
 
+def me(request: Request):
+    u = current_user(request)
+    if not u:
+        raise HTTPException(401, {"redirect": "/login"})
+    return u
+
+
