@@ -89,3 +89,20 @@ def run(sql, *params):
         return cur.lastrowid or cur.rowcount
 
 
+@contextlib.contextmanager
+def tx():
+    """Everything inside runs in one transaction on this thread's connection (Spring's @Transactional)."""
+    c = conn()
+    if getattr(_local, "in_tx", False):
+        yield
+        return
+    _local.in_tx = True
+    c.begin()
+    try:
+        yield
+        c.commit()
+    except BaseException:
+        c.rollback()
+        raise
+    finally:
+        _local.in_tx = False
