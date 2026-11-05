@@ -56,3 +56,9 @@ def conn():
     return c
 
 
+def _cur(sql, params):
+    cur = conn().cursor()
+    cur.execute(sql, params if params else None)
+    return cur
+
+
