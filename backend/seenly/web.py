@@ -47,3 +47,8 @@ def ip(request: Request):
 
 # ---------- passwords and the logged-in user ----------
 
+def hash_password(pw: str) -> str:
+    # $2a$ like Spring's BCryptPasswordEncoder, so the Java app can read hashes written here.
+    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt(10, prefix=b"2a")).decode()
+
+
