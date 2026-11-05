@@ -1,0 +1,33 @@
+"""Shared web plumbing: the logged-in user, permissions (Perms.java), rate limits and the Guard filter
+(Security.java), the activity-log middleware, and the error/redirect conventions every route uses.
+
+Conventions for routes (all under /api, same paths as the Java app):
+- GET page handlers return the page's model as a dict (what Thymeleaf got as model attributes).
+- POST handlers take Form(...) fields like Java's @RequestParam and return go("/next/page", ok="Saved.")
+  (the Java "redirect:" + flash attributes). raise Problem("message") is Java's IllegalArgumentException:
+  the form stays put and shows the message.
+"""
+import hashlib
+import json
+import time
+from collections import defaultdict, deque
+from threading import Lock
+from urllib.parse import parse_qs
+
+import bcrypt
+import pymysql
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
+from itsdangerous import BadSignature, TimestampSigner
+
+from . import activity, config, db
+
+MODULES = ["enquiries", "students", "plans", "payments", "posts", "referrals", "settings"]
+REMEMBER = "sync_remember"
+REMEMBER_AGE = 30 * 24 * 3600
+
+
+class Problem(Exception):
+    """A rule the user broke: shown as a message on the form they sent (Java's IllegalArgumentException)."""
+
+
