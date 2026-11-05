@@ -20,3 +20,9 @@ def _version_key(v):
     return tuple(int(p) for p in v.split("."))
 
 
+def _ref_base(name, user_id):
+    """Payments.refBase as it was when V17 ran. Copied, not called: a migration must give the same result forever."""
+    first = re.sub(r"[^A-Z]", "", name.strip().split()[0].upper()) if name.strip() else ""
+    return (first or "SEENLY") + str((user_id * 7919 + 4271) % 9000 + 1000)
+
+
