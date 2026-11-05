@@ -72,3 +72,28 @@ def remember_value(user):
 USER_SQL = "SELECT id, email, password_hash, role, name, active, email_verified_at IS NOT NULL verified, hidden_tabs FROM users WHERE "
 
 
+def current_user(request: Request):
+    """The logged-in user (dict) or None. Deactivation takes effect on the next request, not the next login."""
+    if hasattr(request.state, "me"):
+        return request.state.me
+    me = None
+    uid = request.session.get("uid")
+    if uid:
+        me = db.row(USER_SQL + "id=%s", uid)
+    elif request.cookies.get(REMEMBER):
+        try:
+            rid, fp = _signer().unsign(request.cookies[REMEMBER], max_age=REMEMBER_AGE).decode().split(":")
+            u = db.row(USER_SQL + "id=%s", int(rid))
+            if u and fp == _fingerprint(u) and u["active"] and u["password_hash"]:
+                me, request.session["uid"] = u, u["id"]
+        except (BadSignature, ValueError):
+            pass
+    if me and not (me["active"] and me["password_hash"]):
+        request.session.clear()
+        raise HTTPException(401, {"redirect": "/login?disabled"})
+    if me:
+        me["admin"] = me["role"] == "admin"
+    request.state.me = me
+    return me
+
+
