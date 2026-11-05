@@ -20,3 +20,15 @@ def encrypt(plain: str) -> str:
     return base64.b64encode(iv + _key().encrypt(iv, plain.encode(), None)).decode()
 
 
+def decrypt(stored: str) -> str:
+    try:
+        raw = base64.b64decode(stored)
+        return _key().decrypt(raw[:12], raw[12:], None).decode()
+    except Exception as e:
+        raise RuntimeError("Could not decrypt the stored key (was SEENLY_ENC_KEY changed?)") from e
+
+
+if __name__ == "__main__":
+    config.ENC_KEY = base64.b64encode(b"k" * 32).decode()
+    assert decrypt(encrypt("hello ₹")) == "hello ₹"
+    print("ok")
