@@ -72,3 +72,9 @@ def row(sql, *params):
         return cur.fetchone()
 
 
+def val(sql, *params):
+    """First column of the first row, or None."""
+    r = row(sql, *params)
+    return None if r is None else next(iter(r.values()))
+
+
