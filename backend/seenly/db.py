@@ -44,3 +44,15 @@ def connect(database=None, multi=False):
                            client_flag=CLIENT.FOUND_ROWS | (CLIENT.MULTI_STATEMENTS if multi else 0))
 
 
+def conn():
+    c = getattr(_local, "conn", None)
+    if c is None or not c.open:
+        c = _local.conn = connect()
+    else:
+        try:
+            c.ping()
+        except pymysql.err.Error:  # the server dropped it (idle timeout, restart): open a fresh one
+            c = _local.conn = connect()
+    return c
+
+
