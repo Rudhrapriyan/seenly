@@ -97,3 +97,7 @@ def current_user(request: Request):
     return me
 
 
+def me_or_none(request: Request):
+    return current_user(request)
+
+
