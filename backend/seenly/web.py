@@ -52,3 +52,7 @@ def hash_password(pw: str) -> str:
     return bcrypt.hashpw(pw.encode(), bcrypt.gensalt(10, prefix=b"2a")).decode()
 
 
+def check_password(pw: str, h: str | None) -> bool:
+    return bool(h) and bcrypt.checkpw(pw.encode(), h.encode())
+
+
