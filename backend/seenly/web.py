@@ -56,3 +56,7 @@ def check_password(pw: str, h: str | None) -> bool:
     return bool(h) and bcrypt.checkpw(pw.encode(), h.encode())
 
 
+def _signer():
+    return TimestampSigner(config.ENC_KEY or "dev", salt="remember")
+
+
