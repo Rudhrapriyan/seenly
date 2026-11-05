@@ -1,0 +1,38 @@
+"""Raw SQL helpers, the Python twin of Spring's JdbcClient.
+
+One connection per thread (FastAPI runs sync handlers in a thread pool), autocommit on.
+Placeholders are pymysql's: %s (positional) or %(name)s; a literal % in SQL is written %%.
+Lists/tuples as params expand for IN (%s).
+ponytail: thread-local connections instead of a pool; fine for one small server.
+"""
+import contextlib
+import threading
+
+import pymysql
+from pymysql.constants import CLIENT
+
+from . import config
+
+_local = threading.local()
+_INT = {pymysql.constants.FIELD_TYPE.TINY, pymysql.constants.FIELD_TYPE.LONG, pymysql.constants.FIELD_TYPE.LONGLONG}
+
+
+class Cursor(pymysql.cursors.DictCursor):
+    """Rows as dicts, with one-digit integer columns as True/False: TINYINT(1) flags and expressions like EXISTS(...) or
+    `x IS NULL`, which Java read with getBoolean. Without this React prints a stray "0" for {flag && ...}."""
+
+    def _conv_row(self, row):
+        r = super()._conv_row(row)
+        flags = getattr(self, "_flags", None)
+        if flags is None:
+            flags = self._flags = [d[0] for d in self.description or () if d[1] in _INT and d[3] == 1]
+        for k in flags:
+            if r[k] is not None:
+                r[k] = bool(r[k])
+        return r
+
+    def _do_get_result(self):
+        self._flags = None
+        super()._do_get_result()
+
+
