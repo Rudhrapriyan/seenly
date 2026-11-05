@@ -36,3 +36,8 @@ def go(path, **flash):
     return {"redirect": path, **flash}
 
 
+def failed(request: Request):
+    """Mark a POST as failed so it stays out of the activity log (Java's req.setAttribute("failed", true))."""
+    request.state.failed = True
+
+
