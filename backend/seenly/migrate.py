@@ -26,3 +26,17 @@ def _ref_base(name, user_id):
     return (first or "SEENLY") + str((user_id * 7919 + 4271) % 9000 + 1000)
 
 
+def _v17(c):
+    with c.cursor() as cur:
+        cur.execute("SELECT ref_code FROM students")
+        taken = {r["ref_code"] for r in cur.fetchall()}
+        cur.execute("SELECT s.user_id, u.name, s.ref_code FROM students s JOIN users u ON u.id=s.user_id ORDER BY s.user_id")
+        for r in cur.fetchall():
+            base = code = _ref_base(r["name"], r["user_id"])
+            n = 2
+            while code in taken:
+                code, n = base + str(n), n + 1
+            taken.add(code)
+            cur.execute("UPDATE students SET old_ref_code=ref_code, ref_code=%s WHERE user_id=%s", (code, r["user_id"]))
+
+
