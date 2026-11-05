@@ -83,3 +83,9 @@ def col(sql, *params):
     return [next(iter(r.values())) for r in rows(sql, *params)]
 
 
+def run(sql, *params):
+    """INSERT/UPDATE/DELETE. Returns lastrowid for an insert that made one, else rowcount."""
+    with _cur(sql, params) as cur:
+        return cur.lastrowid or cur.rowcount
+
+
