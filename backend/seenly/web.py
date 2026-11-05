@@ -60,3 +60,7 @@ def _signer():
     return TimestampSigner(config.ENC_KEY or "dev", salt="remember")
 
 
+def _fingerprint(user):
+    return hashlib.sha256((user["password_hash"] or "").encode()).hexdigest()[:16]
+
+
