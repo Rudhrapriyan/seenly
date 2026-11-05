@@ -64,3 +64,11 @@ def _fingerprint(user):
     return hashlib.sha256((user["password_hash"] or "").encode()).hexdigest()[:16]
 
 
+def remember_value(user):
+    # Tied to the password hash, so changing the password logs out every device.
+    return _signer().sign(f"{user['id']}:{_fingerprint(user)}").decode()
+
+
+USER_SQL = "SELECT id, email, password_hash, role, name, active, email_verified_at IS NOT NULL verified, hidden_tabs FROM users WHERE "
+
+
