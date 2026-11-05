@@ -31,3 +31,8 @@ class Problem(Exception):
     """A rule the user broke: shown as a message on the form they sent (Java's IllegalArgumentException)."""
 
 
+def go(path, **flash):
+    """Java's "redirect:path" with flash attributes (ok=..., error=..., anything else the next page shows)."""
+    return {"redirect": path, **flash}
+
+
