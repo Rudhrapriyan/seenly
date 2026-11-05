@@ -15,3 +15,8 @@ def _key():
     return AESGCM(raw)
 
 
+def encrypt(plain: str) -> str:
+    iv = os.urandom(12)
+    return base64.b64encode(iv + _key().encrypt(iv, plain.encode(), None)).decode()
+
+
