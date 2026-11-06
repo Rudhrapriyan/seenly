@@ -31,3 +31,16 @@ p{margin:0 0 1em}
 .small{font-size:.92rem}
 .num{font-variant-numeric:tabular-nums}
 
+/* buttons */
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r-s);
+  border:2px solid var(--ink);background:var(--ink);color:#fff;font:600 1rem/1 var(--body);text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .12s ease-out,background .15s}
+.btn:active,button:active{transform:translateY(1px)}
+.btn.hl,button.hl{background:var(--hl);border-color:var(--ink);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.hl:hover,button.hl:hover{background:#ffd60a}
+.btn.ghost,button.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover,button.ghost:hover{background:var(--page)}
+button.go{background:var(--go);border-color:var(--go)}
+button.stop,button.danger{background:var(--stop);border-color:var(--stop)}
+.btn.sm,button.sm{min-height:38px;padding:0 14px;font-size:.92rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+
