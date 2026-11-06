@@ -144,3 +144,13 @@ def can(u, module, edit=False):
     return lv == "edit" if edit else lv != "none"
 
 
+def need(module, edit=False):
+    def check(request: Request):
+        u = me(request)
+        if u["role"] == "student" or not can(u, module, edit):
+            raise HTTPException(403, "You don't have access to this section.")
+        request.state.perm = module
+        return u
+    return check
+
+
