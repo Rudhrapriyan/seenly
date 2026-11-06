@@ -117,3 +117,11 @@ def student(request: Request):
 
 # ---------- permissions (Perms.java) ----------
 
+def level(u, module):
+    if not u:
+        return "none"
+    if u["admin"]:
+        return "edit"
+    return db.val("SELECT level FROM permissions WHERE user_id=%s AND module=%s", u["id"], module) or "none"
+
+
