@@ -53,3 +53,21 @@ def describe(params):
                      if v is not None and not SECRET.match(k))
 
 
+def recent(user=None):
+    """The Activity page: everyone's actions except admins', newest first, optionally one person's."""
+    # ponytail: UNION sorted by created_at scans both tables; add an index on created_at if this page gets slow.
+    out = db.rows(f"""
+        SELECT a.*, u.name, su.name student FROM (
+          SELECT id, user_id, action, entity, entity_id, student_id, detail, ip, created_at FROM audit_log
+            WHERE action NOT IN ('sendMessage','reply','markUnread')
+          UNION ALL
+          SELECT id, IF(from_client, student_id, sender_id), IF(from_client, 'sendMessage', 'reply'), 'messages', id, student_id,
+            LEFT(body, 300), NULL, created_at FROM messages WHERE batch_id IS NULL
+        ) a LEFT JOIN users u ON u.id=a.user_id LEFT JOIN users su ON su.id=a.student_id
+        WHERE (%s IS NULL OR a.user_id=%s) AND {NOT_ADMIN}
+        ORDER BY a.created_at DESC, a.id DESC LIMIT 500""", user, user)
+    for r in out:
+        r["label"] = label(r["action"])
+    return out
+
+
