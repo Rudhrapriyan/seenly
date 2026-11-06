@@ -71,3 +71,11 @@ def recent(user=None):
     return out
 
 
+def for_student(student_id, skip, offset, limit):
+    """One page of a student's log, newest first, leaving out the given actions in SQL so they don't use up the page."""
+    out = db.rows(f"""SELECT a.*, u.name actor, u.role actor_role FROM audit_log a LEFT JOIN users u ON u.id=a.user_id
+        WHERE a.student_id=%s AND a.action NOT IN %s AND {NOT_ADMIN}
+        ORDER BY a.id DESC LIMIT %s OFFSET %s""", student_id, tuple(skip) or ("",), limit, offset)
+    for r in out:
+        r["label"] = label(r["action"])
+    return out
