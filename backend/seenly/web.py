@@ -130,3 +130,17 @@ def levels(user_id, admin):
     return {m: "edit" if admin else found.get(m, "none") for m in MODULES}
 
 
+def can(u, module, edit=False):
+    """module "*" = any active staff user; "users" = admin only (never grantable)."""
+    if not u:
+        return False
+    if u["admin"]:
+        return True
+    if module in ("users", "admin"):
+        return False
+    if module == "*":
+        return True
+    lv = level(u, module)
+    return lv == "edit" if edit else lv != "none"
+
+
