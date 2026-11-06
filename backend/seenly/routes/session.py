@@ -78,3 +78,30 @@ def session(request: Request):
     return out
 
 
+@r.post("/login")
+@no_log
+def login(request: Request, email: str = Form(""), password: str = Form(""), remember: str = Form(None)):
+    """Spring formLogin: bad credentials → ?error; right password but email unverified → fresh link + ?unverified."""
+    email = email.strip().lower()
+    u = db.row(USER_SQL + "email=%s", email)
+    addr = ip(request)
+    if not u or not check_password(password, u["password_hash"]) or not u["active"]:
+        activity.log(u["id"] if u else None, None, "loginFailed", "account", u["id"] if u else None,
+                     "email=" + activity.truncate(email, 150), addr)
+        return JSONResponse({"redirect": "/login?error"}, 400)
+    if not u["verified"]:
+        from .. import mailer
+        mailer.verify_email(u["id"])
+        return JSONResponse({"redirect": "/login?unverified"}, 400)
+    forget_last(f"login:{addr}")  # only failed attempts count toward the limit (shared college/office IPs)
+    request.session.clear()
+    request.session["uid"] = u["id"]
+    db.run("UPDATE users SET last_login_at=%s, login_count=login_count+1 WHERE id=%s", datetime.datetime.now(), u["id"])
+    activity.log(u["id"], u["id"] if u["role"] == "student" else None, "login", "account", u["id"], None, addr)
+    res = JSONResponse(go("/app" if u["role"] == "student" else "/admin"))
+    if remember:
+        res.set_cookie(REMEMBER, remember_value(u), max_age=REMEMBER_AGE, httponly=True, samesite="lax",
+                       secure=config.BASE_URL.startswith("https"))
+    return res
+
+
