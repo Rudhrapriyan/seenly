@@ -105,3 +105,10 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), rem
     return res
 
 
+@r.post("/logout")
+@no_log
+def logout(request: Request):
+    request.session.clear()
+    res = JSONResponse(go("/"))
+    res.delete_cookie(REMEMBER)
+    return res
