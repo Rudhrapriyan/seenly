@@ -294,3 +294,19 @@ def no_log(fn):
 
 # ---------- errors ----------
 
+def install_errors(app):
+    @app.exception_handler(Problem)
+    async def problem(request: Request, e: Problem):
+        request.state.failed = True
+        return JSONResponse({"error": str(e)}, 400)
+
+    @app.exception_handler(pymysql.err.IntegrityError)
+    async def dup(request: Request, e):
+        if e.args and e.args[0] == 1062:
+            return JSONResponse({"error": "That email or phone number is already used by another account."}, 400)
+        raise e
+
+    @app.exception_handler(HTTPException)
+    async def http(request: Request, e: HTTPException):
+        body = e.detail if isinstance(e.detail, dict) else {"error": e.detail}
+        return JSONResponse(body, e.status_code)
