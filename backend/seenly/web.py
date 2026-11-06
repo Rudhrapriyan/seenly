@@ -154,3 +154,23 @@ def need(module, edit=False):
     return check
 
 
+class AdminRouter(APIRouter):
+    """Every /admin handler states its permission; there is no way to add one without it, so a forgotten one fails closed.
+    Usage: @r.get("/students", "students")  @r.post("/students/{id}", "students", edit=True)"""
+
+    def get(self, path, module, edit=False, **kw):
+        return self.api_route(path, methods=["GET"], dependencies=[Depends(need(module, edit))], **kw)
+
+    def post(self, path, module, edit=True, **kw):
+        return self.api_route(path, methods=["POST"], dependencies=[Depends(need(module, edit))], **kw)
+
+
+# ---------- rate limits (Security.Guard) ----------
+# ponytail: in-memory limiter, fine for one server; move counts to the DB if we ever run two.
+_hits = defaultdict(deque)
+_lock = Lock()
+LIMITS = {"/api/enquire": ("enq", 5, 3600), "/api/signup": ("signup", 5, 3600), "/api/forgot-password": ("forgot", 5, 3600),
+          "/api/login": ("login", 10, 900), "/api/verify-email": ("verify", 10, 900), "/api/t": ("t", 600, 3600),
+          "/api/app/wins": ("wins", 20, 3600)}
+
+
