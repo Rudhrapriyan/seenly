@@ -38,3 +38,7 @@ def label(action):
     return LABELS.get(action) or re.sub(r"([a-z])([A-Z])", r"\1 \2", action).lower()
 
 
+def truncate(s, n):
+    return s if len(s) <= n else s[:n] + "…"
+
+
