@@ -108,3 +108,12 @@ def me(request: Request):
     return u
 
 
+def student(request: Request):
+    u = me(request)
+    if u["role"] != "student":
+        raise HTTPException(403, "You don't have access to this section.")
+    return u
+
+
+# ---------- permissions (Perms.java) ----------
+
