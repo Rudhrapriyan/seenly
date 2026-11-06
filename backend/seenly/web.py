@@ -270,3 +270,19 @@ class Guard:
             print("activity log failed:", e)
 
 
+def student_of(u, uri, eid, student_param):
+    """Which student an action is about, so it shows on that student's timeline."""
+    if u["role"] == "student":
+        return u["id"]
+    if student_param and str(student_param).isdigit():
+        return int(student_param)
+    if eid is None:
+        return None
+    sql = ("SELECT user_id FROM students WHERE user_id=%s" if uri.startswith(("/admin/students/", "/admin/messages/"))
+           else "SELECT student_id FROM posts WHERE id=%s" if uri.startswith("/admin/posts/")
+           else "SELECT student_id FROM payments WHERE id=%s" if uri.startswith("/admin/payments/")
+           else "SELECT student_id FROM enquiries WHERE id=%s" if uri.startswith("/admin/enquiries/")
+           else "SELECT student_id FROM notes WHERE id=%s" if uri.startswith("/admin/notes/") else None)
+    return db.val(sql, eid) if sql else None
+
+
