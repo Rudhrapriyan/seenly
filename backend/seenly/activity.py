@@ -47,3 +47,9 @@ def log(actor_id, student_id, action, entity, entity_id=None, detail=None, ip=No
            actor_id, action, entity, entity_id, student_id, truncate(detail, 4000) if detail and detail.strip() else None, ip)
 
 
+def describe(params):
+    """{name: [values]} as "name=value; ...", secrets removed, long values cut."""
+    return "; ".join(f"{k}={truncate(' '.join(','.join(v).split()), 300)}" for k, v in params.items()
+                     if v is not None and not SECRET.match(k))
+
+
