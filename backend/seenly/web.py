@@ -286,3 +286,11 @@ def student_of(u, uri, eid, student_param):
     return db.val(sql, eid) if sql else None
 
 
+def no_log(fn):
+    """For POST handlers that log themselves (login) or change nothing."""
+    fn.no_log = True
+    return fn
+
+
+# ---------- errors ----------
+
