@@ -195,3 +195,78 @@ def forget_last(key):
 NOINDEX = ("/app", "/admin", "/login", "/signup", "/forgot-password", "/set-password", "/verify-email", "/notifications", "/connect")
 
 
+class Guard:
+    """ASGI middleware: www → bare domain, noindex on private pages, rate limits, and the activity log for every
+    successful POST (form fields with secrets stripped)."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        headers = dict(scope["headers"])
+        host = headers.get(b"host", b"").decode()
+        path, method = scope["path"], scope["method"]
+        if host.startswith("www."):
+            q = scope.get("query_string", b"").decode()
+            loc = f"{scope['scheme']}://{host[4:]}{path}{'?' + q if q else ''}"
+            await send({"type": "http.response.start", "status": 301, "headers": [(b"location", loc.encode())]})
+            return await send({"type": "http.response.body", "body": b""})
+        if method == "POST" and path in LIMITS:
+            name, n, window = LIMITS[path]
+            client = scope.get("client")
+            if too_many(f"{name}:{client[0] if client else ''}", n, window):
+                body = json.dumps({"error": "Too many attempts. Please try again later."}).encode()
+                await send({"type": "http.response.start", "status": 429, "headers": [(b"content-type", b"application/json")]})
+                return await send({"type": "http.response.body", "body": body})
+        # Tee the request body (form posts are small) so the activity log can describe the fields.
+        chunks, size = [], 0
+
+        async def tee():
+            nonlocal size
+            msg = await receive()
+            if msg["type"] == "http.request" and size < 65536:
+                chunks.append(msg.get("body", b""))
+                size += len(msg.get("body", b""))
+            return msg
+
+        status = 500
+
+        async def send_wrap(msg):
+            nonlocal status
+            if msg["type"] == "http.response.start":
+                status = msg["status"]
+                if path.removeprefix("/api").startswith(NOINDEX):
+                    msg["headers"] = list(msg.get("headers", [])) + [(b"x-robots-tag", b"noindex, nofollow")]
+            await send(msg)
+
+        await self.app(scope, tee if method == "POST" else receive, send_wrap)
+        if method == "POST" and status < 400:
+            self._log(scope, headers, b"".join(chunks))
+
+    @staticmethod
+    def _log(scope, headers, body):
+        state = scope.get("state", {})
+        u, endpoint = state.get("me"), scope.get("endpoint")
+        if not u or state.get("failed") or endpoint is None or getattr(endpoint, "__name__", "") in activity.NOT_LOGGED \
+                or getattr(endpoint, "no_log", False):
+            return
+        path = scope["path"].removeprefix("/api")
+        params = {}
+        if headers.get(b"content-type", b"").startswith(b"application/x-www-form-urlencoded"):
+            params = parse_qs(body.decode(errors="replace"), keep_blank_values=True)
+        # ponytail: multipart (file upload) posts log the action without their fields.
+        raw_id = scope.get("path_params", {}).get("id")
+        eid = int(raw_id) if raw_id and str(raw_id).isdigit() else None
+        module = state.get("perm")
+        entity = module or ("portal" if path.startswith("/app") else "account")
+        sid = params.get("studentId", [None])[0]
+        client = scope.get("client")
+        try:
+            activity.log(u["id"], student_of(u, path, eid, sid), endpoint.__name__, entity, eid, activity.describe(params),
+                         client[0] if client else None)
+        except Exception as e:  # the action already happened; a logging hiccup must not turn it into an error
+            print("activity log failed:", e)
+
+
