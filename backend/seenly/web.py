@@ -174,3 +174,15 @@ LIMITS = {"/api/enquire": ("enq", 5, 3600), "/api/signup": ("signup", 5, 3600), 
           "/api/app/wins": ("wins", 20, 3600)}
 
 
+def too_many(key, max_hits, window):
+    now = time.time()
+    with _lock:
+        q = _hits[key]
+        while q and now - q[0] > window:
+            q.popleft()
+        if len(q) >= max_hits:
+            return True
+        q.append(now)
+        return False
+
+
