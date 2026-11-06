@@ -125,3 +125,8 @@ def level(u, module):
     return db.val("SELECT level FROM permissions WHERE user_id=%s AND module=%s", u["id"], module) or "none"
 
 
+def levels(user_id, admin):
+    found = {} if admin else {r["module"]: r["level"] for r in db.rows("SELECT module, level FROM permissions WHERE user_id=%s", user_id)}
+    return {m: "edit" if admin else found.get(m, "none") for m in MODULES}
+
+
