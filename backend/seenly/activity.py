@@ -42,3 +42,8 @@ def truncate(s, n):
     return s if len(s) <= n else s[:n] + "…"
 
 
+def log(actor_id, student_id, action, entity, entity_id=None, detail=None, ip=None):
+    db.run("INSERT INTO audit_log (user_id, action, entity, entity_id, student_id, detail, ip) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+           actor_id, action, entity, entity_id, student_id, truncate(detail, 4000) if detail and detail.strip() else None, ip)
+
+
