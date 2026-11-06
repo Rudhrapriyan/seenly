@@ -186,3 +186,12 @@ def too_many(key, max_hits, window):
         return False
 
 
+def forget_last(key):
+    with _lock:
+        if _hits.get(key):
+            _hits[key].pop()
+
+
+NOINDEX = ("/app", "/admin", "/login", "/signup", "/forgot-password", "/set-password", "/verify-email", "/notifications", "/connect")
+
+
