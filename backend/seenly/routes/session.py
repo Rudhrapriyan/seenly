@@ -54,3 +54,27 @@ def menu(u, can_map):
     return dict(menu=[dict(group=g, tabs=t) for g, t in groups.items()], more=more, menuAll=all_tabs)
 
 
+@r.get("/session")
+def session(request: Request):
+    u = current_user(request)
+    out = dict(baseUrl=config.BASE_URL, me=None)
+    if not u:
+        return out
+    out["me"] = dict(id=u["id"], email=u["email"], name=u["name"], role=u["role"], admin=u["admin"])
+    try:
+        from .. import push
+        out["vapidKey"] = push.public_key()
+    except Exception:
+        out["vapidKey"] = None
+    out["unread"] = db.val("SELECT COUNT(*) FROM notifications WHERE user_id=%s AND read_at IS NULL", u["id"])
+    if u["role"] == "student":
+        out["clientTabs"] = CLIENT_TABS
+    else:
+        can_map = levels(u["id"], u["admin"])
+        out["can"] = can_map
+        if can_map["students"] != "none":
+            out["chatDot"] = bool(db.val("SELECT EXISTS (SELECT 1 FROM messages WHERE from_client AND read_at IS NULL)"))
+        out.update(menu(u, can_map))
+    return out
+
+
