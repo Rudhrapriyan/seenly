@@ -1,0 +1,14 @@
+{
+  "name": "Sync",
+  "short_name": "Sync",
+  "description": "Sync your profile. Get found.",
+  "id": "/start",
+  "start_url": "/start",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#16205c",
+  "icons": [
+    {"src": "/img/logo.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/img/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
