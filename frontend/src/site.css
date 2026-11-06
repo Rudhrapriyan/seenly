@@ -44,3 +44,25 @@ button.stop,button.danger{background:var(--stop);border-color:var(--stop)}
 .btn.sm,button.sm{min-height:38px;padding:0 14px;font-size:.92rem}
 button:disabled{opacity:.45;cursor:not-allowed}
 
+/* forms */
+label{display:block;font-weight:600;font-size:.95rem;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--rule-strong);border-radius:var(--r-s);background:#fff;color:var(--text);min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:0}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+.pw{position:relative;display:block}
+.pw input{padding-right:52px}
+.pw button.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;width:44px;padding:0;border:0;background:transparent;color:var(--muted);box-shadow:none}
+.pw button.eye:hover{color:var(--ink);background:transparent}
+.pw button.eye:active{transform:translateY(-50%)}
+.pw button.eye .slash{display:none}
+.pw button.eye[aria-pressed=true] .slash{display:inline}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--ink);vertical-align:middle;margin:0 8px 0 0}
+.check{display:flex;align-items:center;font-weight:500;margin:14px 0}
+.hint{font-size:.88rem;color:var(--muted);margin:4px 0 0}
+.grid2{display:grid;gap:0 16px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>.grow{flex:1 1 180px}
+.hp{position:absolute;left:-9999px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+
