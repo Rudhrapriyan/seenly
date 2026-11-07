@@ -17,3 +17,22 @@ export async function getJson(url) {
 }
 
 /** POST fields to /api + path. data: FormData | object. Sends urlencoded (so the activity log sees the fields) unless a file is in it. */
+export async function post(path, data = {}) {
+  const fd = data instanceof FormData ? data : Object.entries(data).reduce((f, [k, v]) => (v != null && f.append(k, v), f), new FormData())
+  const hasFile = [...fd.values()].some(v => v instanceof File && v.size > 0)
+  const body = hasFile ? fd : new URLSearchParams([...fd.entries()].filter(([, v]) => !(v instanceof File)))
+  const r = await fetch('/api' + path, { method: 'POST', body, headers: HEADERS, credentials: 'same-origin' })
+  const j = r.headers.get('content-type')?.includes('json') ? await r.json() : {}
+  if (r.status === 413) return { error: "That didn't send: a file is over 5 MB, or the files add up to more than 40 MB. Remove the big ones and try again." }
+  if (!r.ok && !j.error && !j.redirect) return { error: 'Something went wrong. Please try again.' }
+  return j
+}
+
+export const SessionCtx = createContext({ me: null })
+export const useSession = () => useContext(SessionCtx)
+
+export const PageCtx = createContext(null)
+/** { data, reload, flash, setFlash, submit } for the current page. */
+export const usePage = () => useContext(PageCtx)
+
+/** Loads the page's data and owns its flash message. Used by the router for every page. */
