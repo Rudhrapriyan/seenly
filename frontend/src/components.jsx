@@ -122,3 +122,26 @@ function SideLink({ t, chatDot }) {
   )
 }
 
+function PushBar({ vapidKey }) {
+  const { pathname } = useLocation()
+  const nav = useNavigate()
+  const [mode, setMode] = useState(null)
+  useEffect(() => {
+    if (!vapidKey) return
+    SyncPush.setKey(vapidKey)
+    const m = SyncPush.barMode(pathname)
+    if (m === 'setup') nav('/notifications/setup?installed')
+    else setMode(m)
+  }, [vapidKey])
+  if (!mode) return null
+  return (
+    <div className="pushbar" id="pushbar">
+      <span id="push-text">{mode === 'ios-install' ? 'On iPhone, add Sync to your Home Screen to get notifications.' : "Get a notification on this device when there's something new for you."}</span>
+      {mode === 'ask' && <button type="button" className="hl sm" onClick={() => SyncPush.turnOn().then(() => setMode(null))}>Turn on</button>}
+      {mode === 'ios-install' && <Link className="btn sm" to="/notifications/setup">Show me how</Link>}
+      <button type="button" className="ghost sm" onClick={() => { setMode(null); SyncPush.store('push-later', '1') }}>Not now</button>
+    </div>
+  )
+}
+
+/** app-header: client sidebar + phone tab bar, or the team sidebar with "More"; bell, logout, push bar. */
