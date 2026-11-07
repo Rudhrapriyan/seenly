@@ -31,3 +31,10 @@ export function Head({ title, desc, index = false, jsonLd }) {
 }
 const url_key = (p, b) => p + (b || '')
 
+export const LogoMark = () => (
+  <svg className="mark" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="16" fill="#16205c" />
+    <path d="M14 52H33a8 8 0 0 0 0-16H30a8 8 0 0 1 0-16H37L47 12M38 11L47 12L46 21" fill="none" stroke="#ffe14a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
