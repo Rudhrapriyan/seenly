@@ -97,3 +97,19 @@ export function Form({ action, confirm: ask, children, onDone, ...rest }) {
 }
 
 /** Re-fetches the page data every ms while the tab is visible (the chat poll). */
+export function usePoll(ms = 3000) {
+  const { reload } = usePage()
+  const ref = useRef(reload); ref.current = reload
+  useEffect(() => {
+    const tick = () => { if (!document.hidden) ref.current() }
+    const id = setInterval(tick, ms)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick) }
+  }, [ms])
+}
+
+// ---------- dates: the server sends IST wall-clock strings ("2026-11-28T09:05:00", "2026-11-28"); format their parts
+// directly, so the browser's own time zone never shifts them (the Java app formatted server-side in IST). ----------
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
