@@ -36,3 +36,40 @@ export const PageCtx = createContext(null)
 export const usePage = () => useContext(PageCtx)
 
 /** Loads the page's data and owns its flash message. Used by the router for every page. */
+export function usePageData(reloadSession) {
+  const loc = useLocation(), nav = useNavigate()
+  const [data, setData] = useState(null)
+  const [flash, setFlash] = useState(loc.state?.flash || null)
+  const key = loc.pathname + loc.search
+
+  const load = useCallback(async () => {
+    const { status, body } = await getJson('/api' + key)
+    if (status === 401) return nav(body.redirect || '/login', { replace: true })
+    if (status >= 400 && status !== 404) return setData({ __error: body.error || 'Something went wrong.', __status: status })
+    setData(body)
+  }, [key])
+
+  useEffect(() => { setData(null); setFlash(loc.state?.flash || null); load() }, [key])
+
+  const submit = useCallback(async (action, fd) => {
+    const res = await post(action, fd)
+    const { redirect, ...rest } = res
+    if (!redirect) { setFlash({ error: res.error }); window.scrollTo?.(0, 0); return res }
+    const [path, query = ''] = redirect.split('?')
+    reloadSession?.()
+    if (path === loc.pathname && (query ? '?' + query : '') === loc.search) {
+      setFlash(Object.keys(rest).length ? rest : null)
+      await load()
+    } else if (redirect.startsWith('/api/') || /^https?:/.test(redirect)) {
+      window.location.assign(redirect)
+    } else {
+      nav(redirect, { state: { flash: Object.keys(rest).length ? rest : null } })
+    }
+    return res
+  }, [loc.pathname, loc.search, load])
+
+  return { data, reload: load, flash, setFlash, submit }
+}
+
+/** forms.js as a component. Pass action (the Java form action) or put formAction on a submit button.
+ *  confirm="..." asks first. Without action it posts to the current page path. */
