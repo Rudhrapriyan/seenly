@@ -85,3 +85,30 @@ export function SiteHeader({ offer }) {
   </>)
 }
 
+export function SiteFooter({ offer, ready }) {
+  const { pathname: path } = useLocation()
+  useEffect(() => { // site.js: scroll motion for the public pages, run once the page's content has rendered
+    if (!ready) return
+    // ponytail: each run adds its own scroll listeners; fine for a few page views, make site.js a module if it ever matters
+    const s = document.createElement('script'); s.src = '/site.js'; document.body.appendChild(s)
+    return () => s.remove()
+  }, [path, ready])
+  return (<>
+    <footer className="site-foot">
+      <div className="wrap">
+        <div><strong>Sync</strong><br />Sync your profile. Get found.<br />LinkedIn posts for students and working professionals in India.</div>
+        <nav aria-label="Footer">
+          <Link to="/how-it-works">How it works</Link><Link to="/pricing">Pricing</Link><Link to="/faq">FAQ</Link>
+          <Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/login">Log in</Link>
+        </nav>
+      </div>
+    </footer>
+    {path !== '/enquire' && <div className="stickycta">
+      <span>{offer && offer.seats_left != null ? `${offer.seats_left} founding seats left at ₹${offer.now_price}` : 'Plans from ₹199 a month'}</span>
+      <Link className="btn hl sm" to="/enquire">Talk to us</Link>
+    </div>}
+  </>)
+}
+
+const tabActive = (t, uri) => (t.href === '/app' || t.href === '/admin' ? uri === t.href : uri.startsWith(t.href) || (t.also && uri.startsWith(t.also)))
+
