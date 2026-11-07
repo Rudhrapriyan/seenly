@@ -56,3 +56,32 @@ export function Password(props) {
 }
 
 /** site-header: offer bar + public nav. offer comes from the page data. */
+export function SiteHeader({ offer }) {
+  const { me } = useSession()
+  const { pathname: path } = useLocation()
+  const cur = p => (path === p ? 'page' : undefined)
+  return (<>
+    <a className="skip" href="#main">Skip to content</a>
+    {offer && <div className="offerbar">
+      {offer.seats_left != null
+        ? <span>{`${offer.offer_label}: ₹${offer.now_price} instead of ₹${offer.was_price}. ${offer.seats_left} of ${offer.seats_total} seats left.`}</span>
+        : <span>{`${offer.offer_label} on ${offer.name}: save ₹${offer.save}${offer.days_left != null ? ', ends in ' + offer.days_left + ' days' : ''}.`}</span>}
+      {' '}<Link to="/pricing">See plans</Link>
+    </div>}
+    <header className="site-top">
+      <div className="wrap">
+        <Link className="logo" to="/" aria-label="Sync home"><LogoMark />sync</Link>
+        <nav aria-label="Main">
+          <Link className="hide-sm" to="/how-it-works" aria-current={cur('/how-it-works')}>How it works</Link>
+          <Link className="hide-sm" to="/pricing" aria-current={cur('/pricing')}>Pricing</Link>
+          <Link className="hide-sm" to="/faq" aria-current={cur('/faq')}>FAQ</Link>
+          {!me && <Link to="/login">Log in</Link>}
+          {!me && <Link className="hide-sm" to="/signup">Sign up</Link>}
+          {me && <Link to={me.role === 'student' ? '/app' : '/admin'}>My account</Link>}
+          <Link className="btn hl sm" to="/enquire">Talk to us</Link>
+        </nav>
+      </div>
+    </header>
+  </>)
+}
+
