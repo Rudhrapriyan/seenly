@@ -43,3 +43,16 @@ const Icon = ({ d, size = 20 }) => (
 )
 
 /** Eye button on a password field: show/hide what was typed. Use instead of <input type="password">. */
+export function Password(props) {
+  const [show, setShow] = useState(false)
+  return (
+    <span className="pw">
+      <input {...props} type={show ? 'text' : 'password'} />
+      <button type="button" className="eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path className="slash" d="M3 3l18 18" /></svg>
+      </button>
+    </span>
+  )
+}
+
+/** site-header: offer bar + public nav. offer comes from the page data. */
