@@ -113,3 +113,12 @@ export function usePoll(ms = 3000) {
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
+export function parts(s) {
+  if (!s) return null
+  const m = String(s).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/)
+  if (!m) return null
+  const [y, mo, d = 1, h = 0, mi = 0, sec = 0] = m.slice(1).map(x => (x == null ? undefined : +x))
+  return { y, mo, d, h, mi, sec, dow: new Date(Date.UTC(y, mo - 1, d)).getUTCDay() }
+}
+
+/** Java DateTimeFormatter patterns as the templates used them: d dd M MM MMM MMMM yy yyyy EEE EEEE h hh H HH mm a. */
