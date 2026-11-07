@@ -73,3 +73,27 @@ export function usePageData(reloadSession) {
 
 /** forms.js as a component. Pass action (the Java form action) or put formAction on a submit button.
  *  confirm="..." asks first. Without action it posts to the current page path. */
+export function Form({ action, confirm: ask, children, onDone, ...rest }) {
+  const { submit } = usePage()
+  const loc = useLocation()
+  const onSubmit = async e => {
+    e.preventDefault()
+    const s = e.nativeEvent.submitter
+    if (ask && !window.confirm(ask)) return
+    if (s?.dataset.confirm && !window.confirm(s.dataset.confirm)) return
+    const fd = new FormData(e.currentTarget)
+    if (s?.name) fd.append(s.name, s.value)
+    const to = s?.getAttribute('formaction') || action || loc.pathname
+    const form = e.currentTarget, buttons = [...form.querySelectorAll('button')]
+    buttons.forEach(b => (b.disabled = true))
+    try {
+      const res = await submit(to, fd)
+      onDone?.(res, form)
+    } catch {
+      alert('That may not have saved: the connection dropped. Check the page, then try again.')
+    } finally { buttons.forEach(b => (b.disabled = false)) }
+  }
+  return <form method="post" onSubmit={onSubmit} {...rest}>{children}</form>
+}
+
+/** Re-fetches the page data every ms while the tab is visible (the chat poll). */
