@@ -38,3 +38,8 @@ export const LogoMark = () => (
   </svg>
 )
 
+const Icon = ({ d, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
+/** Eye button on a password field: show/hide what was typed. Use instead of <input type="password">. */
