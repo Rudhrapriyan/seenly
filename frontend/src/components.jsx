@@ -112,3 +112,13 @@ export function SiteFooter({ offer, ready }) {
 
 const tabActive = (t, uri) => (t.href === '/app' || t.href === '/admin' ? uri === t.href : uri.startsWith(t.href) || (t.also && uri.startsWith(t.also)))
 
+function SideLink({ t, chatDot }) {
+  const { pathname } = useLocation()
+  return (
+    <Link to={t.href} aria-current={tabActive(t, pathname) ? 'page' : undefined}>
+      <Icon d={t.icon} /><span>{t.label}</span>
+      {t.key === 'messages' && chatDot && <span className="newdot"><span className="sr">, new messages</span></span>}
+    </Link>
+  )
+}
+
