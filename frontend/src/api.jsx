@@ -122,3 +122,22 @@ export function parts(s) {
 }
 
 /** Java DateTimeFormatter patterns as the templates used them: d dd M MM MMM MMMM yy yyyy EEE EEEE h hh H HH mm a. */
+export function fmt(s, pattern = 'd MMM yyyy') {
+  const p = parts(s)
+  if (!p) return ''
+  const h12 = p.h % 12 || 12, pad = n => String(n).padStart(2, '0')
+  const T = {
+    yyyy: p.y, yy: pad(p.y % 100), MMMM: MON[p.mo - 1], MMM: MON[p.mo - 1].slice(0, 3), MM: pad(p.mo), M: p.mo,
+    dd: pad(p.d), d: p.d, EEEE: DAY[p.dow], EEE: DAY[p.dow].slice(0, 3), HH: pad(p.h), H: p.h, hh: pad(h12), h: h12,
+    mm: pad(p.mi), ss: pad(p.sec), a: p.h < 12 ? 'AM' : 'PM',
+  }
+  return pattern.replace(/'([^']*)'|yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|ss|a/g, (t, lit) => (lit != null ? lit : T[t]))
+}
+
+/** ₹ amounts like #numbers.formatInteger(x, 1, 'COMMA'). */
+export const money = n => (n == null ? '' : Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 }))
+
+export const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '')
+
+/** "4 Nov at 10:30 AM"-style relative bits are page-specific; this is the common date-time one. */
+export const when = s => fmt(s, 'd MMM yyyy, h:mm a')
