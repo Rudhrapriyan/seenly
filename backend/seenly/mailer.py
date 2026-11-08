@@ -50,3 +50,8 @@ def _push_later(user_id, message, link):
     executor.submit(run)
 
 
+def invite(user_id):
+    """One-time set-password link, valid for 48 hours. Used for students and staff alike."""
+    _password_link(user_id, 48, "Your Sync login", "Set your password here (valid for 48 hours):")
+
+
