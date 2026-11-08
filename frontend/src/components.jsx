@@ -281,3 +281,15 @@ export function OnboardingFields({ answers = {}, goals = [], professional }) {
 }
 
 /** visits(heading): what a lead did on the site before writing. */
+export const Visits = ({ heading, visits }) => (
+  <section className="panel" id="visits" style={{ marginTop: 16 }}>
+    <h2 style={{ marginTop: 0 }}>{heading}</h2>
+    {!visits.length && <p className="muted">Nothing recorded (no referral link, or they didn't stay on a plan for 5 seconds).</p>}
+    <ul className="tl">{visits.map((v, i) => <li key={i}>
+      <div><span className="who">{v.kind === 'ref_click' ? 'Opened the referral link from ' + (v.referrer || 'a client') : `Looked at ${v.plan} for ${v.secs}s${v.tapped ? ', tapped it' : ''}`}</span>
+        <span className="when">{fmt(v.created_at, 'd MMM yyyy, h:mm a')}</span></div>
+      <div className="tlb small muted">{(v.browser || 'Unknown browser') + (v.location ? ' · ' + v.location : '') + (v.page ? ' · ' + v.page : '')}</div></li>)}</ul>
+  </section>
+)
+
+/** ledger: the plans list on Home and Pricing. */
