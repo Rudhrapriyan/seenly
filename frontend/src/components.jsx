@@ -219,3 +219,27 @@ export const Status = ({ s, student = false }) => (
 const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}` }
 
 /** calendar(weeks, month, base, link, showStudent). month: "2026-11"; weeks: [[{date, inMonth, today, posts:[...]}]]. */
+export function Calendar({ weeks, month, base, link, showStudent, pending }) {
+  const sep = base.includes('?') ? '&' : '?'
+  return (<>
+    <div className="calnav">
+      <Link className="btn ghost sm" to={`${base}${sep}m=${addMonths(month, -1)}`} aria-label="Previous month">‹ Prev</Link>
+      <h2>{fmt(month + '-01', 'MMMM yyyy')}</h2>
+      <Link className="btn ghost sm" to={`${base}${sep}m=${addMonths(month, 1)}`} aria-label="Next month">Next ›</Link>
+    </div>
+    {pending && <p className="muted">{pending.total === 0 ? 'No posts this month.'
+      : `${pending.pending} of ${pending.total}${pending.total === 1 ? ' post' : ' posts'} this month still to go out${pending.approval > 0 ? ', ' + pending.approval + ' waiting for approval' : ''}.`}</p>}
+    <div className="cal">
+      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <div className="dow" key={d}>{d}</div>)}
+      {weeks.flat().map(d => (
+        <div key={d.date} className={'day' + (d.inMonth ? '' : ' out') + (d.today ? ' today' : '') + (d.posts.length ? '' : ' empty')}>
+          <span className="dnum" aria-label={fmt(d.date, 'EEEE d MMMM')}>{fmt(d.date, 'd')}</span>
+          {d.posts.map(p => <Link key={p.id} to={link + p.id} className={'st-' + p.status} title={p.title}>
+            {fmt(p.scheduled_at, 'h:mm a') + ' ' + (showStudent ? p.student_name + ': ' : '') + p.title}</Link>)}
+        </div>
+      ))}
+    </div>
+  </>)
+}
+
+/** onboarding-fields(answers, goals, professional): the onboarding answers in the client's words. goals: [[key, label]]. */
