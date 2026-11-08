@@ -67,3 +67,7 @@ def verify_email(user_id):
                 "Thanks for signing up. Confirm your email to start using your account (link valid for 24 hours):")
 
 
+def _password_link(user_id, hours, subject, intro):
+    _token_link(user_id, hours, "/set-password", subject, intro)
+
+
