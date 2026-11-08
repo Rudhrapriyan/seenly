@@ -293,3 +293,32 @@ export const Visits = ({ heading, visits }) => (
 )
 
 /** ledger: the plans list on Home and Pricing. */
+export const Ledger = ({ plans, addon }) => (
+  <div className="ledger" data-stagger="">
+    {plans.map(p => (
+      <div key={p.name} className={'lrow' + (p.featured ? ' feat' : '')} data-plan={p.name}>
+        <div>
+          <div className="pname">{p.name}</div>
+          {p.offer_live && p.offer_label && <span className="tag">{p.offer_label}</span>}
+          {p.featured && !p.offer_live && <span className="tag soft">Most picked</span>}
+        </div>
+        <div className="price num">
+          {p.was_price != null && <span className="was">₹{money(p.was_price)}</span>}
+          <span>₹{money(p.now_price)}</span>
+          <small>{p.months === 1 ? '/month' : `for ${p.months} months`}</small>
+        </div>
+        <div className="pposts"><strong>{p.posts_per_month}</strong> posts a month
+          {p.seats_left != null && <div className="small muted">{`${p.seats_left} of ${p.seats_total} seats left`}</div>}
+          {p.days_left != null && <div className="small muted">{`Offer ends in ${p.days_left}${p.days_left === 1 ? ' day' : ' days'}`}</div>}
+        </div>
+        <div className="pblurb">{p.blurb}</div>
+      </div>
+    ))}
+    <div className="lrow addon">
+      <div><div className="pname">+{addon.posts} posts</div><span className="tag soft">Add-on</span></div>
+      <div className="price num"><span>₹{addon.price}</span><small>/month</small></div>
+      <div className="pposts">On top of any plan</div>
+      <div className="pblurb">Want more than 10 a month? Add 5 more. 15 is the most we post for anyone, so your feed never looks like spam.</div>
+    </div>
+  </div>
+)
