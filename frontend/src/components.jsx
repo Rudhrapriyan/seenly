@@ -243,3 +243,41 @@ export function Calendar({ weeks, month, base, link, showStudent, pending }) {
 }
 
 /** onboarding-fields(answers, goals, professional): the onboarding answers in the client's words. goals: [[key, label]]. */
+export function OnboardingFields({ answers = {}, goals = [], professional }) {
+  const a = k => answers[k] ?? ''
+  return (<>
+    <label htmlFor="projects">Projects</label>
+    <textarea id="projects" name="projects" maxLength={3000} placeholder="What you built, the problem, the stack, what was hard, links" defaultValue={a('projects')} />
+    <label htmlFor="internships">{professional ? 'Work: roles, launches, results' : 'Internships and work'}</label>
+    <textarea id="internships" name="internships" maxLength={3000} placeholder="Where, what you did, what you learned" defaultValue={a('internships')} />
+    <label htmlFor="achievements">Wins</label>
+    <textarea id="achievements" name="achievements" maxLength={3000} placeholder="Hackathons, certifications, promotions, papers, talks, awards" defaultValue={a('achievements')} />
+    <label htmlFor="skills">Skills</label>
+    <textarea id="skills" name="skills" maxLength={3000} style={{ minHeight: 70 }} defaultValue={a('skills')} />
+    <label htmlFor="headline">How you want to be known (one line)</label>
+    <input id="headline" name="headline" maxLength={220} defaultValue={a('headline')} placeholder="e.g. Backend developer who makes slow systems fast" />
+    <label htmlFor="goal_type">What do you want LinkedIn to do for you?</label>
+    <select id="goal_type" name="goal_type" defaultValue={a('goal_type')}>
+      <option value="">Choose one</option>
+      {goals.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+    </select>
+    <div className="goal-other">
+      <label htmlFor="goal_other">Your goal</label>
+      <input id="goal_other" name="goal_other" maxLength={200} defaultValue={a('goal_other')} placeholder="e.g. Get into a master's program abroad" />
+    </div>
+    <p className="hint">If you run out of things to share, we'll post content related to your goal, like your take on a trend, what you're learning, or lessons from past work. You still check every post.</p>
+    <label htmlFor="goals">Anything specific about that goal?</label>
+    <textarea id="goals" name="goals" maxLength={3000} style={{ minHeight: 70 }} placeholder="The roles, companies or clients you want to be noticed by" defaultValue={a('goals')} />
+    <label htmlFor="tone">Tone</label>
+    <select id="tone" name="tone" defaultValue={a('tone') || 'formal'}>
+      <option value="formal">Formal and professional</option>
+      <option value="casual">Casual, like talking to a friend</option>
+    </select>
+    <label htmlFor="avoid">Topics to avoid</label>
+    <textarea id="avoid" name="avoid" maxLength={3000} style={{ minHeight: 70 }} defaultValue={a('avoid')} />
+    <label htmlFor="conditions">Conditions while posting</label>
+    <textarea id="conditions" name="conditions" maxLength={3000} style={{ minHeight: 70 }} defaultValue={a('conditions')} placeholder="e.g. Don't name my employer, no posts on weekends, always tag my college" />
+  </>)
+}
+
+/** visits(heading): what a lead did on the site before writing. */
