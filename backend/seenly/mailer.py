@@ -40,3 +40,13 @@ def notify_admins(type, message, body, link):
         email(to, "Sync: " + message, (message if body is None else body) + ("" if link is None else "\n\n" + config.BASE_URL + link))
 
 
+def _push_later(user_id, message, link):
+    """Off the request thread: push services can be slow, and a failure must never break the action that caused it."""
+    def run():
+        try:
+            push.send(user_id, "Sync", message, link)
+        except Exception as e:
+            log.warning("Push to user %s failed: %s", user_id, e)
+    executor.submit(run)
+
+
