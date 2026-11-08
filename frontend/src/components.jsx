@@ -210,3 +210,12 @@ export function Flash({ ok, error }) {
 }
 
 /** Status badge. Students never see provider errors: failed reads as "Delayed". */
+export const Status = ({ s, student = false }) => (
+  <span className={'st st-' + s}>
+    {student && s === 'failed' ? 'Delayed' : student && s === 'pending_approval' ? 'Needs your reply' : student && s === 'changes_requested' ? "We're editing" : cap((s || '').replaceAll('_', ' '))}
+  </span>
+)
+
+const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}` }
+
+/** calendar(weeks, month, base, link, showStudent). month: "2026-11"; weeks: [[{date, inMonth, today, posts:[...]}]]. */
