@@ -28,3 +28,15 @@ def notify(user_id, type, message, link):
         email(to, "Sync: " + message, message + ("" if link is None else "\n\n" + config.BASE_URL + link))
 
 
+def notify_admins(type, message, body, link):
+    """Bell for every admin; one email to the admin notification address from settings."""
+    for uid in db.col("SELECT id FROM users WHERE role='admin' AND active"):
+        db.run("INSERT INTO notifications (user_id, type, message, link) VALUES (%s,%s,%s,%s)", uid, type, message, link)
+        _push_later(uid, message, link)
+    to = db.val("SELECT v FROM settings WHERE k='admin_email'") or ""
+    if not to.strip():
+        to = db.val("SELECT email FROM users WHERE role='admin' AND active ORDER BY id LIMIT 1") or ""
+    if to.strip():
+        email(to, "Sync: " + message, (message if body is None else body) + ("" if link is None else "\n\n" + config.BASE_URL + link))
+
+
