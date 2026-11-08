@@ -61,3 +61,9 @@ def reset_password(user_id):
                    "Someone asked to reset your password. If it was you, set a new one here (valid for 1 hour):")
 
 
+def verify_email(user_id):
+    """Sign-up: prove the email is yours. Valid for 24 hours."""
+    _token_link(user_id, 24, "/verify-email", "Confirm your Sync email",
+                "Thanks for signing up. Confirm your email to start using your account (link valid for 24 hours):")
+
+
