@@ -55,3 +55,9 @@ def invite(user_id):
     _password_link(user_id, 48, "Your Sync login", "Set your password here (valid for 48 hours):")
 
 
+def reset_password(user_id):
+    """Forgot password: same one-time link, shorter life."""
+    _password_link(user_id, 1, "Reset your Sync password",
+                   "Someone asked to reset your password. If it was you, set a new one here (valid for 1 hour):")
+
+
