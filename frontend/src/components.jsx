@@ -145,3 +145,56 @@ function PushBar({ vapidKey }) {
 }
 
 /** app-header: client sidebar + phone tab bar, or the team sidebar with "More"; bell, logout, push bar. */
+export function AppHeader() {
+  const s = useSession()
+  const { me } = s
+  const { pathname } = useLocation()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  useEffect(() => setOpen(false), [pathname])
+  if (!me) return null
+  const student = me.role === 'student'
+  const logout = async e => {
+    e.preventDefault()
+    await SyncPush.beforeLogout()
+    await post('/logout')
+    await s.reload()
+    nav('/')
+  }
+  const moreOpen = (s.more || []).some(t => tabActive(t, pathname))
+  return (
+    <header className="app-top" data-open={open ? '' : undefined}>
+      <a className="skip" href="#main">Skip to content</a>
+      <div className="wrap">
+        <Link className="logo" to={student ? '/app' : '/admin'} aria-label="Sync home"><LogoMark /><span className="hide-sm">sync</span></Link>
+        {student && <>
+          <nav aria-label="Main" className="side student-nav">{s.clientTabs?.map(t => <SideLink key={t.key} t={t} />)}</nav>
+          <nav aria-label="Main" className="tabbar">
+            {s.clientTabs?.map(t => <Link key={t.key} to={t.href} aria-current={tabActive(t, pathname) ? 'page' : undefined}><Icon d={t.icon} size={24} /><span>{t.shortLabel}</span></Link>)}
+          </nav>
+        </>}
+        {!student && <>
+          <button type="button" className="menu-btn" aria-controls="side" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>Menu</button>
+          <nav aria-label="Main" className="side" id="side">
+            {s.menu?.map(g => <div key={g.group} className="side-group"><p className="side-h">{g.group}</p>{g.tabs.map(t => <SideLink key={t.key} t={t} chatDot={s.chatDot} />)}</div>)}
+            {s.more?.length > 0 && <details className="side-more" open={moreOpen || undefined}>
+              <summary>More <span className="side-n">{s.more.length}</span></summary>
+              {s.more.map(t => <SideLink key={t.key} t={t} chatDot={s.chatDot} />)}
+            </details>}
+          </nav>
+        </>}
+        <div className="me">
+          <span className="me-name">{me.name}</span>
+          <Link className="bell" to="/notifications" aria-label={s.unread > 0 ? `${s.unread} unread updates` : 'Updates'}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+            {s.unread > 0 && <b>{s.unread}</b>}</Link>
+          <form method="post" id="logout" onSubmit={logout}><button type="submit">Log out</button></form>
+        </div>
+      </div>
+      <PushBar vapidKey={s.vapidKey} />
+    </header>
+  )
+}
+
+/** flash: the ok / error message the last form left. Reads the page's flash unless given one. */
