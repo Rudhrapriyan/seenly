@@ -12,3 +12,8 @@ def active():
         FROM plans p WHERE p.active ORDER BY p.sort_order, p.price"""))
 
 
+def for_sale():
+    """What the website sells: active plans minus offers whose seats are gone (the 11th client never sees the founding batch)."""
+    return [p for p in active() if not p["sold_out"]]
+
+
