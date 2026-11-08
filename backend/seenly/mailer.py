@@ -20,3 +20,11 @@ def on():
     return bool(config.MAILJET_KEY.strip() and config.MAILJET_SECRET.strip())
 
 
+def notify(user_id, type, message, link):
+    db.run("INSERT INTO notifications (user_id, type, message, link) VALUES (%s,%s,%s,%s)", user_id, type, message, link)
+    _push_later(user_id, message, link)
+    to = db.val("SELECT email FROM users WHERE id=%s AND active", user_id)
+    if to is not None:
+        email(to, "Sync: " + message, message + ("" if link is None else "\n\n" + config.BASE_URL + link))
+
+
