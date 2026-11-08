@@ -32,3 +32,7 @@ function Shell({ Page, layout, reloadSession }) {
   )
 }
 
+function NotFound() {
+  return <main id="main" className="wrap page"><h1>Page not found</h1><p><a href="/">Go to the home page</a></p></main>
+}
+
