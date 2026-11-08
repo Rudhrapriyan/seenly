@@ -36,3 +36,23 @@ function NotFound() {
   return <main id="main" className="wrap page"><h1>Page not found</h1><p><a href="/">Go to the home page</a></p></main>
 }
 
+function App() {
+  const [session, setSession] = useState(null)
+  const loc = useLocation()
+  const reload = useCallback(() => getJson('/api/session').then(r => setSession({ ...r.body, reload })), [])
+  useEffect(() => { reload() }, [loc.pathname])
+  useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
+  if (!session) return null
+  return (
+    <SessionCtx.Provider value={session}>
+      <Routes>
+        {pages.map(({ path, Page, layout }) => (
+          <Route key={path} path={path} element={<Shell key={path} Page={Page} layout={layout || defaultLayout(path)} reloadSession={reload} />} />
+        ))}
+        <Route path="*" element={<><SiteHeader /><NotFound /></>} />
+      </Routes>
+    </SessionCtx.Provider>
+  )
+}
+
+createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>)
