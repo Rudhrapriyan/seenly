@@ -198,3 +198,15 @@ export function AppHeader() {
 }
 
 /** flash: the ok / error message the last form left. Reads the page's flash unless given one. */
+export function Flash({ ok, error }) {
+  const page = usePage()
+  const f = page?.flash || {}
+  ok = ok ?? f.ok
+  error = error ?? f.error
+  return (<>
+    {ok && <p className="flash ok" role="status">{ok}</p>}
+    {error && <p className="flash error" role="alert">{error}</p>}
+  </>)
+}
+
+/** Status badge. Students never see provider errors: failed reads as "Delayed". */
