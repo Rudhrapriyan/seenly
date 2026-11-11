@@ -171,3 +171,14 @@ def connect(token: str):
     return dict(valid=True, firstName=a["name"].split()[0], token=token, connected=a["linkedin_status"] == "connected")
 
 
+@raw.get("/connect/{token}/go")
+def connectGo(token: str):
+    a = connect_row(token)
+    if not a:
+        return RedirectResponse(f"/connect/{token}", 302)
+    db.run("UPDATE publishing_accounts SET connect_opened_at=COALESCE(connect_opened_at, %s) WHERE connect_token=%s", datetime.datetime.now(), token)
+    return RedirectResponse(a["connect_url"], 302)
+
+
+# ---------- the bell and web push ----------
+
