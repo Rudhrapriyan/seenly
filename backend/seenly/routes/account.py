@@ -85,3 +85,13 @@ def valid_token(token):
     return db.val("SELECT user_id FROM invite_tokens WHERE token=%s AND used_at IS NULL AND expires_at > %s", token, datetime.datetime.now())
 
 
+def password_problem(password, confirm):
+    if len(password) < 8:
+        return "Use at least 8 characters."
+    if len(password) > 72:
+        return "That's too long (72 characters max)."
+    if password != confirm:
+        return "The two passwords don't match."
+    return None
+
+
