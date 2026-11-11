@@ -133,3 +133,24 @@ def verifyEmail(token: str = Form(""), password: str = Form("")):
     return go("/login?verified")
 
 
+def verified(user_id):
+    """Marks the email verified and burns the user's open links. A self sign-up's first verification is when the team hears about them."""
+    now = datetime.datetime.now()
+    db.run("UPDATE invite_tokens SET used_at=%s WHERE user_id=%s AND used_at IS NULL", now, user_id)
+    if not db.run("UPDATE users SET email_verified_at=%s WHERE id=%s AND email_verified_at IS NULL", now, user_id):
+        return
+    s = db.row("SELECT u.name, u.email, u.phone, s.signup_message FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s AND s.self_signup",
+               user_id)
+    if not s:
+        return
+    whatsapp.to_admin(f"New Seenly sign-up: {s['name']} ({s['phone']}, {s['email']})")
+    if s["signup_message"] is not None:
+        from .portal import reach_out  # PortalController.reachOut
+        reach_out(user_id, s["signup_message"])
+        db.run("UPDATE students SET signup_message=NULL WHERE user_id=%s", user_id)
+    else:
+        mailer.notify_admins("signup", f"New sign-up: {s['name']}", f"New sign-up: {s['name']} ({s['email']})", f"/admin/students/{user_id}")
+
+
+# ---------- LinkedIn connect link ----------
+
