@@ -95,3 +95,8 @@ def password_problem(password, confirm):
     return None
 
 
+@r.get("/set-password")
+def setPasswordForm(token: str = ""):
+    return dict(token=token, valid=valid_token(token) is not None)
+
+
