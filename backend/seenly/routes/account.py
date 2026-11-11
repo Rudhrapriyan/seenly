@@ -162,3 +162,12 @@ def connect_row(token):
         WHERE a.connect_token=%s AND a.connect_expires_at > %s AND u.active LIMIT 1""", token, datetime.datetime.now())
 
 
+@r.get("/connect/{token}")
+def connect(token: str):
+    """Seenly-branded LinkedIn connect page. The provider's URL is never shown; /go forwards to it."""
+    a = connect_row(token)
+    if not a:
+        return dict(valid=False)
+    return dict(valid=True, firstName=a["name"].split()[0], token=token, connected=a["linkedin_status"] == "connected")
+
+
