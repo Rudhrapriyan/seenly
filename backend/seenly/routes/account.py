@@ -120,3 +120,16 @@ def verifyEmailForm(token: str = ""):
     return dict(token=token, valid=valid_token(token) is not None)
 
 
+@r.post("/verify-email")
+def verifyEmail(token: str = Form(""), password: str = Form("")):
+    """Verified only with the password chosen at sign-up, so a stranger who signed up with this email can't get it confirmed for them."""
+    with db.tx():
+        uid = valid_token(token)
+        if uid is None:
+            return go(f"/verify-email?token={quote(token)}")
+        if not check_password(password, db.val("SELECT password_hash FROM users WHERE id=%s", uid)):
+            raise Problem("That's not the password you signed up with. Forgot it? Use \"Forgot password\" to set a new one.")
+        verified(uid)
+    return go("/login?verified")
+
+
