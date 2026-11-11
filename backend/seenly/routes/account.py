@@ -27,3 +27,43 @@ def _profile(segment, linkedin_status):
     return payments.Profile(segment, None, None, None, linkedin_status, None)
 
 
+@r.post("/signup")
+def signup(request: Request, name: str = Form(""), email: str = Form(""), phone: str = Form(""), segment: str = Form(None),
+           linkedinStatus: str = Form(None), password: str = Form(""), confirm: str = Form(""), message: str = Form(""),
+           referralCode: str = Form(None), website: str = Form("")):
+    """Self sign-up: makes a client account with no plan and emails a verification link. The team hears about it once it's verified."""
+    if website.strip():
+        return go("/")  # honeypot
+    name, email, message = name.strip(), email.strip().lower(), message.strip()
+    error = ("Please enter your name." if not name or len(name) > 100
+             else "Please enter a valid email." if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 150
+             else "Message is too long." if len(message) > 3000 else password_problem(password, confirm))
+    uid, attempt = 0, 0
+    while error is None:
+        try:
+            uid = payments.create_student(name, email, phone, None, None, None, referralCode, _profile(segment, linkedinStatus))
+            break
+        except Problem as e:
+            error = str(e)
+        except pymysql.err.IntegrityError as e:
+            if e.args[0] != 1062:
+                raise
+            # An earlier self sign-up with this email that was never verified (and never paid) is dropped and made fresh,
+            # so whoever made it, maybe not the email's owner, keeps nothing: not the password, phone or referral.
+            dropped = attempt == 0 and db.run("""
+                DELETE u FROM users u JOIN students s ON s.user_id=u.id
+                WHERE u.email=%s AND u.email_verified_at IS NULL AND s.self_signup
+                AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.student_id=u.id)""", email) > 0
+            if not dropped:
+                error = "An account with that email or phone already exists. Log in instead."
+        attempt += 1
+    if error:
+        raise Problem(error)
+    db.run("UPDATE users SET password_hash=%s WHERE id=%s", hash_password(password), uid)
+    visitor = request.cookies.get(visits.COOKIE)
+    db.run("UPDATE students SET self_signup=TRUE, signup_message=%s, visitor=%s WHERE user_id=%s",
+           message or None, visitor if visits.valid(visitor) else None, uid)
+    mailer.verify_email(uid)
+    return go("/signup?sent")
+
+
