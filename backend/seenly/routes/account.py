@@ -72,3 +72,12 @@ def forgotForm():
     return {}
 
 
+@r.post("/forgot-password")
+def forgot(email: str = Form("")):
+    """Same answer whether or not the email exists, so the form can't be used to find accounts."""
+    uid = db.val("SELECT id FROM users WHERE email=%s AND active", email.strip().lower())
+    if uid:
+        mailer.reset_password(uid)
+    return go("/forgot-password?sent")
+
+
