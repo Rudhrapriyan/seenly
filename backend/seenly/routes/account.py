@@ -216,3 +216,9 @@ def notificationSetup(u=Depends(me)):
     return {}
 
 
+@r.get("/start")
+def start(u=Depends(me_or_none)):
+    """Where the installed app opens (manifest start_url): the right home for whoever is logged in."""
+    return dict(redirect="/login" if not u else "/app" if u["role"] == "student" else "/admin")
+
+
