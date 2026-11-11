@@ -100,3 +100,17 @@ def setPasswordForm(token: str = ""):
     return dict(token=token, valid=valid_token(token) is not None)
 
 
+@r.post("/set-password")
+def setPassword(token: str = Form(""), password: str = Form(""), confirm: str = Form("")):
+    with db.tx():
+        uid = valid_token(token)
+        if uid is None:
+            return go(f"/set-password?token={quote(token)}")  # the page now shows the link as expired
+        error = password_problem(password, confirm)
+        if error:
+            raise Problem(error)
+        db.run("UPDATE users SET password_hash=%s WHERE id=%s", hash_password(password), uid)
+        verified(uid)  # the link came by email, so this proves the address too
+    return go("/login?set")
+
+
