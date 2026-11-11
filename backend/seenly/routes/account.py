@@ -197,3 +197,9 @@ def subscribePush(sub: dict, u=Depends(me)):
     return Response(status_code=204)
 
 
+@r.post("/notifications/push/remove")
+def removePush(sub: dict, u=Depends(me)):
+    push.unsubscribe(u["id"], str(sub.get("endpoint")))
+    return Response(status_code=204)
+
+
