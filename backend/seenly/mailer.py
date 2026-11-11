@@ -71,3 +71,11 @@ def _password_link(user_id, hours, subject, intro):
     _token_link(user_id, hours, "/set-password", subject, intro)
 
 
+def _token_link(user_id, hours, path, subject, intro):
+    token = base64.urlsafe_b64encode(os.urandom(32)).rstrip(b"=").decode()
+    db.run("INSERT INTO invite_tokens (token, user_id, expires_at) VALUES (%s,%s,%s)",
+           token, user_id, datetime.now() + timedelta(hours=hours))
+    u = db.row("SELECT name, email FROM users WHERE id=%s", user_id)
+    email(u["email"], subject, f"Hi {u['name']},\n\n{intro}\n{config.BASE_URL}{path}?token={token}\n\nTeam Sync")
+
+
