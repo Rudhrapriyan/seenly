@@ -24,3 +24,23 @@ def new_visitor():
     return uuid.uuid4().hex
 
 
+def referral_click(visitor, referrer_id, ip, user_agent):
+    """Logs a referral link open and says whether it counts. Link-preview crawlers (WhatsApp, LinkedIn...) don't count,
+    nor does the same IP opening the same link again within 10 minutes (cookieless repeats, curl loops).
+    The location lookup runs on its own threads, so the redirect doesn't wait for it."""
+    if is_bot(user_agent):
+        return False
+    if db.val("SELECT COUNT(*) FROM visits WHERE kind='ref_click' AND referrer_id=%s AND ip=%s AND created_at > NOW() - INTERVAL 10 MINUTE",
+              referrer_id, ip) > 0:
+        return False
+    vid = db.run("INSERT INTO visits (visitor, kind, referrer_id, browser, ip) VALUES (%s,'ref_click',%s,%s,%s)",
+                 visitor, referrer_id, browser(user_agent), ip)
+
+    def look():
+        where = location(ip)
+        if where is not None:
+            db.run("UPDATE visits SET location=%s WHERE id=%s", where, vid)
+    _lookups.submit(look)
+    return True
+
+
