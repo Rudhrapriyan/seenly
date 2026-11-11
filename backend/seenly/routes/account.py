@@ -81,3 +81,7 @@ def forgot(email: str = Form("")):
     return go("/forgot-password?sent")
 
 
+def valid_token(token):
+    return db.val("SELECT user_id FROM invite_tokens WHERE token=%s AND used_at IS NULL AND expires_at > %s", token, datetime.datetime.now())
+
+
