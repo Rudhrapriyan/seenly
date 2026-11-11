@@ -203,3 +203,10 @@ def removePush(sub: dict, u=Depends(me)):
     return Response(status_code=204)
 
 
+@r.post("/notifications/push/test")
+def testPush(u=Depends(me)):
+    """"Send me a test notification" on the setup page. No bell row, no email: it's only to check this device."""
+    return dict(devices=push.send(u["id"], "Sync", "Notifications are on. You'll hear from us here when there's something for you. 🎉",
+                                  "/notifications/setup"))
+
+
