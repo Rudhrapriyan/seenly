@@ -222,3 +222,7 @@ def start(u=Depends(me_or_none)):
     return dict(redirect="/login" if not u else "/app" if u["role"] == "student" else "/admin")
 
 
+@r.post("/notifications/read")
+def readAll(u=Depends(me)):
+    db.run("UPDATE notifications SET read_at=%s WHERE user_id=%s AND read_at IS NULL", datetime.datetime.now(), u["id"])
+    return go("/notifications")
