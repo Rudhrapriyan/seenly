@@ -210,3 +210,9 @@ def testPush(u=Depends(me)):
                                   "/notifications/setup"))
 
 
+@r.get("/notifications/setup")
+def notificationSetup(u=Depends(me)):
+    """Install, notification permission and a test, per device. Also the first screen of the installed app."""
+    return {}
+
+
