@@ -20,3 +20,7 @@ def valid(visitor):
     return visitor is not None and re.fullmatch(r"[0-9a-f]{32}", visitor) is not None
 
 
+def new_visitor():
+    return uuid.uuid4().hex
+
+
