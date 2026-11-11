@@ -114,3 +114,9 @@ def setPassword(token: str = Form(""), password: str = Form(""), confirm: str = 
     return go("/login?set")
 
 
+@r.get("/verify-email")
+def verifyEmailForm(token: str = ""):
+    """Opening the link only shows a form: mail scanners prefetch links, and the click alone can't tell who signed up."""
+    return dict(token=token, valid=valid_token(token) is not None)
+
+
