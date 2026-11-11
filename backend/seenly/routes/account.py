@@ -182,3 +182,8 @@ def connectGo(token: str):
 
 # ---------- the bell and web push ----------
 
+@r.get("/notifications")
+def notifications(u=Depends(me)):
+    return dict(items=db.rows("SELECT * FROM notifications WHERE user_id=%s ORDER BY id DESC LIMIT 100", u["id"]))
+
+
