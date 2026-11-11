@@ -154,3 +154,11 @@ def verified(user_id):
 
 # ---------- LinkedIn connect link ----------
 
+def connect_row(token):
+    if not re.fullmatch(r"[0-9a-f]{32}", token):
+        return None
+    return db.row("""
+        SELECT a.connect_url, a.linkedin_status, u.name FROM publishing_accounts a JOIN users u ON u.id=a.student_id
+        WHERE a.connect_token=%s AND a.connect_expires_at > %s AND u.active LIMIT 1""", token, datetime.datetime.now())
+
+
