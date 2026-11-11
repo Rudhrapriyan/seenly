@@ -187,3 +187,13 @@ def notifications(u=Depends(me)):
     return dict(items=db.rows("SELECT * FROM notifications WHERE user_id=%s ORDER BY id DESC LIMIT 100", u["id"]))
 
 
+@r.post("/notifications/push")
+def subscribePush(sub: dict, u=Depends(me)):
+    """The browser's push subscription (from PushManager.subscribe) for the logged-in user."""
+    keys = sub.get("keys")
+    if not isinstance(keys, dict):
+        raise Problem("Bad push subscription.")
+    push.subscribe(u["id"], sub.get("endpoint"), keys.get("p256dh"), keys.get("auth"))
+    return Response(status_code=204)
+
+
