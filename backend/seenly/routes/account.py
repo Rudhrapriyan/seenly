@@ -67,3 +67,8 @@ def signup(request: Request, name: str = Form(""), email: str = Form(""), phone:
     return go("/signup?sent")
 
 
+@r.get("/forgot-password")
+def forgotForm():
+    return {}
+
+
