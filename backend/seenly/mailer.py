@@ -79,3 +79,16 @@ def _token_link(user_id, hours, path, subject, intro):
     email(u["email"], subject, f"Hi {u['name']},\n\n{intro}\n{config.BASE_URL}{path}?token={token}\n\nTeam Sync")
 
 
+def email(to, subject, body):
+    if not on():
+        log.warning("Mailjet not configured, email not sent.\nTo: %s\nSubject: %s\n%s", to, subject, body)
+        return
+    msg = {"From": {"Email": config.MAIL_FROM, "Name": "Sync"}, "To": [{"Email": to}], "Subject": subject, "TextPart": body}
+
+    def run():
+        try:
+            httpx.post("https://api.mailjet.com/v3.1/send", json={"Messages": [msg]},
+                       auth=(config.MAILJET_KEY, config.MAILJET_SECRET), timeout=30).raise_for_status()
+        except Exception as e:
+            log.error("Email to %s failed: %s", to, e)
+    executor.submit(run)
