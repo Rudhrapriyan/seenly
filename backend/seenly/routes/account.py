@@ -22,3 +22,8 @@ def signupForm(u=Depends(me_or_none), seenly_ref: str | None = Cookie(None)):
     return dict(form=dict(segment="student", referralCode=seenly_ref or ""))
 
 
+def _profile(segment, linkedin_status):
+    # Payments.Profile(segment, company, jobTitle, experience, linkedinStatus, linkedinUrl), positional like the Java record.
+    return payments.Profile(segment, None, None, None, linkedin_status, None)
+
+
