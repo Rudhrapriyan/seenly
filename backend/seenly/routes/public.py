@@ -185,3 +185,7 @@ def _nz(s):
     return "-" if s is None or not s.strip() else s.strip()
 
 
+def _len(s):
+    return 0 if s is None else len(s)
+
+
