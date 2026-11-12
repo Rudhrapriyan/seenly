@@ -37,3 +37,12 @@ EMPTY = dict(name="", phone="", email="", segment="student", college="", year=""
              experience="", linkedinStatus="has_account", linkedinUrl="", planId=None, referralCode="", message="", website="")
 
 
+def common():
+    """The @ModelAttributes every public page gets: plans, addon, and the one live offer worth shouting about
+    (limited seats first, then a dated offer)."""
+    ps = plans.for_sale()
+    live = [p for p in ps if p["offer_live"] and not p["sold_out"]]
+    live.sort(key=lambda p: p["seats_left"] is None)  # stable, like Java's sorted()
+    return dict(plans=ps, addon=dict(posts=payments.addon_posts(), price=payments.addon_price()), offer=live[0] if live else None)
+
+
