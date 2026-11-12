@@ -89,3 +89,29 @@ def visitor_cookie(res, visitor):
     res.set_cookie(visits.COOKIE, visitor, max_age=365 * 24 * 3600, path="/", httponly=False)
 
 
+@raw.get("/r/{code}")
+def referral(code: str, request: Request, seenly_ref: str | None = Cookie(None)):
+    """Shareable referral link. Logs the open (browser, rough location), remembers the code for 30 days,
+    and opens the enquiry form with it filled in. Old phone-based codes still work and land on the new one."""
+    had = seenly_ref
+    asked = code.strip().upper()
+    row = db.row("SELECT user_id, ref_code, old_ref_code FROM students WHERE ref_code=%s OR old_ref_code=%s ORDER BY ref_code=%s DESC LIMIT 1",
+                 asked, asked, asked)
+    if not row:
+        return RedirectResponse("/", 302)
+    referrer, c = row["user_id"], row["ref_code"]
+    res = RedirectResponse(f"/?ref={c}#enquire", 302)
+    visitor = request.cookies.get(visits.COOKIE)
+    if not visits.valid(visitor):
+        visitor = visits.new_visitor()
+        visitor_cookie(res, visitor)
+    # Once per visitor: reloads and repeat opens from the same browser (cookie set before or after the code change)
+    # don't inflate the count the client sees. Crawlers and same-IP repeats are dropped by Visits.
+    if c != had and (had is None or had != row["old_ref_code"]) \
+            and visits.referral_click(visitor, referrer, request.client.host if request.client else None, request.headers.get("user-agent")):
+        db.run("UPDATE students SET ref_clicks=ref_clicks+1 WHERE user_id=%s", referrer)
+        activity.log(None, referrer, "referralClick", "referrals", referrer, None, None)
+    res.set_cookie("seenly_ref", c, max_age=30 * 24 * 3600, path="/", httponly=True)
+    return res
+
+
