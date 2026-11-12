@@ -181,3 +181,7 @@ def _trim(s):
     return None if s is None or not s.strip() else s.strip()
 
 
+def _nz(s):
+    return "-" if s is None or not s.strip() else s.strip()
+
+
