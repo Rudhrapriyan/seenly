@@ -50,3 +50,9 @@ def blank_form(ref):
     return dict(EMPTY) if ref is None or not re.fullmatch(r"[A-Za-z]{1,20}\d{4}\d*", ref) else {**EMPTY, "referralCode": ref.upper()}
 
 
+def ld(*blocks):
+    """JSON-LD for a <script> tag. "</" is escaped so text can never close the tag early."""
+    return json.dumps(blocks[0] if len(blocks) == 1 else list(blocks), ensure_ascii=False, separators=(",", ":"),
+                      default=str).replace("</", "<\\/")
+
+
