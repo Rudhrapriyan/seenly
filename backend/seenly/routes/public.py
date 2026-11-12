@@ -155,3 +155,10 @@ def how():
     return dict(common(), jsonLd=ld(breadcrumb("How it works", "/how-it-works")))
 
 
+@r.get("/faq")
+def faq():
+    qs = [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in FAQS]
+    return dict(common(), faqs=FAQS, topics=FAQ_TOPICS,
+                jsonLd=ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs}, breadcrumb("FAQ", "/faq")))
+
+
