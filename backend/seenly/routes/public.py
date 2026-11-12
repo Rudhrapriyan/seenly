@@ -167,3 +167,8 @@ def privacy():
     return common()
 
 
+@r.get("/terms")
+def terms():
+    return common()
+
+
