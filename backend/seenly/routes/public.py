@@ -84,3 +84,8 @@ def breadcrumb(name, path):
 
 # ---------- referral link and the plan-view beacon ----------
 
+def visitor_cookie(res, visitor):
+    """Readable by site.js, which makes one itself for visitors who didn't come through /r/."""
+    res.set_cookie(visits.COOKIE, visitor, max_age=365 * 24 * 3600, path="/", httponly=False)
+
+
