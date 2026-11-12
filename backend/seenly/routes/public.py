@@ -262,3 +262,9 @@ def robots():
             f"Disallow: /connect\nDisallow: /r/\n\nSitemap: {config.BASE_URL}/sitemap.xml\n")
 
 
+@raw.get("/sitemap.xml")
+def sitemap():
+    urls = "".join(f"  <url><loc>{config.BASE_URL}{p}</loc></url>\n"
+                   for p in ["/", "/try", "/pricing", "/how-it-works", "/faq", "/enquire", "/privacy", "/terms"])
+    return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    + urls + "</urlset>\n", media_type="application/xml")
