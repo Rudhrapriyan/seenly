@@ -137,3 +137,10 @@ def home(ref: str | None = None, seenly_ref: str | None = Cookie(None)):
                 jsonLd=ld(organization(), service(c["plans"])))
 
 
+@r.get("/try")
+def tryPage(ref: str | None = None, seenly_ref: str | None = Cookie(None)):
+    # Pre-filled so the enquiry email shows the lead came from the Try page.
+    f = {**blank_form(ref if ref is not None else seenly_ref), "message": "Came from /try. "}
+    return dict(common(), form=f, jsonLd=ld(breadcrumb("Try Sync", "/try")))
+
+
