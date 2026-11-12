@@ -63,3 +63,15 @@ def organization():
             "address": {"@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN"}, "areaServed": "IN"}
 
 
+def service(ps):
+    b = config.BASE_URL
+    offers = [{"@type": "Offer", "name": p["name"], "price": str(p["now_price"]), "priceCurrency": "INR",
+               "description": f"{p['posts_per_month']} posts a month for {p['months']} month(s)", "url": b + "/pricing"}
+              for p in ps if not p["sold_out"]]
+    return {"@context": "https://schema.org", "@type": "Service", "name": "LinkedIn post writing for students and professionals",
+            "serviceType": "LinkedIn ghostwriting", "provider": {"@type": "Organization", "name": "Sync", "url": b},
+            "areaServed": {"@type": "Country", "name": "India"},
+            "audience": [{"@type": "EducationalAudience", "educationalRole": "student"}, {"@type": "Audience", "audienceType": "Working professionals"}],
+            "offers": offers}
+
+
