@@ -256,3 +256,9 @@ def _enquire(f, visitor):
 
 # ---------- crawlers ----------
 
+@raw.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return ("User-agent: *\nDisallow: /app\nDisallow: /admin\nDisallow: /login\nDisallow: /set-password\nDisallow: /notifications\n"
+            f"Disallow: /connect\nDisallow: /r/\n\nSitemap: {config.BASE_URL}/sitemap.xml\n")
+
+
