@@ -115,3 +115,17 @@ def referral(code: str, request: Request, seenly_ref: str | None = Cookie(None))
     return res
 
 
+@r.post("/t")
+def track(request: Request, page: str | None = Form(None), v: list[str] = Form([]), seenly_ref: str | None = Cookie(None)):
+    """site.js beacon when a page with plans is left: v=Growth:42:1 (plan, seconds on screen, tapped)."""
+    visitor = request.cookies.get(visits.COOKIE)
+    if not visits.valid(visitor) or not v:
+        return Response(status_code=200)
+    referrer = None if seenly_ref is None else \
+        db.val("SELECT user_id FROM students WHERE ref_code=%s OR old_ref_code=%s", seenly_ref, seenly_ref)
+    visits.plan_views(visitor, referrer, page, v, request.headers.get("user-agent"))
+    return Response(status_code=200)
+
+
+# ---------- pages ----------
+
