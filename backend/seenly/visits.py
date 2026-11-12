@@ -99,3 +99,17 @@ def clicks_for(referrer_id):
         WHERE v.referrer_id=%s AND v.kind='ref_click' ORDER BY v.id DESC LIMIT 100""", referrer_id)
 
 
+def browser(ua):
+    """"Chrome on Android", "Safari on iPhone". Order matters: Edge, Opera and Samsung all say Chrome too."""
+    if ua is None or not ua.strip():
+        return None
+    b = ("Edge" if "Edg/" in ua else "Opera" if "OPR/" in ua else "Samsung Internet" if "SamsungBrowser" in ua
+         else "Firefox" if "Firefox/" in ua or "FxiOS" in ua else "Chrome" if "Chrome/" in ua or "CriOS" in ua
+         else "Safari" if "Safari/" in ua else "Other browser")
+    os_ = ("Android" if "Android" in ua else "iPhone" if "iPhone" in ua else "iPad" if "iPad" in ua
+           else "Windows" if "Windows" in ua else "Mac" if "Mac OS X" in ua else "Chromebook" if "CrOS" in ua
+           else "Linux" if "Linux" in ua else None)
+    return b if os_ is None else f"{b} on {os_}"
+
+
+# ponytail: one lookup per referral click; cache by IP or use a local GeoLite DB if clicks pass ~1000/day.
