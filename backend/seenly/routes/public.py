@@ -177,3 +177,7 @@ def enquireForm(ref: str | None = None, seenly_ref: str | None = Cookie(None)):
     return dict(common(), form=blank_form(ref if ref is not None else seenly_ref), jsonLd=ld(breadcrumb("Talk to us", "/enquire")))
 
 
+def _trim(s):
+    return None if s is None or not s.strip() else s.strip()
+
+
