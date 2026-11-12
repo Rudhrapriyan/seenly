@@ -44,3 +44,7 @@ def referral_click(visitor, referrer_id, ip, user_agent):
     return True
 
 
+def is_bot(ua):
+    return ua is None or not ua.strip() or _BOT.search(ua) is not None
+
+
