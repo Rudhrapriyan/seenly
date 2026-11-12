@@ -144,3 +144,9 @@ def tryPage(ref: str | None = None, seenly_ref: str | None = Cookie(None)):
     return dict(common(), form=f, jsonLd=ld(breadcrumb("Try Sync", "/try")))
 
 
+@r.get("/pricing")
+def pricing():
+    c = common()
+    return dict(c, jsonLd=ld(service(c["plans"]), breadcrumb("Pricing", "/pricing")))
+
+
