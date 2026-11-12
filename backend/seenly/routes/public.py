@@ -1,0 +1,39 @@
+"""The public site (PublicController.java): home, try, pricing, how it works, FAQ, privacy, terms, the enquiry form,
+the referral link /r/CODE, the plan-view beacon, robots.txt and sitemap.xml. /healthz lives in main.py."""
+import json
+import re
+
+from fastapi import APIRouter, Cookie, Form, Request
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+
+from .. import activity, config, db, mailer, payments, plans, visits
+from ..web import Problem, go
+
+r = APIRouter()
+raw = APIRouter()
+
+FAQ_TOPICS = ["Getting started", "Your posts", "LinkedIn and privacy", "Plans and payment", "Referrals"]
+
+
+def _faq(topic, q, a):
+    return dict(topic=topic, q=q, a=a)
+
+
+FAQS = [
+    _faq("Your posts", "Do you post without asking me?", "Every post lands on your calendar first, at least 24 hours before it goes out. Approve it, or tell us what to change. If you don't reply by the deadline we post it as planned, so a busy week doesn't stop you. Leave a remark and it waits for you. You can also switch automatic posting off."),
+    _faq("LinkedIn and privacy", "Do I give you my LinkedIn login?", "Only if you want to. Most clients connect LinkedIn once, from a link we send them, on their own phone; it works like \"Sign in with LinkedIn\" on any app. If you'd rather we handle your profile directly, you can save your LinkedIn email and password on your profile page. It's stored encrypted and only the team members handling your account can see it. You can change or remove it any time, and changing your LinkedIn password cuts off our access straight away."),
+    _faq("Getting started", "Is this only for students?", "No. We work with college students and working professionals. Students usually want internships and placements; professionals want their next role, clients, or a name in their field."),
+    _faq("Getting started", "I don't have a LinkedIn account yet. Can you help?", "Yes. On the onboarding call you create the account yourself, on your own phone, in two minutes. Then we write the whole profile with you: headline, about section, experience and skills. The Fresh start plan covers this."),
+    _faq("Your posts", "What do you write about?", "Your real work: projects, internships, launches, promotions, certifications, talks, and what you learned. You fill a short form and we turn it into posts that sound like you."),
+    _faq("Your posts", "What if I have nothing new to post this month?", "That's normal. We write about your field and your goal instead: what you're learning, your take on a trend, lessons from past work. Every post still points at what you want, whether that's a placement, a job switch or clients. You turn this on in your onboarding form."),
+    _faq("Your posts", "How many posts a month?", "Starter is 5 and Growth is 10. Want more? Add 5 posts a month to any plan. 15 is the most we schedule for anyone, so your feed never looks like spam."),
+    _faq("Plans and payment", "How do I pay?", "In person, by cash or UPI. We start your plan the day you pay and send your login by email."),
+    _faq("Plans and payment", "Can I change plans or stop?", "Yes. Plans are month to month, except the 6-month plan. Tell us before your renewal date."),
+    _faq("Referrals", "How does the referral offer work?", "Share your link from your dashboard. Your friend gets ₹50 off their first month. Once they stay 3 months you get 10% of their first 3 payments as credit on your next payment."),
+    _faq("Getting started", "Which branches or jobs?", "Any. Students from any branch and year, and professionals in tech, finance, design, sales, healthcare and more. If you've built, shipped, learned or won something, there's a post in it."),
+]
+
+EMPTY = dict(name="", phone="", email="", segment="student", college="", year="", branch="", company="", jobTitle="",
+             experience="", linkedinStatus="has_account", linkedinUrl="", planId=None, referralCode="", message="", website="")
+
+
