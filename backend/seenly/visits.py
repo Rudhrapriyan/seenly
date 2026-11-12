@@ -113,3 +113,24 @@ def browser(ua):
 
 
 # ponytail: one lookup per referral click; cache by IP or use a local GeoLite DB if clicks pass ~1000/day.
+def location(ip):
+    """"Chennai, Tamil Nadu, India" from ipapi.co (free tier, 1000/day). None for private IPs or any failure."""
+    try:
+        a = ipaddress.ip_address(ip)
+        if a.is_loopback or a.is_private or a.is_link_local:
+            return None
+        res = httpx.get(f"https://ipapi.co/{a}/json/", headers={"User-Agent": "seenly/1.0"}, timeout=httpx.Timeout(5, connect=3))
+        if res.status_code != 200:
+            return None
+        n = res.json()
+        if n.get("error") is True:
+            return None
+        parts = []
+        for f in ("city", "region", "country_name"):
+            s = n.get(f)
+            s = "" if s is None else str(s)
+            if s.strip() and s not in parts:
+                parts.append(s)
+        return ", ".join(parts) if parts else None
+    except Exception:
+        return None
