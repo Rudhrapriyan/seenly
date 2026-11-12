@@ -189,3 +189,21 @@ def _len(s):
     return 0 if s is None else len(s)
 
 
+def validate(f):
+    if not f["name"] or not f["name"].strip() or len(f["name"]) > 100:
+        return "Please enter your name."
+    digits = re.sub(r"\D", "", f["phone"] or "")
+    if len(digits) < 10 or len(digits) > 13:
+        return "Please enter a valid WhatsApp number."
+    if not f["email"] or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", f["email"].strip()) or len(f["email"]) > 150:
+        return "Please enter a valid email."
+    if _len(f["college"]) > 150 or _len(f["branch"]) > 100 or _len(f["year"]) > 10 or _len(f["referralCode"]) > 30 \
+            or _len(f["company"]) > 150 or _len(f["jobTitle"]) > 150 or _len(f["experience"]) > 20:
+        return "One of the fields is too long."
+    if _len(f["linkedinUrl"]) > 0 and not re.fullmatch(r"(?i)(https?://)?([a-z]{2,3}\.)?linkedin\.com/.+", f["linkedinUrl"].strip()):
+        return "That LinkedIn link doesn't look right. It should look like linkedin.com/in/your-name."
+    if _len(f["message"]) > 2000:
+        return "Please keep the message under 2000 characters."
+    return None
+
+
