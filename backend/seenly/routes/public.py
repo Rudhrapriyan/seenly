@@ -218,3 +218,41 @@ def enquire(request: Request, name: str = Form(""), phone: str = Form(""), email
     return _enquire(f, request.cookies.get(visits.COOKIE))
 
 
+def _enquire(f, visitor):
+    # Honeypot: real people never see the "website" field. Pretend it worked.
+    if f["website"] and f["website"].strip():
+        return go("/enquire?sent")
+    error = validate(f)
+    if error:
+        raise Problem(error)
+    phone = re.sub(r"\D", "", f["phone"])
+    pro = f["segment"] == "professional"
+    # A link means they have an account, even if "starting from scratch" was ticked (the form only hides the link box).
+    fresh = f["linkedinStatus"] == "new" and _trim(f["linkedinUrl"]) is None
+    # Only a plan that exists (a tampered form would otherwise hit the foreign key and show an error page).
+    plan_id = f["planId"] if f["planId"] is not None and db.val("SELECT COUNT(*) FROM plans WHERE id=%s", f["planId"]) > 0 else None
+    eid = db.run("""
+        INSERT INTO enquiries (name, phone, email, segment, college, year, branch, company, job_title, experience,
+          linkedin_status, linkedin_url, plan_id, referral_code, message, visitor)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                 f["name"].strip(), phone, f["email"].strip().lower(), "professional" if pro else "student",
+                 None if pro else _trim(f["college"]), None if pro else _trim(f["year"]), None if pro else _trim(f["branch"]),
+                 _trim(f["company"]) if pro else None, _trim(f["jobTitle"]) if pro else None, _trim(f["experience"]) if pro else None,
+                 "new" if fresh else "has_account", _trim(f["linkedinUrl"]), plan_id,
+                 None if _trim(f["referralCode"]) is None else f["referralCode"].strip().upper(), _trim(f["message"]),
+                 visitor if visits.valid(visitor) else None)
+    plan = "-" if plan_id is None else (db.val("SELECT name FROM plans WHERE id=%s", plan_id) or "-")
+    who = (f"{_nz(f['jobTitle'])} at {_nz(f['company'])}, {_nz(f['experience'])} experience" if pro
+           else f"{_nz(f['college'])}, year {_nz(f['year'])}, {_nz(f['branch'])}")
+    name = f["name"].strip()
+    mailer.notify_admins("enquiry", f"New enquiry: {name} ({'professional' if pro else 'student'})",
+                         f"New enquiry\n\nName: {name}\nPhone: {phone}\nEmail: {f['email'].strip()}"
+                         f"\n{'Working professional: ' if pro else 'Student: '}{who}"
+                         f"\nLinkedIn: {'starting from scratch' if fresh else _nz(f['linkedinUrl'])}"
+                         f"\nPlan: {plan}\nReferral code: {_nz(f['referralCode'])}\n\n{_nz(f['message'])}",
+                         f"/admin/enquiries/{eid}")
+    return go("/enquire?sent")
+
+
+# ---------- crawlers ----------
+
