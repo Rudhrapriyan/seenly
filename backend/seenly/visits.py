@@ -48,3 +48,25 @@ def is_bot(ua):
     return ua is None or not ua.strip() or _BOT.search(ua) is not None
 
 
+def plan_views(visitor, referrer_id, page, views, user_agent):
+    """Seconds per plan, e.g. "Growth:42:1" (name, seconds, tapped). Beacons from the same visitor, page and plan
+    within a day add up in one row, so tab switches don't split a visit. Only plans that exist; capped at an hour.
+    No IP stored: browser only, as the privacy policy says."""
+    plans = db.col("SELECT name FROM plans")
+    b, pg = browser(user_agent), None if page is None else page[:100]
+    for v in views[:20]:
+        p = v.split(":")
+        while p and p[-1] == "":  # Java's split drops trailing empties
+            p.pop()
+        if len(p) != 3 or p[0] not in plans or not re.fullmatch(r"[0-9]{1,6}", p[1]):
+            continue
+        secs, tapped = min(int(p[1]), 3600), p[2] == "1"
+        merged = db.run("""
+            UPDATE visits SET secs=LEAST(secs+%s, 3600), tapped=tapped OR %s, referrer_id=COALESCE(%s, referrer_id)
+            WHERE visitor=%s AND kind='plan_view' AND plan=%s AND page<=>%s AND created_at > NOW() - INTERVAL 1 DAY""",
+                        secs, tapped, referrer_id, visitor, p[0], pg)
+        if merged == 0:
+            db.run("INSERT INTO visits (visitor, kind, referrer_id, plan, secs, tapped, page, browser) VALUES (%s,'plan_view',%s,%s,%s,%s,%s,%s)",
+                   visitor, referrer_id, p[0], secs, tapped, pg, b)
+
+
