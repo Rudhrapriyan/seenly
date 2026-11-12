@@ -129,3 +129,11 @@ def track(request: Request, page: str | None = Form(None), v: list[str] = Form([
 
 # ---------- pages ----------
 
+@r.get("/")
+def home(ref: str | None = None, seenly_ref: str | None = Cookie(None)):
+    c = common()
+    reviews = db.rows("SELECT rating, body, shown_as FROM testimonials WHERE status='approved' ORDER BY approved_at DESC LIMIT 6")
+    return dict(c, faqs=FAQS[:4], reviews=reviews, form=blank_form(ref if ref is not None else seenly_ref),
+                jsonLd=ld(organization(), service(c["plans"])))
+
+
