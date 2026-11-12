@@ -150,3 +150,8 @@ def pricing():
     return dict(c, jsonLd=ld(service(c["plans"]), breadcrumb("Pricing", "/pricing")))
 
 
+@r.get("/how-it-works")
+def how():
+    return dict(common(), jsonLd=ld(breadcrumb("How it works", "/how-it-works")))
+
+
