@@ -56,3 +56,10 @@ def ld(*blocks):
                       default=str).replace("</", "<\\/")
 
 
+def organization():
+    b = config.BASE_URL
+    return {"@context": "https://schema.org", "@type": "Organization", "name": "Sync", "url": b, "logo": b + "/img/logo.png",
+            "description": "LinkedIn post writing and profile setup for college students and working professionals in India.",
+            "address": {"@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN"}, "areaServed": "IN"}
+
+
