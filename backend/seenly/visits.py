@@ -70,3 +70,11 @@ def plan_views(visitor, referrer_id, page, views, user_agent):
                    visitor, referrer_id, p[0], secs, tapped, pg, b)
 
 
+def purge():
+    """IPs are only needed for the 10-minute repeat check; visits that never became an enquiry or sign-up go after 180 days."""
+    db.run("UPDATE visits SET ip=NULL WHERE ip IS NOT NULL AND created_at < NOW() - INTERVAL 1 DAY")
+    db.run("""DELETE FROM visits WHERE created_at < NOW() - INTERVAL 180 DAY
+        AND visitor NOT IN (SELECT visitor FROM enquiries WHERE visitor IS NOT NULL)
+        AND visitor NOT IN (SELECT visitor FROM students WHERE visitor IS NOT NULL)""")
+
+
