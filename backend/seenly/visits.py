@@ -78,3 +78,10 @@ def purge():
         AND visitor NOT IN (SELECT visitor FROM students WHERE visitor IS NOT NULL)""")
 
 
+def for_visitor(visitor):
+    """What this visitor did before writing in, oldest first."""
+    if not valid(visitor):
+        return []
+    return db.rows("SELECT v.*, u.name referrer FROM visits v LEFT JOIN users u ON u.id=v.referrer_id WHERE v.visitor=%s ORDER BY v.id", visitor)
+
+
