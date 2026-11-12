@@ -162,3 +162,8 @@ def faq():
                 jsonLd=ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs}, breadcrumb("FAQ", "/faq")))
 
 
+@r.get("/privacy")
+def privacy():
+    return common()
+
+
