@@ -75,3 +75,12 @@ def service(ps):
             "offers": offers}
 
 
+def breadcrumb(name, path):
+    b = config.BASE_URL
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": b + "/"},
+        {"@type": "ListItem", "position": 2, "name": name, "item": b + path}]}
+
+
+# ---------- referral link and the plan-view beacon ----------
+
