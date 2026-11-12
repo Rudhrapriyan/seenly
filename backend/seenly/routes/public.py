@@ -46,3 +46,7 @@ def common():
     return dict(plans=ps, addon=dict(posts=payments.addon_posts(), price=payments.addon_price()), offer=live[0] if live else None)
 
 
+def blank_form(ref):
+    return dict(EMPTY) if ref is None or not re.fullmatch(r"[A-Za-z]{1,20}\d{4}\d*", ref) else {**EMPTY, "referralCode": ref.upper()}
+
+
