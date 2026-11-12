@@ -207,3 +207,14 @@ def validate(f):
     return None
 
 
+@r.post("/enquire")
+def enquire(request: Request, name: str = Form(""), phone: str = Form(""), email: str = Form(""), segment: str = Form("student"),
+            college: str = Form(""), year: str = Form(""), branch: str = Form(""), company: str = Form(""), jobTitle: str = Form(""),
+            experience: str = Form(""), linkedinStatus: str = Form("has_account"), linkedinUrl: str = Form(""), planId: str = Form(""),
+            referralCode: str = Form(""), message: str = Form(""), website: str = Form("")):
+    f = dict(name=name, phone=phone, email=email, segment=segment, college=college, year=year, branch=branch, company=company,
+             jobTitle=jobTitle, experience=experience, linkedinStatus=linkedinStatus, linkedinUrl=linkedinUrl,
+             planId=int(planId) if planId.isdigit() else None, referralCode=referralCode, message=message, website=website)
+    return _enquire(f, request.cookies.get(visits.COOKIE))
+
+
