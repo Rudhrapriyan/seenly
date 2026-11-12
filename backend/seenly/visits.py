@@ -85,3 +85,17 @@ def for_visitor(visitor):
     return db.rows("SELECT v.*, u.name referrer FROM visits v LEFT JOIN users u ON u.id=v.referrer_id WHERE v.visitor=%s ORDER BY v.id", visitor)
 
 
+def clicks_for(referrer_id):
+    """Each open of a client's referral link: browser, place, and what came of it. Only what happened after that open
+    and under that client's code counts, so a visitor who opened two clients' links isn't credited to both."""
+    return db.rows("""
+        SELECT v.created_at, v.browser, v.location,
+          (SELECT GROUP_CONCAT(CONCAT(p.plan, ' ', p.secs, 's', IF(p.tapped, ' (tapped)', '')) ORDER BY p.id SEPARATOR ', ')
+             FROM visits p WHERE p.visitor=v.visitor AND p.kind='plan_view' AND p.referrer_id=v.referrer_id AND p.id > v.id) plans,
+          (SELECT MIN(e.id) FROM enquiries e WHERE e.visitor=v.visitor AND e.created_at >= v.created_at
+             AND (e.referral_code=r.ref_code OR e.referral_code=r.old_ref_code)) enquiry_id,
+          (SELECT MIN(st.user_id) FROM students st WHERE st.visitor=v.visitor AND st.referred_by=v.referrer_id) student_id
+        FROM visits v JOIN students r ON r.user_id=v.referrer_id
+        WHERE v.referrer_id=%s AND v.kind='ref_click' ORDER BY v.id DESC LIMIT 100""", referrer_id)
+
+
