@@ -222,3 +222,26 @@ def schedule(id):
             _scheduling.discard(id)
 
 
+def _schedule_now(id):
+    p = get(id)
+    if p["status"] not in ("approved", "failed"):
+        return  # already scheduled by a request that got here first
+    student_id = p["student_id"]
+    try:
+        at = p["scheduled_at"]
+        if at is None:
+            raise RuntimeError("The post has no scheduled date.")
+        if at < datetime.now() + timedelta(minutes=5):
+            raise RuntimeError("The scheduled time has passed. Pick a new date and retry.")
+        account = publishing.ready(student_id)
+        publishing.check_quota(student_id, at)
+        image = p["image_path"]
+        # The provider fetches media itself, so only send it when our site is publicly reachable.
+        media = config.BASE_URL + image if image is not None and config.BASE_URL.startswith("https://") else None
+        group_id = publora.schedule(account, publishing.linkedin_id(student_id), p["body"], at.replace(tzinfo=IST), media)
+        _move(p, "scheduled")
+        db.run("UPDATE posts SET provider_post_id=%s, error=NULL WHERE id=%s", group_id, id)
+    except Exception as e:
+        fail(p, str(e))
+
+
