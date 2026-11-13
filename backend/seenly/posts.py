@@ -178,3 +178,8 @@ def _approve_as(p, via):
     schedule(p["id"])
 
 
+def auto_approve_hours():
+    v = db.val("SELECT v FROM settings WHERE k='auto_approve_hours'")
+    return 24 if v is None else int(v)
+
+
