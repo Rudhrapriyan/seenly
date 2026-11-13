@@ -67,3 +67,9 @@ def save(id, student_id, title, body, at, image_path, editor):
         return id
 
 
+def send_for_approval(id, actor):
+    """Sends a post to the student. They get at least auto_approve_hours to reply; if they neither approve nor
+    leave remarks by auto_approve_at, it is approved automatically and goes out as scheduled."""
+    _send_for_approval(id, actor, True)
+
+
