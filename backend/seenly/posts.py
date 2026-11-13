@@ -188,3 +188,7 @@ def nice(t):
     return "-" if t is None else f"{t:%a} {t.day} {t:%b}, {t.hour % 12 or 12}:{t:%M} {t:%p}"
 
 
+def _later(a, b):
+    return a if a > b else b
+
+
