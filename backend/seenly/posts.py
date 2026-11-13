@@ -253,3 +253,11 @@ def fail(p, error):
                          f"/admin/posts/{p['id']}")
 
 
+def student_message(post_id, student_id, body):
+    """A student's message. On a pending post it also holds auto-approval until the team responds."""
+    p = _own(post_id, student_id)
+    comment(post_id, student_id, body)
+    held = p["status"] == "pending_approval"
+    _notify_team(p, ("Message (post on hold): " if held else "Message: ") + p["title"])
+
+
