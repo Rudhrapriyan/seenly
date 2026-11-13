@@ -24,3 +24,9 @@ def size(f):
     return n
 
 
+def put(name, content_type, is_public, f):
+    if size(f) > MAX:
+        raise Problem(f"{f.filename} is over 5 MB.")
+    db.run("INSERT INTO files (name, content_type, is_public, data) VALUES (%s,%s,%s,%s)", name, content_type, is_public, read(f))
+
+
