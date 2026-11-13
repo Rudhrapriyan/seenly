@@ -261,3 +261,15 @@ def student_message(post_id, student_id, body):
     _notify_team(p, ("Message (post on hold): " if held else "Message: ") + p["title"])
 
 
+def team_replied(post_id):
+    """The team answered on a pending post: earlier student messages stop holding it, and the student gets a fresh reply
+    window from now (no auto-approval at all if that window would run past the post's time, so it waits for their tap)."""
+    p = get(post_id)
+    if p["status"] != "pending_approval" or p["auto_approve_at"] is None:
+        return
+    now, at = datetime.now().replace(microsecond=0), p["scheduled_at"]
+    auto_at = _later(now + timedelta(hours=auto_approve_hours()), at - timedelta(hours=auto_approve_hours()))
+    db.run("UPDATE posts SET sent_at=%s, auto_approve_at=%s WHERE id=%s", now,
+           None if auto_at > at - timedelta(minutes=10) else auto_at, post_id)
+
+
