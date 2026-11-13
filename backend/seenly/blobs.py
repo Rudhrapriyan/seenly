@@ -43,3 +43,8 @@ def exists(name):
     return db.val("SELECT COUNT(*) FROM files WHERE name=%s", name) > 0
 
 
+def delete(names):
+    if names:
+        db.run("DELETE FROM files WHERE name IN %s", tuple(names))
+
+
