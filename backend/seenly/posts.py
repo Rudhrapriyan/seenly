@@ -183,3 +183,8 @@ def auto_approve_hours():
     return 24 if v is None else int(v)
 
 
+def nice(t):
+    """EEE d MMM, h:mm a"""
+    return "-" if t is None else f"{t:%a} {t.day} {t:%b}, {t.hour % 12 or 12}:{t:%M} {t:%p}"
+
+
