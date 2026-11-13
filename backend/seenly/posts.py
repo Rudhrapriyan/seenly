@@ -133,3 +133,25 @@ def approve_for_student(id, staff_id, how):
     comment(id, staff_id, "Approved on the student's behalf: " + how.strip())
 
 
+def auto_approve_due():
+    """Approves posts whose reply window closed with no remarks: still pending, and no student comment since it was sent.
+    Returns how many went out. Posts over the plan limit are skipped and reported to admin."""
+    due = db.col("""
+        SELECT p.id FROM posts p WHERE p.status='pending_approval' AND p.auto_approve_at IS NOT NULL AND p.auto_approve_at <= %s
+        AND NOT EXISTS (SELECT 1 FROM post_comments c WHERE c.post_id=p.id AND c.user_id=p.student_id AND c.created_at >= p.sent_at)""",
+                 datetime.now())
+    n = 0
+    for id in due:
+        p = get(id)
+        try:
+            _approve_as(p, "auto")
+            n += 1
+        except Problem as e:
+            if get(id)["status"] != "pending_approval":
+                continue  # the student acted at the same moment: nothing to report
+            db.run("UPDATE posts SET auto_approve_at=NULL WHERE id=%s", id)  # don't retry every 15 minutes
+            mailer.notify_admins("failed", f"Couldn't auto-approve: {p['title']}",
+                                 f"Post \"{p['title']}\" for {p['student_name']} was not auto-approved: {e}", f"/admin/posts/{id}")
+    return n
+
+
