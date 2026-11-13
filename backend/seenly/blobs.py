@@ -1,0 +1,19 @@
+"""Uploaded files, kept in the database: the host's disk is wiped on every deploy (Blobs.java).
+Only public files (post images, which the posting provider fetches) are served at /uploads;
+resumes and win files go out only through their checked routes."""
+from fastapi import Response
+
+from . import db
+from .web import Problem
+
+MAX = 5 * 1024 * 1024  # TiDB rejects a row much over 6 MB.
+
+
+def read(f):
+    """All bytes of an UploadFile, from the start (it may have been peeked at)."""
+    f.file.seek(0)
+    data = f.file.read()
+    f.file.seek(0)
+    return data
+
+
