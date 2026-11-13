@@ -40,3 +40,30 @@ def get(id):
     return p
 
 
+def save(id, student_id, title, body, at, image_path, editor):
+    """Creates or edits a post. Returns its id. An edit after changes_requested goes back to the student."""
+    with db.tx():
+        if id is None:
+            new_id = db.run("INSERT INTO posts (student_id, title, body, scheduled_at, image_path, created_by) VALUES (%s,%s,%s,%s,%s,%s)",
+                            student_id, title, body, at, image_path, editor)
+            _version(new_id, body, editor)
+            return new_id
+        p = get(id)
+        status = p["status"]
+        if status not in EDITABLE:
+            raise Problem(f"A post that is {status} can't be edited.")
+        db.run("UPDATE posts SET title=%s, body=%s, scheduled_at=%s, image_path=COALESCE(%s, image_path) WHERE id=%s",
+               title, body, at, image_path, id)
+        changed = body != p["body"]
+        if changed:
+            _version(id, body, editor)
+        # Back to the student after feedback; a changed pending post restarts their reply window.
+        if status == "changes_requested" or (status == "pending_approval" and (changed or at != p["scheduled_at"])):
+            send_for_approval(id, editor)
+        # They approved other words: new text or image after a failure needs their approval again. A new date alone doesn't.
+        if status == "failed" and (changed or image_path is not None):
+            db.run("UPDATE posts SET approved_at=NULL, approved_via=NULL WHERE id=%s", id)
+            send_for_approval(id, editor)
+        return id
+
+
