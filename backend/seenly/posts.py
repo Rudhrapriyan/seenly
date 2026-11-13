@@ -33,3 +33,10 @@ class NotFound(HTTPException):
         super().__init__(404, "Not found")
 
 
+def get(id):
+    p = db.row("SELECT p.*, u.name student_name FROM posts p JOIN users u ON u.id=p.student_id WHERE p.id=%s", id)
+    if p is None:
+        raise NotFound()
+    return p
+
+
