@@ -107,3 +107,15 @@ def rewrite(id, body, editor):
         activity.log(None, p["student_id"], "rewrite", "posts", id, "rewritten by Claude from the student's remarks", None)
 
 
+def rewrite_queue():
+    """Posts waiting for a rewrite, with the student's remarks since it was last sent."""
+    rows = db.rows("""
+        SELECT p.id, p.title, p.body, p.sent_at, p.student_id, s.ref_code, u.name FROM posts p
+        JOIN students s ON s.user_id=p.student_id JOIN users u ON u.id=p.student_id
+        WHERE p.status='changes_requested' ORDER BY p.updated_at""")
+    for r in rows:
+        r["remarks"] = db.col("SELECT body FROM post_comments WHERE post_id=%s AND user_id=%s AND created_at >= %s ORDER BY id",
+                              r["id"], r["student_id"], r["sent_at"])
+    return rows
+
+
