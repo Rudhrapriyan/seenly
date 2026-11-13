@@ -17,3 +17,10 @@ def read(f):
     return data
 
 
+def size(f):
+    f.file.seek(0, 2)
+    n = f.file.tell()
+    f.file.seek(0)
+    return n
+
+
