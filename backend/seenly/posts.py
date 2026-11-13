@@ -119,3 +119,8 @@ def rewrite_queue():
     return rows
 
 
+def approve(id, student_id):
+    """Student approves: from pending, or even while we're still editing after their feedback."""
+    _approve_as(_own(id, student_id), "student")
+
+
