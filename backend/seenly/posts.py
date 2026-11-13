@@ -245,3 +245,11 @@ def _schedule_now(id):
         fail(p, str(e))
 
 
+def fail(p, error):
+    if p["status"] != "failed":
+        _move(p, "failed")
+    db.run("UPDATE posts SET error=%s WHERE id=%s", error, p["id"])
+    mailer.notify_admins("failed", f"Post failed: {p['title']}", f"Post \"{p['title']}\" for {p['student_name']} failed: {error}",
+                         f"/admin/posts/{p['id']}")
+
+
