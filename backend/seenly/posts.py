@@ -208,3 +208,17 @@ _scheduling = set()
 _scheduling_lock = threading.Lock()
 
 
+def schedule(id):
+    """approved/failed → scheduled on the student's posting account. Checks the provider's monthly cap
+    (after the plan limit, which approve() checked). On any error the post becomes failed; the reason is admin-only."""
+    with _scheduling_lock:
+        if id in _scheduling:
+            return
+        _scheduling.add(id)
+    try:
+        _schedule_now(id)
+    finally:
+        with _scheduling_lock:
+            _scheduling.discard(id)
+
+
