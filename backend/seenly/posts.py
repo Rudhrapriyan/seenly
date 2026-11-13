@@ -192,3 +192,19 @@ def _later(a, b):
     return a if a > b else b
 
 
+def request_changes(id, student_id, feedback):
+    if feedback is None or not feedback.strip():
+        raise Problem("Tell us what to change.")
+    with db.tx():
+        p = _own(id, student_id)
+        _move(p, "changes_requested")
+        db.run("UPDATE posts SET auto_approve_at=NULL WHERE id=%s", id)
+        comment(id, student_id, feedback.strip())
+        _notify_team(p, f"Changes requested: {p['title']}")
+
+
+# ponytail: in-memory, one server; a DB claim column if we ever run two. Stops a double-clicked Retry posting twice.
+_scheduling = set()
+_scheduling_lock = threading.Lock()
+
+
