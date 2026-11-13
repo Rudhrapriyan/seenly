@@ -39,3 +39,7 @@ def data(name):
     return r["data"]
 
 
+def exists(name):
+    return db.val("SELECT COUNT(*) FROM files WHERE name=%s", name) > 0
+
+
