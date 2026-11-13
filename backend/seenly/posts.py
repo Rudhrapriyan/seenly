@@ -155,3 +155,26 @@ def auto_approve_due():
     return n
 
 
+def _approve_as(p, via):
+    """Checks the plan limit, records who approved, tells the team, then schedules."""
+    student_id = p["student_id"]
+    student = via == "student"
+    at = p["scheduled_at"]
+    month = ym(date.today() if at is None else at)[2]
+    limit = posts_per_month(student_id)
+    if limit == 0:
+        raise Problem("Your plan isn't active. Contact us to renew." if student else "The student's plan isn't active.")
+    if used_in(student_id, month) >= limit:
+        who = "You've" if student else "The student has"
+        raise Problem(f"{who} used all {limit} posts for {month}. This post can move to next month.")
+    _move(p, "approved")
+    db.run("UPDATE posts SET approved_at=%s, approved_via=%s, auto_approve_at=NULL WHERE id=%s", datetime.now(), via, p["id"])
+    what = {"auto": "Auto-approved (no reply)", "staff": "Approved for the student"}.get(via, "Approved")
+    _notify_team(p, f"{what}: {p['title']}")
+    if via == "auto":
+        activity.log(None, student_id, "autoApprove", "posts", p["id"], "no reply by the deadline", None)
+        mailer.notify(student_id, "approved", f"We didn't hear back, so \"{p['title']}\" goes out as scheduled on "
+                      f"{nice(at)}. Reply on the post if you want it stopped.", f"/app/posts/{p['id']}")
+    schedule(p["id"])
+
+
