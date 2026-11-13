@@ -94,3 +94,16 @@ def _send_for_approval(id, actor, auto_allowed):
                   + (f". It goes out automatically if you don't reply by {nice(auto_at)}." if auto else "."), f"/app/posts/{id}")
 
 
+def rewrite(id, body, editor):
+    """Claude's rewrite after the student's remarks. It goes back with no auto-approve deadline: nobody on the team
+    has read it, so only the student's own tap (or staff approving for them) sends it out."""
+    with db.tx():
+        p = get(id)
+        if p["status"] != "changes_requested":
+            raise Problem("Only posts with changes requested are rewritten.")
+        db.run("UPDATE posts SET body=%s WHERE id=%s", body, id)
+        _version(id, body, editor)
+        _send_for_approval(id, editor, False)
+        activity.log(None, p["student_id"], "rewrite", "posts", id, "rewritten by Claude from the student's remarks", None)
+
+
