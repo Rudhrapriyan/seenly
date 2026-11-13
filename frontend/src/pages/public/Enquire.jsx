@@ -85,3 +85,20 @@ export function EnquiryForm({ form, plans }) {
   )
 }
 
+export default function Enquire({ data }) {
+  const [q] = useSearchParams()
+  return (
+    <main id="main" className="wrap page">
+      <Head title="Talk to us | Sync" desc="Students and working professionals: tell us about yourself. We call or WhatsApp you within a day to get your LinkedIn going." index jsonLd={data.jsonLd} />
+      <h1>Talk to us</h1>
+      {q.has('sent') ? (
+        <div className="flash ok" role="status">
+          Thanks! We've got your details. A member of our team will call or WhatsApp you within a day.
+        </div>
+      ) : (<>
+        <p className="lead">Leave your details. A member of our team will call or WhatsApp you within a day to understand your work and pick a plan.</p>
+        <EnquiryForm form={data.form} plans={data.plans} />
+      </>)}
+    </main>
+  )
+}
