@@ -30,3 +30,12 @@ def put(name, content_type, is_public, f):
     db.run("INSERT INTO files (name, content_type, is_public, data) VALUES (%s,%s,%s,%s)", name, content_type, is_public, read(f))
 
 
+def data(name):
+    """The file's bytes, or NotFound."""
+    from .posts import NotFound
+    r = db.row("SELECT data FROM files WHERE name=%s", name)
+    if r is None:
+        raise NotFound()
+    return r["data"]
+
+
