@@ -124,3 +124,12 @@ def approve(id, student_id):
     _approve_as(_own(id, student_id), "student")
 
 
+def approve_for_student(id, staff_id, how):
+    """Staff records an approval the student gave elsewhere (call, WhatsApp). The note says how."""
+    if how is None or not how.strip():
+        raise Problem("Say how the student approved, e.g. \"WhatsApp, 3 Nov\".")
+    p = get(id)
+    _approve_as(p, "staff")
+    comment(id, staff_id, "Approved on the student's behalf: " + how.strip())
+
+
