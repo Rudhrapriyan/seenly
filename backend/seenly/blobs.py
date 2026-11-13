@@ -48,3 +48,11 @@ def delete(names):
         db.run("DELETE FROM files WHERE name IN %s", tuple(names))
 
 
+def public_file(name):
+    """GET /uploads/{name} (mount on a raw router)."""
+    from .posts import NotFound
+    f = db.row("SELECT content_type, data FROM files WHERE name=%s AND is_public", name)
+    if f is None:
+        raise NotFound()
+    # names are random and never reused
+    return Response(f["data"], media_type=f["content_type"], headers={"Cache-Control": "public, max-age=31536000, immutable"})
