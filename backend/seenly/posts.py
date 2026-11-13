@@ -73,3 +73,24 @@ def send_for_approval(id, actor):
     _send_for_approval(id, actor, True)
 
 
+def _send_for_approval(id, actor, auto_allowed):
+    p = get(id)
+    hours = auto_approve_hours()
+    now = datetime.now().replace(microsecond=0)  # MySQL rounds fractions; whole seconds keep comparisons exact
+    at = p["scheduled_at"]
+    if at is None:
+        raise Problem("Set a scheduled date before sending.")
+    auto_at = _later(now + timedelta(hours=hours), at - timedelta(hours=hours))
+    # Claude's rewrites (auto_allowed=False) only go out on the student's own tap, so they don't need the full window;
+    # refusing them would leave the post stuck and re-run Claude on it every 5 minutes.
+    if auto_allowed and auto_at > at - timedelta(minutes=10):
+        raise Problem(f"The student needs {hours} hours to reply. Schedule this post for "
+                      f"{nice(now + timedelta(hours=hours, minutes=10))} or later.")
+    auto = auto_allowed and bool(db.val("SELECT auto_approve FROM students WHERE user_id=%s", p["student_id"]))
+    if p["status"] != "pending_approval":
+        _move(p, "pending_approval")
+    db.run("UPDATE posts SET sent_at=%s, auto_approve_at=%s WHERE id=%s", now, auto_at if auto else None, id)
+    mailer.notify(p["student_id"], "approval", f"New post to approve: {p['title']}"
+                  + (f". It goes out automatically if you don't reply by {nice(auto_at)}." if auto else "."), f"/app/posts/{id}")
+
+
