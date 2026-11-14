@@ -303,3 +303,22 @@ def pending(posts):
             "approval": sum(p["status"] == "pending_approval" for p in posts)}
 
 
+def calendar(ym_, posts):
+    """Month grid for a calendar: weeks of days, each day with its posts. Weeks start on Monday. ym_: see publishing.ym."""
+    first = ym(ym_)[0].date()
+    last = ym(ym_)[1].date() - timedelta(days=1)
+    by_day = {}
+    for p in posts:
+        if isinstance(p.get("scheduled_at"), datetime):
+            by_day.setdefault(p["scheduled_at"].date(), []).append(p)
+    weeks, d, today = [], first - timedelta(days=first.weekday()), date.today()
+    while d <= last:
+        week = []
+        for _ in range(7):
+            week.append({"date": d, "inMonth": (d.year, d.month) == (first.year, first.month), "today": d == today,
+                         "posts": by_day.get(d, [])})
+            d += timedelta(days=1)
+        weeks.append(week)
+    return weeks
+
+
