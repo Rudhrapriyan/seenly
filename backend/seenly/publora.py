@@ -32,3 +32,9 @@ def _ws():
     return {"x-publora-key": config.PUBLORA_WORKSPACE_KEY}
 
 
+def create_user(email, display_name):
+    """Workspace only: creates the managed user for a Seenly-owned email. Returns its user id."""
+    res = _call("POST", "/workspace/users", _ws(), {"username": email, "displayName": display_name})
+    return _text((res.get("user") or {}).get("_id"))
+
+
