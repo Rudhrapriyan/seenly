@@ -1,0 +1,22 @@
+"""The posting provider's REST API (Publora, docs.publora.com). Every provider detail lives here (Publora.java).
+Its name must never reach a student: messages raised from here say "provider" and are shown to admin only.
+
+Two ways to authenticate an account (a dict like Java's record Account(userId, apiKey)):
+ - workspace: one Seenly workspace key + x-publora-user-id of the student's managed user (needs Workspace access)
+ - personal: the student account's own API key, pasted by admin
+Connection(linkedinId, status) is a dict too: linkedinId copied verbatim, status connected, expired or not_connected."""
+from datetime import timezone
+
+import httpx
+
+from . import config
+
+# Timeouts: a hung provider must not hang the client's Approve tap or the scheduler thread forever.
+_http = httpx.Client(base_url=config.PUBLORA_URL, timeout=httpx.Timeout(30, connect=10))
+
+
+def Account(user_id, api_key):  # noqa: N802 - Java record name
+    """user_id set = workspace mode; otherwise api_key is the account's personal key."""
+    return {"userId": user_id, "apiKey": api_key}
+
+
