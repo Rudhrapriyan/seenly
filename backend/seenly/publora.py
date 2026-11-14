@@ -28,3 +28,7 @@ def workspace():
     return bool(config.PUBLORA_WORKSPACE_KEY.strip())
 
 
+def _ws():
+    return {"x-publora-key": config.PUBLORA_WORKSPACE_KEY}
+
+
