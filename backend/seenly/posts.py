@@ -273,3 +273,8 @@ def team_replied(post_id):
            None if auto_at > at - timedelta(minutes=10) else auto_at, post_id)
 
 
+def comment(post_id, user_id, body):
+    db.run("INSERT INTO post_comments (post_id, user_id, body, created_at) VALUES (%s,%s,%s,%s)",
+           post_id, user_id, body, datetime.now().replace(microsecond=0))
+
+
