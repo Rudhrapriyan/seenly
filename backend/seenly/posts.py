@@ -288,3 +288,12 @@ def used_in(student_id, m):
         AND scheduled_at >= %s AND scheduled_at < %s""", student_id, start, end)
 
 
+def posts_per_month(student_id):
+    """0 when the student has no active plan today."""
+    v = db.val("""
+        SELECT LEAST(15, pl.posts_per_month + s.extra_posts) FROM subscriptions s JOIN plans pl ON pl.id=s.plan_id
+        WHERE s.student_id=%s AND s.status='active' AND %s BETWEEN s.starts_on AND s.ends_on
+        ORDER BY s.ends_on DESC LIMIT 1""", student_id, date.today())
+    return 0 if v is None else int(v)
+
+
