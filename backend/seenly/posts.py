@@ -278,3 +278,13 @@ def comment(post_id, user_id, body):
            post_id, user_id, body, datetime.now().replace(microsecond=0))
 
 
+def used_in(student_id, m):
+    """Posts approved or further along (including approved ones that failed and await a retry), in the month they are
+    scheduled for. That is what counts against the plan. m: see publishing.ym."""
+    start, end, _ = ym(m)
+    return db.val("""
+        SELECT COUNT(*) FROM posts WHERE student_id=%s
+        AND (status IN ('approved','scheduled','published') OR (status='failed' AND approved_at IS NOT NULL))
+        AND scheduled_at >= %s AND scheduled_at < %s""", student_id, start, end)
+
+
