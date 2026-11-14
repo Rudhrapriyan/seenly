@@ -322,3 +322,10 @@ def calendar(ym_, posts):
     return weeks
 
 
+def _own(id, student_id):
+    p = get(id)
+    if p["student_id"] != student_id:
+        raise NotFound()
+    return p
+
+
