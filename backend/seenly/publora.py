@@ -20,3 +20,7 @@ def Account(user_id, api_key):  # noqa: N802 - Java record name
     return {"userId": user_id, "apiKey": api_key}
 
 
+def Connection(linkedin_id, status):  # noqa: N802
+    return {"linkedinId": linkedin_id, "status": status}
+
+
