@@ -329,3 +329,14 @@ def _own(id, student_id):
     return p
 
 
+def _move(p, to):
+    """Only from the status we read: if someone else moved it meanwhile (a double tap, the auto-approve job), this one stops."""
+    frm = p["status"]
+    if to not in NEXT[frm]:
+        raise Problem(f"A post that is {frm.replace('_', ' ')} can't move to {to.replace('_', ' ')}.")
+    n = db.run("UPDATE posts SET status=%s WHERE id=%s AND status=%s", to, p["id"], frm)
+    if n == 0:
+        raise Problem("This post was just updated by someone else. Refresh to see where it is now.")
+    p["status"] = to
+
+
