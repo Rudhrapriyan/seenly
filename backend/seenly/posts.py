@@ -340,3 +340,7 @@ def _move(p, to):
     p["status"] = to
 
 
+def _version(post_id, body, editor):
+    db.run("INSERT INTO post_versions (post_id, body, edited_by) VALUES (%s,%s,%s)", post_id, body, editor)
+
+
