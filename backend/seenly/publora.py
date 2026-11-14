@@ -24,3 +24,7 @@ def Connection(linkedin_id, status):  # noqa: N802
     return {"linkedinId": linkedin_id, "status": status}
 
 
+def workspace():
+    return bool(config.PUBLORA_WORKSPACE_KEY.strip())
+
+
