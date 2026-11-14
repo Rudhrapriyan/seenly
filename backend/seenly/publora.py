@@ -38,3 +38,8 @@ def create_user(email, display_name):
     return _text((res.get("user") or {}).get("_id"))
 
 
+def connect_url(user_id):
+    """Workspace only: a link the student opens on their own phone to connect LinkedIn."""
+    return _text(_call("POST", f"/workspace/users/{user_id}/connection-url", _ws(), {"expiresInDays": 7, "rotate": True}).get("url"))
+
+
