@@ -297,3 +297,9 @@ def posts_per_month(student_id):
     return 0 if v is None else int(v)
 
 
+def pending(posts):
+    """What the calendar's summary line needs: how many of the month's posts haven't gone out, and how many wait on approval."""
+    return {"total": len(posts), "pending": sum(p["status"] != "published" for p in posts),
+            "approval": sum(p["status"] == "pending_approval" for p in posts)}
+
+
