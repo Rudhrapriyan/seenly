@@ -344,3 +344,9 @@ def _version(post_id, body, editor):
     db.run("INSERT INTO post_versions (post_id, body, edited_by) VALUES (%s,%s,%s)", post_id, body, editor)
 
 
+def _notify_team(p, message):
+    link = f"/admin/posts/{p['id']}"
+    mailer.notify_admins("feedback", f"{message} ({p['student_name']})", None, link)
+    staff = db.val("SELECT assigned_staff_id FROM students WHERE user_id=%s", p["student_id"])
+    if staff is not None:
+        mailer.notify(staff, "feedback", f"{message} ({p['student_name']})", link)
