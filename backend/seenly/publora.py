@@ -109,3 +109,25 @@ def _auth(a):
     return {"x-publora-key": a["apiKey"]}
 
 
+def _call(method, path, headers, body=None):
+    r = _http.request(method, path, headers=headers, json=body)
+    if r.status_code >= 400:
+        msg = r.text
+        try:
+            err = r.json()
+            if isinstance(err, dict):
+                e = err.get("error")
+                if isinstance(e, str):
+                    msg = e
+                elif isinstance(e, dict) and e.get("message") is not None:
+                    msg = _text(e["message"])
+                if "code" in err:
+                    msg += f" ({_text(err['code'])})"
+        except ValueError:
+            pass  # body was not JSON; keep it raw
+        raise RuntimeError(f"Provider error {r.status_code}: {msg}")
+    try:
+        res = r.json() if r.content else {}
+    except ValueError:
+        res = {}
+    return res if isinstance(res, dict) else {}
