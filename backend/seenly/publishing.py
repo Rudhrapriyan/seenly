@@ -46,3 +46,12 @@ def ensure(student_id):
     db.run("INSERT INTO publishing_accounts (student_id, login_email) VALUES (%s,%s)", student_id, email)
 
 
+def set_key(student_id, key):
+    key = key.strip()
+    if len(key) < 8:
+        raise Problem("That doesn't look like an API key.")
+    ensure(student_id)
+    db.run("UPDATE publishing_accounts SET api_key_enc=%s, api_key_last4=%s WHERE student_id=%s",
+           crypto.encrypt(key), key[-4:], student_id)
+
+
