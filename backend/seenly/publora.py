@@ -103,3 +103,9 @@ def _text(v, default=""):
     return v if isinstance(v, str) else str(v)
 
 
+def _auth(a):
+    if a["userId"] is not None:
+        return {"x-publora-key": config.PUBLORA_WORKSPACE_KEY, "x-publora-user-id": a["userId"]}
+    return {"x-publora-key": a["apiKey"]}
+
+
