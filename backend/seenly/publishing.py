@@ -33,3 +33,16 @@ def get(student_id):
     return db.row("SELECT * FROM publishing_accounts WHERE student_id=%s", student_id)
 
 
+def ensure(student_id):
+    """Creates the row on first use. Email = team inbox plus-addressed with the referral code."""
+    if db.val("SELECT COUNT(*) FROM publishing_accounts WHERE student_id=%s", student_id) > 0:
+        return
+    code = db.val("SELECT ref_code FROM students WHERE user_id=%s", student_id)
+    inbox = db.val("SELECT v FROM settings WHERE k='posting_inbox'")
+    if inbox is None:
+        inbox = "seenly.posts@gmail.com"
+    at = inbox.index("@")
+    email = (inbox[:at] + "+" + code + inbox[at:]).lower()
+    db.run("INSERT INTO publishing_accounts (student_id, login_email) VALUES (%s,%s)", student_id, email)
+
+
