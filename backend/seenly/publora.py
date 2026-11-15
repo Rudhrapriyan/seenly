@@ -43,3 +43,8 @@ def connect_url(user_id):
     return _text(_call("POST", f"/workspace/users/{user_id}/connection-url", _ws(), {"expiresInDays": 7, "rotate": True}).get("url"))
 
 
+def detach(user_id):
+    """Workspace only: detaches the managed user. The provider API has no call to remove a single LinkedIn connection."""
+    _call("DELETE", f"/workspace/users/{user_id}", _ws())
+
+
