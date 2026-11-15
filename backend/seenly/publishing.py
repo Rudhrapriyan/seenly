@@ -1,0 +1,26 @@
+"""Each student's Seenly-owned posting account: login email, key, LinkedIn connection, monthly cap, offboarding (Publishing.java).
+Admin-facing failures (Java's IllegalStateException) are RuntimeError; user-facing ones are Problem."""
+import logging
+import uuid
+from datetime import date, datetime, timedelta
+
+from . import crypto, db, publora
+from .web import Problem
+
+log = logging.getLogger(__name__)
+
+
+def ym(m):
+    """A month (Java YearMonth) from a date/datetime, a (year, month) tuple or "YYYY-MM".
+    Returns (first day, first day of the next month, "YYYY-MM")."""
+    if isinstance(m, str):
+        y, mo = (int(x) for x in m.split("-")[:2])
+    elif isinstance(m, (date, datetime)):
+        y, mo = m.year, m.month
+    else:
+        y, mo = m
+    start = datetime(y, mo, 1)
+    end = datetime(y + mo // 12, mo % 12 + 1, 1)
+    return start, end, f"{y:04d}-{mo:02d}"
+
+
