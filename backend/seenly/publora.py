@@ -48,3 +48,17 @@ def detach(user_id):
     _call("DELETE", f"/workspace/users/{user_id}", _ws())
 
 
+def linkedin(a):
+    res = _call("GET", "/platform-connections", _auth(a))
+    expired = None
+    for c in res.get("connections") or []:
+        cid = _text(c.get("platformId"))
+        if not cid.startswith("linkedin-"):
+            continue
+        ok = _text(c.get("connectionStatus")) != "reconnect_required" and _text(c.get("tokenStatus")) != "expired"
+        if ok:
+            return Connection(cid, "connected")
+        expired = cid
+    return Connection(expired, "expired") if expired is not None else Connection(None, "not_connected")
+
+
