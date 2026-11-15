@@ -94,3 +94,12 @@ def status(a, post_group_id):
     return "published" if statuses and all(s == "published" for s in statuses) else "scheduled"
 
 
+def _text(v, default=""):
+    """Jackson's asText: missing/null → default, other values as text."""
+    if v is None:
+        return default
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return v if isinstance(v, str) else str(v)
+
+
