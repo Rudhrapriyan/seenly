@@ -80,3 +80,17 @@ def delete(a, post_group_id):
     _call("DELETE", f"/delete-post/{post_group_id}", _auth(a))
 
 
+def status(a, post_group_id):
+    """"scheduled", "published", or "failed:<reason>"."""
+    res = _call("GET", f"/get-post/{post_group_id}", _auth(a))
+    posts = res["posts"] if "posts" in res else (res.get("data") or {}).get("posts")
+    statuses = []
+    for p in posts if isinstance(posts, list) else []:
+        s = _text(p.get("status"))
+        if s == "failed":
+            e = p.get("error") if isinstance(p.get("error"), dict) else {}
+            return "failed:" + _text(e.get("message"), "Provider reported a failure") + (f" ({_text(e['code'])})" if "code" in e else "")
+        statuses.append(s)
+    return "published" if statuses and all(s == "published" for s in statuses) else "scheduled"
+
+
