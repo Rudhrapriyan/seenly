@@ -24,3 +24,7 @@ def ym(m):
     return start, end, f"{y:04d}-{mo:02d}"
 
 
+def workspace():
+    return publora.workspace()
+
+
