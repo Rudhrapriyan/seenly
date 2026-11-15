@@ -75,3 +75,8 @@ def schedule(a, linkedin_id, content, at, media_url):
     return gid
 
 
+def delete(a, post_group_id):
+    """Removes a scheduled post so it never goes out."""
+    _call("DELETE", f"/delete-post/{post_group_id}", _auth(a))
+
+
