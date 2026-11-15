@@ -62,3 +62,16 @@ def linkedin(a):
     return Connection(expired, "expired") if expired is not None else Connection(None, "not_connected")
 
 
+def schedule(a, linkedin_id, content, at, media_url):
+    """Schedules a post at `at` (an aware datetime). Returns the provider's postGroupId."""
+    body = {"content": content, "platforms": [linkedin_id],
+            "scheduledTime": at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}  # Java Instant.toString
+    if media_url is not None:
+        body["mediaUrls"] = [media_url]
+    res = _call("POST", "/create-post", _auth(a), body)
+    gid = _text(res.get("postGroupId"))
+    if not gid:
+        raise RuntimeError(f"Provider returned no post id: {res}")
+    return gid
+
+
