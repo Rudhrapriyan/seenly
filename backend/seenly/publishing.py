@@ -28,3 +28,8 @@ def workspace():
     return publora.workspace()
 
 
+def get(student_id):
+    ensure(student_id)
+    return db.row("SELECT * FROM publishing_accounts WHERE student_id=%s", student_id)
+
+
