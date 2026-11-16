@@ -87,3 +87,14 @@ def refresh(student_id):
     return c["status"]
 
 
+def ready(student_id):
+    """Raises with an admin-facing reason when the student can't be posted for."""
+    a = get(student_id)
+    if a["provider_user_id"] is None and a["api_key_enc"] is None:
+        raise RuntimeError("No posting account key set for this student.")
+    if a["linkedin_status"] != "connected" or a["linkedin_platform_id"] is None:
+        st = "null" if a["linkedin_status"] is None else a["linkedin_status"].replace("_", " ")
+        raise RuntimeError(f"LinkedIn is {st} for this student. Send a connect link, then Refresh status.")
+    return _account(a)
+
+
