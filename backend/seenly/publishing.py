@@ -147,3 +147,6 @@ def offboard(student_id):
     return note
 
 
+def _account(a):
+    enc = a["api_key_enc"]
+    return publora.Account(a["provider_user_id"], None if enc is None else crypto.decrypt(enc))
