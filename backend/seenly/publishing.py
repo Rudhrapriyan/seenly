@@ -74,3 +74,16 @@ def connect_link(student_id):
     return token
 
 
+def refresh(student_id):
+    """Reads the LinkedIn connection from the provider and stores its id verbatim."""
+    a = get(student_id)
+    if a["provider_user_id"] is None and a["api_key_enc"] is None:
+        raise Problem("Generate a connect link first." if publora.workspace() else "Set this account's API key first.")
+    c = publora.linkedin(_account(a))
+    now = datetime.now()
+    db.run("""UPDATE publishing_accounts SET linkedin_platform_id=%s, linkedin_status=%s, last_checked_at=%s,
+        connected_at=IF(%s='connected' AND connected_at IS NULL, %s, connected_at) WHERE student_id=%s""",
+           c["linkedinId"], c["status"], now, c["status"], now, student_id)
+    return c["status"]
+
+
