@@ -31,3 +31,10 @@ def from_client(student_id, body):
     _insert(student_id, True, student_id, body, None)
 
 
+def from_team(student_id, sender_id, body, batch_id=None):
+    """A team message (sender_id None = the app). The client gets a bell and an email.
+    batch_id: the scheduled_messages row this copy belongs to, so its "seen by" can be counted."""
+    _insert(student_id, False, sender_id, body, batch_id)
+    mailer.notify(student_id, "message", "New message from Sync: " + (body[:80] + "…" if len(body) > 80 else body), "/app/messages")
+
+
