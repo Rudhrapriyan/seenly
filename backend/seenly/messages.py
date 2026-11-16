@@ -17,3 +17,13 @@ def problem(body):
     return "A message can't be empty or over 2000 characters." if body is None or not body.strip() or len(body.strip()) > 2000 else None
 
 
+def open(student_id, as_client, mark_read):  # noqa: A001 - Java name
+    """The whole thread, oldest first. mark_read: the other side's messages count as read (seen by the client, or
+    handled by someone on the team who can reply; a view-only look mustn't clear "waiting for a reply")."""
+    if mark_read:
+        db.run("UPDATE messages SET read_at=%s WHERE student_id=%s AND from_client=%s AND read_at IS NULL",
+               datetime.now(), student_id, not as_client)
+    return db.rows("SELECT m.*, u.name sender FROM messages m LEFT JOIN users u ON u.id=m.sender_id WHERE m.student_id=%s ORDER BY m.id",
+                   student_id)
+
+
