@@ -113,3 +113,16 @@ def scheduled():
     return rows + sent
 
 
+def send_due():
+    """Sends every scheduled message that's due. Claims each row first, so two runs can't both send it. Returns how many went out."""
+    sent = 0
+    for mid in db.col("SELECT id FROM scheduled_messages WHERE sent_at IS NULL AND send_at <= %s ORDER BY send_at", datetime.now()):
+        if db.run("UPDATE scheduled_messages SET sent_at=%s WHERE id=%s AND sent_at IS NULL", datetime.now(), mid) == 0:
+            continue
+        # Re-read after claiming: an edit made between the SELECT above and the claim must be what goes out.
+        m = db.row("SELECT audience, body, created_by FROM scheduled_messages WHERE id=%s", mid)
+        _deliver(mid, m["audience"], m["created_by"], m["body"])
+        sent += 1
+    return sent
+
+
