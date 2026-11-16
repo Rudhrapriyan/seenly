@@ -110,3 +110,9 @@ def check_quota(student_id, m):
         raise RuntimeError(f"Posting cap reached: {used}/{quota} posts already scheduled for {ym(m)[2]}. Move this post to another month.")
 
 
+def sent_in(student_id, m):
+    start, end, _ = ym(m)
+    return db.val("""SELECT COUNT(*) FROM posts WHERE student_id=%s AND status IN ('scheduled','published')
+        AND scheduled_at >= %s AND scheduled_at < %s""", student_id, start, end)
+
+
