@@ -131,3 +131,11 @@ def birthday_text():
     return v if v is not None and v.strip() else BIRTHDAY_DEFAULT
 
 
+def set_birthday_text(text):
+    if problem(text) is not None:
+        raise Problem(problem(text))
+    if len(text.strip()) > 500:
+        raise Problem("Keep the birthday wish under 500 characters.")
+    db.run("INSERT INTO settings (k, v) VALUES ('birthday_message', %s) ON DUPLICATE KEY UPDATE v=VALUES(v)", text.strip())
+
+
