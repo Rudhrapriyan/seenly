@@ -27,3 +27,7 @@ def open(student_id, as_client, mark_read):  # noqa: A001 - Java name
                    student_id)
 
 
+def from_client(student_id, body):
+    _insert(student_id, True, student_id, body, None)
+
+
