@@ -98,3 +98,7 @@ def ready(student_id):
     return _account(a)
 
 
+def linkedin_id(student_id):
+    return get(student_id)["linkedin_platform_id"]
+
+
