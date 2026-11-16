@@ -126,3 +126,8 @@ def send_due():
     return sent
 
 
+def birthday_text():
+    v = db.val("SELECT v FROM settings WHERE k='birthday_message'")
+    return v if v is not None and v.strip() else BIRTHDAY_DEFAULT
+
+
