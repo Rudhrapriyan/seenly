@@ -79,3 +79,15 @@ def _deliver(batch_id, audience, sender_id, body):
     return sent
 
 
+def schedule(id, audience, body, send_at, by):
+    """Schedule a message to many clients (festival wishes, reminders). id None = new; otherwise edits one not sent yet."""
+    _check(audience, body)
+    if send_at is None or not send_at > datetime.now():
+        raise Problem("Pick a date and time in the future.")
+    if id is None:
+        db.run("INSERT INTO scheduled_messages (audience, body, send_at, created_by) VALUES (%s,%s,%s,%s)", audience, body.strip(), send_at, by)
+    elif db.run("UPDATE scheduled_messages SET audience=%s, body=%s, send_at=%s WHERE id=%s AND sent_at IS NULL",
+                audience, body.strip(), send_at, id) == 0:
+        raise Problem("That message has already gone out, so it can't be changed.")
+
+
