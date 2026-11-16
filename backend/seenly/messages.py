@@ -62,3 +62,20 @@ def _check(audience, body):
         raise Problem(problem(body))
 
 
+def _deliver(batch_id, audience, sender_id, body):
+    """"active" = plan running today, "all" = everyone not cancelled. One client failing doesn't stop the rest; records how many got it."""
+    ids = db.col("""
+        SELECT s.user_id FROM students s JOIN users u ON u.id=s.user_id WHERE s.cancelled_on IS NULL AND u.active
+        AND (%s='all' OR EXISTS (SELECT 1 FROM subscriptions x WHERE x.student_id=s.user_id AND x.status='active' AND %s BETWEEN x.starts_on AND x.ends_on))""",
+                 audience, date.today())
+    sent = 0
+    for sid in ids:
+        try:
+            from_team(sid, sender_id, body, batch_id)
+            sent += 1
+        except Exception as e:
+            log.warning("Message %s to client %s failed: %s", batch_id, sid, e)
+    db.run("UPDATE scheduled_messages SET sent_count=%s WHERE id=%s", sent, batch_id)
+    return sent
+
+
