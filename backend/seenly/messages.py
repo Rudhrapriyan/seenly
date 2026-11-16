@@ -91,3 +91,8 @@ def schedule(id, audience, body, send_at, by):
         raise Problem("That message has already gone out, so it can't be changed.")
 
 
+def unschedule(id):
+    if db.run("DELETE FROM scheduled_messages WHERE id=%s AND sent_at IS NULL", id) == 0:
+        raise Problem("That message has already gone out.")
+
+
