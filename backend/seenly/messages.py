@@ -96,3 +96,20 @@ def unschedule(id):
         raise Problem("That message has already gone out.")
 
 
+def scheduled():
+    """Upcoming first (soonest first), then the last 20 sent, each with how many have seen it and who."""
+    q = """SELECT m.*, u.name author, (SELECT COUNT(*) FROM messages x WHERE x.batch_id=m.id AND x.read_at IS NOT NULL) seen
+        FROM scheduled_messages m LEFT JOIN users u ON u.id=m.created_by WHERE """
+    rows = db.rows(q + "m.sent_at IS NULL ORDER BY m.send_at")
+    sent = db.rows(q + "m.sent_at IS NOT NULL ORDER BY m.sent_at DESC LIMIT 20")
+    if sent:
+        # All recipients in one query, not one per batch. Not seen first: that's who the team may want to call.
+        by_batch = {}
+        for r in db.rows("""SELECT x.batch_id, x.student_id, u.name, x.read_at FROM messages x JOIN users u ON u.id=x.student_id
+                WHERE x.batch_id IN %s ORDER BY x.read_at IS NOT NULL, u.name""", tuple(m["id"] for m in sent)):
+            by_batch.setdefault(r["batch_id"], []).append(r)
+        for m in sent:
+            m["recipients"] = by_batch.get(m["id"], [])
+    return rows + sent
+
+
