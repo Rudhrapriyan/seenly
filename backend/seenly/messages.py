@@ -46,3 +46,12 @@ def _insert(student_id, from_client_, sender_id, body, batch_id):
            student_id, from_client_, sender_id, body.strip(), batch_id, datetime.now())
 
 
+def broadcast(audience, sender_id, body):
+    """One message to every client in the audience, right now. Kept as a sent batch, so it shows with "seen by". Returns how many."""
+    _check(audience, body)
+    now = datetime.now()
+    batch = db.run("INSERT INTO scheduled_messages (audience, body, send_at, sent_at, created_by) VALUES (%s,%s,%s,%s,%s)",
+                   audience, body.strip(), now, now, sender_id)
+    return _deliver(batch, audience, sender_id, body)
+
+
