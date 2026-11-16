@@ -55,3 +55,22 @@ def set_key(student_id, key):
            crypto.encrypt(key), key[-4:], student_id)
 
 
+def connect_link(student_id):
+    """Workspace mode: creates the provider account if needed and returns a fresh connect link token."""
+    if not publora.workspace():
+        raise Problem("Connect links need the provider's Workspace access (set POSTING_WORKSPACE_KEY). "
+                      "Until then, connect LinkedIn from the provider dashboard for this account, then press Refresh status.")
+    a = get(student_id)
+    user_id = a["provider_user_id"]
+    if user_id is None:
+        name = db.val("SELECT name FROM users WHERE id=%s", student_id)
+        user_id = publora.create_user(a["login_email"], name)
+        db.run("UPDATE publishing_accounts SET provider_user_id=%s WHERE student_id=%s", user_id, student_id)
+    # The client only ever sees our link; it forwards to the provider's page server-side.
+    token = uuid.uuid4().hex
+    db.run("""UPDATE publishing_accounts SET connect_token=%s, connect_url=%s, connect_expires_at=%s, connect_opened_at=NULL,
+        linkedin_status=IF(linkedin_status='connected', linkedin_status, 'link_sent') WHERE student_id=%s""",
+           token, publora.connect_url(user_id), datetime.now() + timedelta(days=7), student_id)
+    return token
+
+
