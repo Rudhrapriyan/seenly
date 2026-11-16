@@ -38,3 +38,11 @@ def from_team(student_id, sender_id, body, batch_id=None):
     mailer.notify(student_id, "message", "New message from Sync: " + (body[:80] + "…" if len(body) > 80 else body), "/app/messages")
 
 
+def _insert(student_id, from_client_, sender_id, body, batch_id):
+    p = problem(body)
+    if p is not None:
+        raise Problem(p)
+    db.run("INSERT INTO messages (student_id, from_client, sender_id, body, batch_id, created_at) VALUES (%s,%s,%s,%s,%s,%s)",
+           student_id, from_client_, sender_id, body.strip(), batch_id, datetime.now())
+
+
