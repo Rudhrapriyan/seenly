@@ -139,3 +139,8 @@ def set_birthday_text(text):
     db.run("INSERT INTO settings (k, v) VALUES ('birthday_message', %s) ON DUPLICATE KEY UPDATE v=VALUES(v)", text.strip())
 
 
+def birthday_wish(template, full_name):
+    """The wish with {name} filled in (first name)."""
+    return template.replace("{name}", (full_name.split() or [""])[0])
+
+
