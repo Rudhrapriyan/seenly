@@ -144,3 +144,25 @@ def birthday_wish(template, full_name):
     return template.replace("{name}", (full_name.split() or [""])[0])
 
 
+def wish_birthdays(today):
+    """Today's birthdays get a wish in their chat, once a year each. Names of who was wished, for the team."""
+    rows = db.rows("""
+        SELECT u.id, u.name FROM students s JOIN users u ON u.id=s.user_id
+        WHERE s.cancelled_on IS NULL AND u.active AND DATE_FORMAT(s.dob, '%%m-%%d') IN %s
+        AND (s.birthday_wished_on IS NULL OR YEAR(s.birthday_wished_on) < %s)""", tuple(birthday_keys(today)), today.year)
+    template = birthday_text()
+    wished = []
+    for r in rows:
+        # Claim first: two runs at once can't both wish.
+        if db.run("UPDATE students SET birthday_wished_on=%s WHERE user_id=%s AND (birthday_wished_on IS NULL OR YEAR(birthday_wished_on) < %s)",
+                  today, r["id"], today.year) == 0:
+            continue
+        try:  # one failure mustn't cost everyone after them their wish: the job only runs once a day
+            from_team(r["id"], None, birthday_wish(template, r["name"]))
+            wished.append(r["name"])
+        except Exception as e:
+            # Stays claimed: the wish may already be in their chat, and a duplicate is worse than a missed one.
+            log.warning("Birthday wish for client %s failed: %s", r["id"], e)
+    return wished
+
+
