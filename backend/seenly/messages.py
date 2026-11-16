@@ -166,3 +166,7 @@ def wish_birthdays(today):
     return wished
 
 
+def birthday_keys(today):
+    """"MM-dd" birthdays to wish today. 29 Feb birthdays are wished on 28 Feb in years without one."""
+    key = f"{today.month:02d}-{today.day:02d}"
+    return [key, "02-29"] if key == "02-28" and not calendar.isleap(today.year) else [key]
