@@ -55,3 +55,10 @@ def broadcast(audience, sender_id, body):
     return _deliver(batch, audience, sender_id, body)
 
 
+def _check(audience, body):
+    if audience not in ("active", "all"):
+        raise Problem("Pick who gets it.")
+    if problem(body) is not None:
+        raise Problem(problem(body))
+
+
