@@ -102,3 +102,11 @@ def linkedin_id(student_id):
     return get(student_id)["linkedin_platform_id"]
 
 
+def check_quota(student_id, m):
+    """Provider cap, checked after the plan limit: scheduled + published posts in that calendar month."""
+    quota = get(student_id)["monthly_quota"]
+    used = sent_in(student_id, m)
+    if used >= quota:
+        raise RuntimeError(f"Posting cap reached: {used}/{quota} posts already scheduled for {ym(m)[2]}. Move this post to another month.")
+
+
