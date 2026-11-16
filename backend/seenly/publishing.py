@@ -116,3 +116,34 @@ def sent_in(student_id, m):
         AND scheduled_at >= %s AND scheduled_at < %s""", student_id, start, end)
 
 
+def offboard(student_id):
+    """Cancelled student: delete the key, detach the provider account, stop the plan, block login.
+    Post history is deleted 90 days later by the daily job. Returns a note for anything admin must still do by hand."""
+    a = get(student_id)
+    note = "Done. Post history is kept for 90 days, then deleted."
+    # Pull scheduled posts first so nothing goes out after they leave.
+    for group_id in db.col("SELECT provider_post_id FROM posts WHERE student_id=%s AND status='scheduled' AND provider_post_id IS NOT NULL",
+                           student_id):
+        try:
+            publora.delete(_account(a), group_id)
+        except Exception as e:
+            log.warning("Removing scheduled post %s failed: %s", group_id, e)
+            note += f" Could not remove scheduled post {group_id} from the provider; delete it there by hand."
+    if a["provider_user_id"] is not None:
+        try:
+            publora.detach(a["provider_user_id"])
+        except Exception as e:
+            log.warning("Detaching provider account for student %s failed: %s", student_id, e)
+            note = f"Saved, but detaching the provider account failed: {e}"
+    if a["linkedin_platform_id"] is not None:
+        # The provider API can't remove a single LinkedIn connection, so this one step stays manual.
+        note += f" Remove the LinkedIn connection in the provider dashboard for {a['login_email']}."
+    db.run("""UPDATE publishing_accounts SET api_key_enc=NULL, api_key_last4=NULL, provider_user_id=NULL,
+        linkedin_platform_id=NULL, linkedin_status='not_connected' WHERE student_id=%s""", student_id)
+    db.run("UPDATE posts SET status='failed', error='Student cancelled' WHERE student_id=%s AND status IN ('approved','scheduled')", student_id)
+    db.run("UPDATE subscriptions SET status='cancelled' WHERE student_id=%s AND status='active'", student_id)
+    db.run("UPDATE students SET cancelled_on=%s WHERE user_id=%s", date.today(), student_id)
+    db.run("UPDATE users SET active=FALSE WHERE id=%s", student_id)
+    return note
+
+
