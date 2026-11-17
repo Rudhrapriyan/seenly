@@ -210,3 +210,8 @@ def score_history(newest_first):
     return [*groups.values()]
 
 
+def _pct(score, out_of):
+    """Score as a percentage of its total, so 7/10 then 75/100 reads as 5 percentage points."""
+    return (score * 100 / out_of).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
