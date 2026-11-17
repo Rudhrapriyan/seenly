@@ -70,3 +70,33 @@ def problems(kind, title, note, metric, score, out_of, files):
     return p
 
 
+def share(student_id, kind, title, note, metric, score, out_of, files):
+    p = problems(kind, title, note, metric, score, out_of, files)
+    if p:
+        raise Problem(next(iter(p.values())))
+    title, note = title.strip(), note.strip()
+    s = of = m = None
+    with db.tx():
+        if kind == "score":
+            m = metric.strip()
+            s = number(score)
+            of = (Decimal(100) if "%" in score else None) if not out_of.strip() else number(out_of)
+            # Scored this before: keep the earlier spelling, and its total when none was given, so the scores line up.
+            prev = db.row("SELECT metric, out_of FROM wins WHERE student_id=%s AND metric=%s ORDER BY id DESC LIMIT 1", student_id, m)  # ci collation
+            if prev is not None:
+                m = prev["metric"]
+                if of is None:
+                    of = prev["out_of"]
+        # created_at from the app's clock (IST), the same one the streak's weeks are counted in, whatever the DB's time zone.
+        wid = db.run("INSERT INTO wins (student_id, kind, title, note, metric, score, out_of, created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                     student_id, kind, title, note or None, m, s, of, datetime.now())
+        # Files are rows too, so they roll back with the win if anything fails.
+        for f in _real(files):
+            t = type_of(f)
+            name = str(uuid.uuid4()) + TYPES[t]
+            blobs.put(name, t, False, f)
+            original = f.filename if f.filename and f.filename.strip() else "file"
+            db.run("INSERT INTO win_files (win_id, path, name, content_type) VALUES (%s,%s,%s,%s)", wid, name, original[:150], t)
+        return wid
+
+
