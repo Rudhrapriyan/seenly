@@ -116,3 +116,12 @@ def number(v):
     return None if n < 0 or -n.as_tuple().exponent > 2 or n >= 1_000_000 else n
 
 
+def type_of(f):
+    """The file's real type for our purposes: some phones and Windows send HEIC photos as image/heif or with no type at all."""
+    t, n = str(f.content_type), str(f.filename).lower()
+    heic_name = n.endswith(".heic") or n.endswith(".heif")
+    if t == "image/heif" or (heic_name and t in ("", "None", "application/octet-stream")):
+        return "image/heic"
+    return t
+
+
