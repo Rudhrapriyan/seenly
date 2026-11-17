@@ -272,3 +272,8 @@ def _badge(name, how, link, icon, earned):
     return {"name": name, "how": how, "icon": icon, "earned": bool(earned), "link": link}
 
 
+def metrics(student_id):
+    """Distinct things this client has scored before, for the "what was scored" suggestions."""
+    return db.col("SELECT DISTINCT metric FROM wins WHERE student_id=%s AND metric IS NOT NULL ORDER BY metric", student_id)
+
+
