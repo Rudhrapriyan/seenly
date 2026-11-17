@@ -170,3 +170,7 @@ def check_referral(referred_id, today):
                          "/admin/referrals")
 
 
+def reward(base):
+    return math.floor(base * 0.10 + 0.5)  # Java Math.round: half up
+
+
