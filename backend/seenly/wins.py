@@ -232,3 +232,38 @@ def streak(weeks_with_wins, today):
     return n
 
 
+def stats(student_id, wins, profile_complete):
+    """Streak, last 8 weeks, level and badges for the client's own view."""
+    today = date.today()
+    weeks = {_monday(w["created_at"].date()) for w in wins}
+    this_week = _monday(today)
+    last8 = [this_week - timedelta(weeks=i) in weeks for i in range(7, -1, -1)]
+    total = len(wins)
+    level, nxt = LEVELS[0], None
+    for i, lv in enumerate(LEVELS):
+        if total >= lv[0]:
+            level, nxt = lv, LEVELS[i + 1] if i + 1 < len(LEVELS) else None
+    scores = score_history(wins)
+    climbed = any(e.get("up") == 1 for g in scores for e in g["entries"])
+    st = streak(weeks, today)
+    badges = [
+        _badge("First win", "Share your first win", "/app/wins#share", "star", total >= 1),
+        _badge("Profile ready", "Fill in About me", "/app/onboarding", "user", profile_complete),
+        _badge("Certified", "Share a certificate", "/app/wins#share", "cert", any(w["kind"] == "certificate" for w in wins)),
+        _badge("On a roll", "Share something 3 weeks in a row", "/app/wins#share", "flame", st >= 3),
+        _badge("Climber", "Beat one of your earlier scores", "/app/wins#share", "up", climbed),
+        _badge("In the feed", "Have a win turned into a post", None, "feed", any(w["status"] == "used" for w in wins)),
+        _badge("Ten wins", "Share 10 wins", "/app/wins#share", "ten", total >= 10),
+    ]
+    return {
+        "total": total, "streak": st, "sharedThisWeek": this_week in weeks, "last8": last8,
+        "level": level[1], "rank": LEVELS.index(level), "next": None if nxt is None else nxt[1],
+        "toNext": 0 if nxt is None else nxt[0] - total,
+        "pct": 100 if nxt is None else (total - level[0]) * 100 // (nxt[0] - level[0]),
+        "badges": badges,
+        "posts": db.val("SELECT COUNT(*) FROM posts WHERE student_id=%s AND status='published'", student_id),
+        "earned": sum(b["earned"] for b in badges),
+        "scores": scores,
+    }
+
+
