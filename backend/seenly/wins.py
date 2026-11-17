@@ -25,3 +25,48 @@ def _plain(d):
     return format(d.normalize(), "f")
 
 
+def problems(kind, title, note, metric, score, out_of, files):
+    """Field name -> what's wrong with it, in form order. Empty when the win can be saved. The page shows each next to its field."""
+    p = {}
+    if kind not in KINDS:
+        p["kind"] = "Pick what kind of win this is."
+    t = title.strip()
+    if not t:
+        p["title"] = "Say what happened in one line."
+    elif len(t) < 3:
+        p["title"] = "Add a few more words so your writer knows what happened."
+    elif len(t) > 150:
+        p["title"] = f"Keep it to one line, up to 150 characters (now {len(t)})."
+    if len(note.strip()) > 3000:
+        p["note"] = f"Keep the details under 3000 characters (now {len(note.strip())})."
+    if kind == "score":
+        m = metric.strip()
+        if not m:
+            p["metric"] = "Say what was scored, e.g. Semester 5 CGPA."
+        elif len(m) > 80:
+            p["metric"] = "Keep this under 80 characters."
+        s, of = number(score), number(out_of)
+        if not score.strip():
+            p["score"] = "Enter your score."
+        elif s is None:
+            p["score"] = "Enter a number, like 75 or 8.2 (up to 2 decimals)."
+        if out_of.strip() and (of is None or of == 0):
+            p["outOf"] = "Enter the total as a number above 0, like 100 or 10."
+        if s is not None and of is None and not out_of.strip() and "%" in score:
+            of = Decimal(100)
+        if s is not None and of is not None and of > 0 and s > of:
+            p["score"] = f"Your score can't be more than the total ({_plain(of)})."
+    files = _real(files)
+    total = 0
+    if len(files) > MAX_FILES:
+        p["files"] = f"Attach up to {MAX_FILES} files at a time (you picked {len(files)})."
+    for f in files:
+        total += blobs.size(f)
+        bad = file_problem(f)
+        if bad is not None:
+            p.setdefault("files", bad)
+    if total > 40 * 1024 * 1024:
+        p.setdefault("files", "These files add up to more than 40 MB. Send fewer at a time.")
+    return p
+
+
