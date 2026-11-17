@@ -285,3 +285,13 @@ def purge_cancelled_before(cutoff):
         WHERE s.cancelled_on IS NOT NULL AND s.cancelled_on < %s""", cutoff)
 
 
+def mark(student_id, win_id, status, post_id):
+    from .posts import NotFound
+    if status not in STATUS:
+        raise Problem("Unknown status.")
+    if post_id is not None and db.val("SELECT COUNT(*) FROM posts WHERE id=%s AND student_id=%s", post_id, student_id) == 0:
+        raise Problem("That post isn't this client's.")
+    n = db.run("UPDATE wins SET status=%s, post_id=%s WHERE id=%s AND student_id=%s",
+               status, post_id if status == "used" else None, win_id, student_id)
+    if n == 0:
+        raise NotFound()
