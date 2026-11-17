@@ -136,3 +136,8 @@ def _recheck_reward(student_id):
     check_referral(student_id, date.today())
 
 
+def credit_due(student_id):
+    """Sum of rewards this student earned as a referrer that are due and not yet spent."""
+    return int(db.val("SELECT COALESCE(SUM(amount),0) FROM referral_rewards WHERE referrer_id=%s AND given_on IS NULL", student_id))
+
+
