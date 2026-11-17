@@ -106,3 +106,15 @@ def refund(payment_id):
         _recheck_reward(student_id)
 
 
+def update(payment_id, amount, method, paid_on, reference):
+    """Fixes a typo in a recorded payment. Months covered stays: the plan dates were already set from it."""
+    if method not in ("cash", "upi"):
+        raise Problem("Method must be cash or UPI.")
+    if amount < 0:
+        raise Problem("Check the amount.")
+    with db.tx():
+        student_id = _student_of(payment_id)
+        db.run("UPDATE payments SET amount=%s, method=%s, paid_on=%s, reference=%s WHERE id=%s", amount, method, paid_on, reference, payment_id)
+        _recheck_reward(student_id)
+
+
