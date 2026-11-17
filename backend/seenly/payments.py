@@ -199,3 +199,32 @@ def Profile(segment, company, job_title, experience, linkedin_status, linkedin_u
 Profile.STUDENT = Profile("student", None, None, None, "has_account", None)
 
 
+def create_student(name, email, phone, college, year, branch, referral_code, profile=None):
+    """Turns contact details into a student account (no password yet; the invite goes out with the first payment).
+    The referral code only sticks if it belongs to a paying student with a different phone number. Returns the new user id."""
+    profile = profile or Profile.STUDENT
+    clean_phone = re.sub(r"\D", "", phone)
+    if len(clean_phone) < 10:
+        raise Problem("Phone needs at least 10 digits.")
+    with db.tx():
+        referrer = None
+        if referral_code is not None and referral_code.strip():
+            code = referral_code.strip().upper()
+            r = db.rows("SELECT s.user_id, u.phone FROM students s JOIN users u ON u.id=s.user_id WHERE s.ref_code=%s OR s.old_ref_code=%s",
+                        code, code)
+            if not r:
+                raise Problem(f"Referral code {referral_code} doesn't exist.")
+            if clean_phone == r[0]["phone"]:
+                raise Problem("Self-referral: that code belongs to the same phone number.")
+            referrer = r[0]["user_id"]
+            if not is_paying(referrer, date.today()):
+                raise Problem(f"Referral code {referral_code} belongs to a student who isn't paying right now.")
+        uid = db.run("INSERT INTO users (name, email, phone, role) VALUES (%s,%s,%s,'student')", name.strip(), email.strip().lower(), clean_phone)
+        db.run("""
+            INSERT INTO students (user_id, segment, college, year, branch, company, job_title, experience, linkedin_status, linkedin_url, ref_code, referred_by)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+               uid, profile["segment"], college, year, branch, profile["company"], profile["jobTitle"], profile["experience"],
+               profile["linkedinStatus"], profile["linkedinUrl"], ref_code(name, uid), referrer)
+        return uid
+
+
