@@ -267,3 +267,8 @@ def stats(student_id, wins, profile_complete):
     }
 
 
+def _badge(name, how, link, icon, earned):
+    """link: where the client does what earns it; None when it's the team's part (a win used in a post)."""
+    return {"name": name, "how": how, "icon": icon, "earned": bool(earned), "link": link}
+
+
