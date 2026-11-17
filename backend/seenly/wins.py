@@ -163,3 +163,13 @@ def list(student_id):  # noqa: A001 - Java name
     return wins
 
 
+def file(file_id, student_id):
+    """One file, only if it belongs to this student (or to anyone, when student_id is None: staff)."""
+    from .posts import NotFound
+    f = db.row("SELECT f.*, w.student_id FROM win_files f JOIN wins w ON w.id=f.win_id WHERE f.id=%s", file_id)
+    if f is None or (student_id is not None and f["student_id"] != student_id):
+        raise NotFound()
+    f["data"] = blobs.data(f["path"])
+    return f
+
+
