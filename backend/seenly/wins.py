@@ -125,3 +125,24 @@ def type_of(f):
     return t
 
 
+def file_problem(f):
+    """What's wrong with one attached file, or None. The browser's content type is a claim; the first bytes have to agree with it."""
+    name = f.filename if f.filename is not None else "A file"
+    t = type_of(f)
+    if t not in TYPES:
+        return f"{name} isn't a photo (JPG, PNG, WebP, HEIC) or a PDF."
+    if blobs.size(f) > blobs.MAX:
+        return f"{name} is over 5 MB."
+    try:
+        f.file.seek(0)
+        head = f.file.read(12)
+        f.file.seek(0)
+    except OSError:
+        return f"{name} couldn't be read. Try attaching it again."
+    ok = {"image/png": head.startswith(b"\x89PNG"),
+          "image/jpeg": head[:2] == b"\xff\xd8",
+          "image/webp": head.startswith(b"RIFF") and head[8:12] == b"WEBP",
+          "image/heic": head[4:8] == b"ftyp"}.get(t, head.startswith(b"%PDF"))
+    return None if ok else f"{name} doesn't look like the file type it says it is."
+
+
