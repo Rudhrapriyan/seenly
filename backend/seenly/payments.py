@@ -242,3 +242,9 @@ def ref_code(name, user_id):
     return candidate
 
 
+def ref_base(name, user_id):
+    """1000-9999, different for every id below 9000 (7919 is prime, so coprime to 9000), and not in signup order."""
+    first = re.sub(r"[^A-Z]", "", (name.split() or [""])[0].upper())
+    return (first or "SEENLY") + str((user_id * 7919 + 4271) % 9000 + 1000)
+
+
