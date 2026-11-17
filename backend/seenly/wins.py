@@ -215,3 +215,7 @@ def _pct(score, out_of):
     return (score * 100 / out_of).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
+def _monday(d):
+    return d - timedelta(days=d.weekday())
+
+
