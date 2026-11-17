@@ -248,3 +248,8 @@ def ref_base(name, user_id):
     return (first or "SEENLY") + str((user_id * 7919 + 4271) % 9000 + 1000)
 
 
+def discount_for(student_id):
+    """First-month discount for a referred student who hasn't paid yet."""
+    referred = db.val("SELECT referred_by IS NOT NULL FROM students WHERE user_id=%s", student_id)
+    paid_before = db.val("SELECT COUNT(*) FROM payments WHERE student_id=%s", student_id) > 0
+    return REFERRAL_DISCOUNT if referred and not paid_before else 0
