@@ -100,3 +100,7 @@ def share(student_id, kind, title, note, metric, score, out_of, files):
         return wid
 
 
+def _real(files):
+    return [f for f in files or [] if f is not None and not isinstance(f, str) and blobs.size(f) > 0]
+
+
