@@ -91,3 +91,8 @@ def addon_price():
     return _setting("addon_price", 200)
 
 
+def _setting(k, fallback):
+    v = db.val("SELECT v FROM settings WHERE k=%s", k)
+    return fallback if v is None else int(v)
+
+
