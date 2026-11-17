@@ -118,3 +118,11 @@ def update(payment_id, amount, method, paid_on, reference):
         _recheck_reward(student_id)
 
 
+def _student_of(payment_id):
+    sid = db.val("SELECT student_id FROM payments WHERE id=%s", payment_id)
+    if sid is None:
+        from .posts import NotFound  # Java's single() throws; a 404 is the honest answer
+        raise NotFound()
+    return sid
+
+
