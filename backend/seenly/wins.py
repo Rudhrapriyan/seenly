@@ -182,3 +182,31 @@ def display(score, out_of):
     return f"{s} / {_plain(out_of)}"
 
 
+def score_history(newest_first):
+    """Every score grouped by what was scored (case-insensitive), oldest first, each with its change from the one before."""
+    groups = {}
+    for w in reversed(newest_first):
+        if w.get("score") is None:
+            continue
+        metric = w["metric"]
+        g = groups.setdefault(metric.strip().lower(), {"metric": metric, "entries": []})
+        entries = g["entries"]
+        e = {"display": w.get("display"), "created_at": w.get("created_at"), "id": w.get("id")}
+        last = entries[-1] if entries else None
+        # Only compare like with like: both with a total (as percentages) or both without.
+        if last is not None and (last.get("out_of") is None) == (w.get("out_of") is None):
+            a, a_of, b, b_of = last["score"], last.get("out_of"), w["score"], w.get("out_of")
+            # Same total (or none): plain difference, 8.2/10 -> 8.5/10 is 0.3. Different totals: percentage points.
+            same = a_of is None or a_of == b_of
+            delta = b - a if same else _pct(b, b_of) - _pct(a, a_of)
+            e["delta"] = _plain(abs(delta))
+            e["up"] = (delta > 0) - (delta < 0)
+            e["unit"] = "" if same else " percentage points"
+        e["score"] = w["score"]
+        if w.get("out_of") is not None:
+            e["out_of"] = w["out_of"]
+        entries.append(e)
+        g["latest"] = e
+    return [*groups.values()]
+
+
