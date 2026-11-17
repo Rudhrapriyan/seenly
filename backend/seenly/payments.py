@@ -126,3 +126,13 @@ def _student_of(payment_id):
     return sid
 
 
+def _recheck_reward(student_id):
+    """An unspent referral reward follows the student's current payments."""
+    base = qualifying_base(student_id, date.today())
+    if base is None:
+        db.run("DELETE FROM referral_rewards WHERE referred_id=%s AND given_on IS NULL", student_id)
+    else:
+        db.run("UPDATE referral_rewards SET amount=%s WHERE referred_id=%s AND given_on IS NULL", reward(base), student_id)
+    check_referral(student_id, date.today())
+
+
