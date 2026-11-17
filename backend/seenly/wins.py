@@ -219,3 +219,16 @@ def _monday(d):
     return d - timedelta(days=d.weekday())
 
 
+def streak(weeks_with_wins, today):
+    """Weeks in a row (Monday to Sunday) with at least one win, counting back from this week, or from last week if
+    nothing yet this week, so the streak only breaks once a whole week is missed."""
+    week = _monday(today)
+    if week not in weeks_with_wins:
+        week -= timedelta(weeks=1)
+    n = 0
+    while week in weeks_with_wins:
+        n += 1
+        week -= timedelta(weeks=1)
+    return n
+
+
