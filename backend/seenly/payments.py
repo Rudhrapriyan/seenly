@@ -174,3 +174,14 @@ def reward(base):
     return math.floor(base * 0.10 + 0.5)  # Java Math.round: half up
 
 
+def qualifying_base(referred_id, today):
+    """What the reward is worked out from, or None when the referred student doesn't qualify (yet)."""
+    paid = db.rows("SELECT amount, months_covered, paid_on FROM payments WHERE student_id=%s AND NOT refunded ORDER BY paid_on, id", referred_id)
+    if len(paid) >= 3:
+        return sum(p["amount"] for p in paid[:3])
+    for p in paid:
+        if p["months_covered"] >= 6 and not plus_months(p["paid_on"], 3) > today:
+            return p["amount"]
+    return None
+
+
