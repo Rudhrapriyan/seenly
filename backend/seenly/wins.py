@@ -277,3 +277,11 @@ def metrics(student_id):
     return db.col("SELECT DISTINCT metric FROM wins WHERE student_id=%s AND metric IS NOT NULL ORDER BY metric", student_id)
 
 
+def purge_cancelled_before(cutoff):
+    """Offboarding: wins and their files of students cancelled before the cutoff. Files first, so a crash can't orphan them."""
+    blobs.delete(db.col("""SELECT f.path FROM win_files f JOIN wins w ON w.id=f.win_id JOIN students s ON s.user_id=w.student_id
+        WHERE s.cancelled_on IS NOT NULL AND s.cancelled_on < %s""", cutoff))
+    return db.run("""DELETE w FROM wins w JOIN students s ON s.user_id=w.student_id
+        WHERE s.cancelled_on IS NOT NULL AND s.cancelled_on < %s""", cutoff)
+
+
