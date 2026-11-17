@@ -87,3 +87,7 @@ def addon_posts():
     return _setting("addon_posts", 5)
 
 
+def addon_price():
+    return _setting("addon_price", 200)
+
+
