@@ -141,3 +141,32 @@ def credit_due(student_id):
     return int(db.val("SELECT COALESCE(SUM(amount),0) FROM referral_rewards WHERE referrer_id=%s AND given_on IS NULL", student_id))
 
 
+def check_referral(referred_id, today):
+    """The referral rule: the referred student stayed 3 months, meaning 3 non-refunded payments,
+    or a 6-month payment that is 3 months old and not refunded. Reward = 10% of those payments.
+    At most 5 new rewards per referrer per calendar month; extras wait for next month (the daily job retries)."""
+    referrer = db.val("SELECT referred_by FROM students WHERE user_id=%s", referred_id)
+    if referrer is None:
+        return
+    if db.val("SELECT COUNT(*) FROM referral_rewards WHERE referred_id=%s", referred_id) > 0:
+        return
+    base = qualifying_base(referred_id, today)
+    if base is None:
+        return
+    first = today.replace(day=1)
+    this_month = db.val("SELECT COUNT(*) FROM referral_rewards WHERE referrer_id=%s AND due_on >= %s AND due_on < %s",
+                        referrer, first, plus_months(first, 1))
+    if this_month >= MAX_REWARDS_PER_MONTH:
+        return
+    amount = reward(base)
+    # IGNORE: the daily job and a payment can race to create the same reward (referred_id is unique); only one notifies.
+    made = db.run("INSERT IGNORE INTO referral_rewards (referrer_id, referred_id, amount, due_on) VALUES (%s,%s,%s,%s)",
+                  referrer, referred_id, amount, today)
+    if not made:
+        return
+    names = db.row("SELECT a.name referrer, b.name referred FROM users a, users b WHERE a.id=%s AND b.id=%s", referrer, referred_id)
+    mailer.notify_admins("referral", f"Referral reward due: ₹{amount} to {names['referrer']}",
+                         f"{names['referrer']} earned ₹{amount} credit for referring {names['referred']}. Apply it on their next payment.",
+                         "/admin/referrals")
+
+
