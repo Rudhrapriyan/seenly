@@ -228,3 +228,8 @@ def create_student(name, email, phone, college, year, branch, referral_code, pro
         return uid
 
 
+def is_paying(student_id, on):
+    return db.val("SELECT COUNT(*) FROM subscriptions WHERE student_id=%s AND status='active' AND %s BETWEEN starts_on AND ends_on",
+                  student_id, on) > 0
+
+
