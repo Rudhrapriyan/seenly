@@ -104,3 +104,15 @@ def _real(files):
     return [f for f in files or [] if f is not None and not isinstance(f, str) and blobs.size(f) > 0]
 
 
+def number(v):
+    """A plain number from 0 to under a million with at most 2 decimals ("75%" counts as 75), or None."""
+    s = re.sub(r"%$", "", v.strip()).strip()
+    if not re.fullmatch(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", s):  # what Java's BigDecimal parses
+        return None
+    try:
+        n = Decimal(s)
+    except InvalidOperation:
+        return None
+    return None if n < 0 or -n.as_tuple().exponent > 2 or n >= 1_000_000 else n
+
+
