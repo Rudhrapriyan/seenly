@@ -18,3 +18,67 @@ def plus_months(d, n):
     return d.replace(year=y, month=m, day=min(d.day, calendar.monthrange(y, m)[1]))
 
 
+def record(student_id, plan_id, amount, method, paid_on, months, reference, use_credit, addon, recorded_by, form_token=None):
+    """Records a payment. Extends the current subscription when the plan matches and it hasn't lapsed,
+    otherwise starts a new one from the payment date. Optionally spends the student's due referral credit.
+    form_token: the payment form's one-time id. The same token again (double-click, resubmit) returns the first payment."""
+    if method not in ("cash", "upi"):
+        raise Problem("Method must be cash or UPI.")
+    if amount < 0 or months < 1 or months > 36:
+        raise Problem("Check the amount and months.")
+    with db.tx():
+        # One payment per student at a time: a concurrent second request waits here, then sees the first one's token.
+        student = db.rows("SELECT user_id, cancelled_on FROM students WHERE user_id=%s FOR UPDATE", student_id)
+        if not student:
+            raise Problem("No such student.")
+        if form_token is not None:
+            done = db.val("SELECT id FROM payments WHERE form_token=%s", form_token)
+            if done is not None:
+                return done
+        plan = db.row("""
+            SELECT p.posts_per_month, p.seats_total, (SELECT COUNT(DISTINCT s.student_id) FROM subscriptions s WHERE s.plan_id=p.id AND s.student_id<>%s) taken
+            FROM plans p WHERE p.id=%s FOR UPDATE""", student_id, plan_id)
+        if plan is None:
+            raise Problem("No such plan.")
+        # 15 posts a month is the most we post for anyone (posts.posts_per_month caps it), so the add-on would add nothing.
+        if addon and plan["posts_per_month"] + addon_posts() > 15:
+            raise Problem("This plan already has the most posts we do. Leave the add-on off.")
+        current = db.row("""
+            SELECT id, plan_id, starts_on, ends_on FROM subscriptions WHERE student_id=%s AND status='active' AND ends_on >= %s
+            ORDER BY ends_on DESC LIMIT 1""", student_id, paid_on)
+        if current is not None and current["plan_id"] == plan_id:
+            sub_id = current["id"]
+            # Keep the start's day of month: started Jan 31 renews to Mar 31, not Mar 28 after a short February.
+            nxt = plus_months(current["ends_on"], months)
+            nxt = nxt.replace(day=min(current["starts_on"].day, calendar.monthrange(nxt.year, nxt.month)[1]))
+            # Paying without the add-on doesn't take away add-on months already paid for.
+            # ponytail: one extra_posts per subscription, so an add-on bought now also covers prepaid months; store it per payment if that matters.
+            db.run("UPDATE subscriptions SET ends_on=%s, price_paid=price_paid+%s, extra_posts=IF(%s, %s, extra_posts) WHERE id=%s",
+                   nxt, amount, addon, addon_posts(), sub_id)
+        else:
+            seats = plan["seats_total"]
+            if seats is not None and plan["taken"] >= seats:
+                raise Problem("This offer's seats are all taken. Pick another plan.")
+            # Switching plans: the old one stops today and the new one starts with this payment.
+            db.run("UPDATE subscriptions SET status='cancelled' WHERE student_id=%s AND status='active'", student_id)
+            sub_id = db.run("INSERT INTO subscriptions (student_id, plan_id, starts_on, ends_on, price_paid, extra_posts) VALUES (%s,%s,%s,%s,%s,%s)",
+                            student_id, plan_id, paid_on, plus_months(paid_on, months), amount, addon_posts() if addon else 0)
+        credit = credit_due(student_id) if use_credit else 0
+        payment_id = db.run("""
+            INSERT INTO payments (student_id, subscription_id, amount, method, paid_on, months_covered, reference, recorded_by, credit_used)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""", student_id, sub_id, amount, method, paid_on, months, reference, recorded_by, credit)
+        if form_token is not None:
+            db.run("UPDATE payments SET form_token=%s WHERE id=%s", form_token, payment_id)
+        # Paying again brings a cancelled client back: otherwise they can't log in and the 90-day purge deletes their new posts.
+        if student[0]["cancelled_on"] is not None:
+            db.run("UPDATE students SET cancelled_on=NULL WHERE user_id=%s", student_id)
+            db.run("UPDATE users SET active=TRUE WHERE id=%s", student_id)
+        if credit > 0:
+            db.run("UPDATE referral_rewards SET given_on=%s, given_payment_id=%s WHERE referrer_id=%s AND given_on IS NULL",
+                   paid_on, payment_id, student_id)
+        check_referral(student_id, date.today())
+        if db.val("SELECT password_hash IS NULL FROM users WHERE id=%s", student_id):
+            mailer.invite(student_id)
+        return payment_id
+
+
