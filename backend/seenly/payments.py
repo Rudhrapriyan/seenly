@@ -96,3 +96,13 @@ def _setting(k, fallback):
     return fallback if v is None else int(v)
 
 
+def refund(payment_id):
+    """A refunded payment stops counting. Credit spent on it goes back to the referrer's balance. A reward it helped earn
+    (not given yet) is re-worked from the payments that remain: kept, resized, or withdrawn if they no longer qualify."""
+    with db.tx():
+        student_id = _student_of(payment_id)
+        db.run("UPDATE payments SET refunded=TRUE WHERE id=%s", payment_id)
+        db.run("UPDATE referral_rewards SET given_on=NULL, given_payment_id=NULL WHERE given_payment_id=%s", payment_id)
+        _recheck_reward(student_id)
+
+
