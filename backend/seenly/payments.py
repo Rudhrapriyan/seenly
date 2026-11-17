@@ -185,3 +185,17 @@ def qualifying_base(referred_id, today):
     return None
 
 
+def Profile(segment, company, job_title, experience, linkedin_status, linkedin_url):  # noqa: N802 - Java record name
+    """Who the client is beyond contact details. Students fill college/year/branch; professionals fill company/title/experience.
+    A dict with the Java record's field names."""
+    if segment not in ("student", "professional"):
+        segment = "student"
+    if linkedin_status != "new" or (linkedin_url is not None and linkedin_url.strip()):
+        linkedin_status = "has_account"
+    return {"segment": segment, "company": company, "jobTitle": job_title, "experience": experience,
+            "linkedinStatus": linkedin_status, "linkedinUrl": linkedin_url}
+
+
+Profile.STUDENT = Profile("student", None, None, None, "has_account", None)
+
+
