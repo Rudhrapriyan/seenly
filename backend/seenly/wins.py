@@ -146,3 +146,20 @@ def file_problem(f):
     return None if ok else f"{name} doesn't look like the file type it says it is."
 
 
+def list(student_id):  # noqa: A001 - Java name
+    """Newest first, each with its files, a display score and a status label."""
+    wins = db.rows("""SELECT w.*, p.title post_title FROM wins w LEFT JOIN posts p ON p.id=w.post_id
+        WHERE w.student_id=%s ORDER BY w.id DESC""", student_id)
+    files = {}
+    for f in db.rows("""SELECT f.id, f.win_id, f.name, f.content_type FROM win_files f JOIN wins w ON w.id=f.win_id
+            WHERE w.student_id=%s ORDER BY f.id""", student_id):
+        files.setdefault(f["win_id"], []).append(f)
+    for w in wins:
+        w["files"] = files.get(w["id"], [])
+        w["kind_label"] = KINDS.get(w["kind"], "Win")
+        w["status_label"] = STATUS.get(w["status"])
+        if w["score"] is not None:
+            w["display"] = display(w["score"], w["out_of"])
+    return wins
+
+
