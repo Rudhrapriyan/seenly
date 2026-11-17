@@ -82,3 +82,8 @@ def record(student_id, plan_id, amount, method, paid_on, months, reference, use_
         return payment_id
 
 
+def addon_posts():
+    """The add-on: this many extra posts a month (setting addon_posts) for addon_price a month."""
+    return _setting("addon_posts", 5)
+
+
