@@ -173,3 +173,12 @@ def file(file_id, student_id):
     return f
 
 
+def display(score, out_of):
+    s = _plain(score)
+    if out_of is None:
+        return s
+    if out_of == 100:
+        return s + "%"
+    return f"{s} / {_plain(out_of)}"
+
+
