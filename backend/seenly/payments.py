@@ -233,3 +233,12 @@ def is_paying(student_id, on):
                   student_id, on) > 0
 
 
+def ref_code(name, user_id):
+    """FIRSTNAME + 4 digits from the user id, e.g. RAVI6013. Not the phone: the code is shared publicly. A number is added on the rare collision."""
+    code = candidate = ref_base(name, user_id)
+    n = 2
+    while db.val("SELECT COUNT(*) FROM students WHERE ref_code=%s OR old_ref_code=%s", candidate, candidate) > 0:
+        candidate, n = code + str(n), n + 1
+    return candidate
+
+
