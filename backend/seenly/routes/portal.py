@@ -111,3 +111,10 @@ def _next_month(d):
     return (d.replace(day=28) + timedelta(days=4)).replace(day=1)
 
 
+def days_since(at):
+    """Whole days from a timestamp to today, for "updated N days ago". None when there's no timestamp."""
+    if isinstance(at, datetime):
+        at = at.date()
+    return (date.today() - at).days if isinstance(at, date) else None
+
+
