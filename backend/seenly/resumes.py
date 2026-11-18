@@ -1,0 +1,35 @@
+"""A client's resume: one file, replaced on each upload (Resumes.java). Kept in blobs (private), served only through checked routes."""
+import io
+import logging
+import re
+import uuid
+import zipfile
+from datetime import date, datetime
+
+from . import blobs, db
+from .web import Problem
+
+log = logging.getLogger(__name__)
+
+TYPES = {"application/pdf": ".pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx"}
+MISSING = "The resume file is missing on the server (uploaded before files were kept in the database). Upload it again."
+
+
+def problem(f):
+    """What's wrong with the file (an UploadFile), or None. The first bytes have to agree with the claimed type."""
+    if f is None or isinstance(f, str) or blobs.size(f) == 0:
+        return "Pick a file to upload."
+    t = str(f.content_type)
+    if t not in TYPES:
+        return "Upload your resume as a PDF or Word (.docx) file."
+    if blobs.size(f) > 5 * 1024 * 1024:
+        return "Your resume is over 5 MB."
+    try:
+        f.file.seek(0)
+        head = f.file.read(4)
+        f.file.seek(0)
+    except OSError:
+        return "The file couldn't be read. Try again."
+    return None if head.startswith(b"%PDF" if t == "application/pdf" else b"PK") else "That file doesn't look like a PDF or Word file."
+
+
