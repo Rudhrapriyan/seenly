@@ -33,3 +33,10 @@ def problem(f):
     return None if head.startswith(b"%PDF" if t == "application/pdf" else b"PK") else "That file doesn't look like a PDF or Word file."
 
 
+def set_updated_on(student_id, on):
+    """When the client last changed the resume: not in the future, not before 1990."""
+    if on is not None and (on > date.today() or on.year < 1990):
+        raise Problem("Please enter a real date for when you last updated your resume.")
+    db.run("UPDATE students SET resume_updated_on=%s WHERE user_id=%s", on, student_id)
+
+
