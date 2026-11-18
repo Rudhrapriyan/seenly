@@ -35,3 +35,7 @@ def extract(text):
     return {f: "\n".join(lines)[:3000].strip() for f, lines in found.items()}
 
 
+def linkedin_url(text):
+    """The first LinkedIn profile address in the text, in the form the About you page accepts; None if there isn't one."""
+    m = re.search(r"linkedin\.com/in/([A-Za-z0-9_%\-]+)", text, re.IGNORECASE)
+    return f"https://www.linkedin.com/in/{m[1]}" if m else None
