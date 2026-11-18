@@ -23,3 +23,15 @@ def _heading(line):
     return "" if word in OTHER else None
 
 
+def extract(text):
+    """{field: text} for the sections found. Each is cut to the 3000 characters an answer may hold."""
+    found, field = {}, ""
+    for line in text.splitlines():
+        h = _heading(line)
+        if h is not None:
+            field = h
+        elif field and line.strip():
+            found.setdefault(field, []).append(line.strip())
+    return {f: "\n".join(lines)[:3000].strip() for f, lines in found.items()}
+
+
