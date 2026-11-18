@@ -1,0 +1,76 @@
+"""Student portal (PortalController.java). Every query is scoped to the logged-in student's id; ids from the URL are only
+ever looked up together with it, so a student can never reach someone else's records.
+Drafts are internal and never shown. Provider details are never shown either.
+The static helpers (answers, GOALS, IDEAS, SETUP_STEPS, record_change, serve, ...) are shared with the admin and account routes."""
+import json
+import re
+from datetime import date, datetime, timedelta
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from .. import config, crypto, db, mailer, messages, payments, posts, publishing, resume_details, resumes, wins
+from ..web import Problem, check_password, failed, go, hash_password, student
+
+r = APIRouter(dependencies=[Depends(student)])
+
+# Profile setup for clients new to LinkedIn: [key, label]. They create the account themselves; we write the rest.
+SETUP_STEPS = [
+    ["account", "Account created by the client on their own phone"],
+    ["photo", "Profile photo and banner"],
+    ["headline", "Headline"],
+    ["about", "About section"],
+    ["experience", "Experience and education"],
+    ["skills", "Skills"],
+    ["connected", "LinkedIn connected for posting"],
+]
+
+ONBOARDING_FIELDS = ["projects", "internships", "achievements", "skills", "tone", "avoid", "goals", "headline",
+                     "goal_type", "goal_other", "conditions"]
+
+# What the client wants LinkedIn to do for them. Drives what we write when they have nothing new to share.
+GOALS = {"internship": "Land an internship", "placement": "Get placed", "first_job": "Land my first job",
+         "switch": "Switch jobs", "promotion": "Grow in my current role", "clients": "Win clients or freelance work",
+         "name": "Build a name in my field", "other": "Other"}
+
+# Post ideas per goal, for months with no fresh project or win. Shown to staff in the post editor.
+IDEAS = {
+    "": ["What I'm learning this month and why", "A mistake I made and what it taught me", "A tool or habit that saves me time",
+         "My take on a recent change in my field", "Someone whose work I learn from, and what I took from it"],
+    "internship": ["The skill I'm building for my first internship", "A small project I built to learn X", "What I'd bring to a team as an intern",
+                   "Questions I'd ask a recruiter", "What I learned from a senior's internship story"],
+    "placement": ["How I'm preparing for placements, honestly", "The DSA/aptitude topic that finally clicked", "My resume, before and after",
+                  "A mock interview that went wrong", "What my final-year project taught me about real work"],
+    "first_job": ["What I'm looking for in my first role", "A project that shows how I work", "What college didn't teach me",
+                  "How I learn a new tool in a week", "Lessons from my internship I'd take to a job"],
+    "switch": ["Why I'm looking at my next role", "Something I shipped that I'm proud of", "What I've learned in N years in my field",
+               "A problem I solved at work, without naming the client", "The skills I'm building for the next step"],
+    "promotion": ["A result my team delivered and my part in it", "How I mentor juniors", "A process I improved",
+                  "What leading a small project taught me", "A lesson from a hard week at work"],
+    "clients": ["A before/after from my work", "The question every client asks me", "How I price and scope a job",
+                "A common mistake I fix for clients", "What a good brief looks like"],
+    "name": ["My opinion on a trend in my field", "A breakdown of how something in my field works", "Three resources I recommend",
+             "Myths in my field", "What I'd tell someone starting out"],
+}
+
+# Profile fields a client can change: [column, label]. Changes are logged to profile_changes for the team.
+PROFILE_FIELDS = [["phone", "Phone"], ["college", "College"], ["year", "Year"], ["branch", "Branch"], ["company", "Company"],
+                  ["job_title", "Role"], ["experience", "Experience"], ["linkedin_email", "LinkedIn email"], ["dob", "Date of birth"]]
+
+# The student row as the portal pages may see it. Team notes, the encrypted password and the resume text stay on the server.
+VISIBLE = ("user_id", "name", "email", "phone", "segment", "college", "year", "branch", "company", "job_title", "experience",
+           "linkedin_url", "linkedin_status", "ref_code", "ref_clicks", "auto_approve", "linkedin_email", "dob",
+           "resume_name", "resume_at", "resume_updated_on")
+
+
+def _json(text):
+    if text is None:
+        return {}
+    try:
+        v = json.loads(text)
+        return v if isinstance(v, dict) else {}
+    except ValueError:
+        return {}
+
+
