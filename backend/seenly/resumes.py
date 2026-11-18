@@ -54,3 +54,11 @@ def save(student_id, f):
         blobs.delete([old])
 
 
+def remove(student_id):
+    old = db.val("SELECT resume_path FROM students WHERE user_id=%s", student_id)
+    db.run("UPDATE students SET resume_path=NULL, resume_name=NULL, resume_at=NULL, resume_text=NULL, resume_updated_on=NULL WHERE user_id=%s",
+           student_id)
+    if old is not None:
+        blobs.delete([old])
+
+
