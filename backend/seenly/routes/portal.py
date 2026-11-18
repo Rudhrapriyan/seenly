@@ -118,3 +118,8 @@ def days_since(at):
     return (date.today() - at).days if isinstance(at, date) else None
 
 
+def resume_age(s):
+    """Days since the resume's content last changed: the client's date if they gave one, else the upload."""
+    return days_since(s.get("resume_updated_on") if s.get("resume_updated_on") is not None else s.get("resume_at"))
+
+
