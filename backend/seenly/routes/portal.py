@@ -100,3 +100,10 @@ def onboarding_json(form):
     return json.dumps(out, ensure_ascii=False)
 
 
+def month(m):
+    """?m=2026-11 from the calendar's arrows; anything else (a hand-typed or broken link) shows this month. First day of it."""
+    if m and re.fullmatch(r"\d{4}-\d{2}", m) and 1 <= int(m[5:]) <= 12:
+        return date(int(m[:4]), int(m[5:]), 1)
+    return date.today().replace(day=1)
+
+
