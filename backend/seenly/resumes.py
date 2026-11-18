@@ -111,3 +111,20 @@ def file(student_id):
             "content_type": "application/pdf" if path.endswith(".pdf") else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
 
+def links(student_id):
+    """Addresses behind the resume's clickable words, which the plain text doesn't hold. Empty if they can't be read."""
+    f = file(student_id)
+    try:
+        if f["content_type"] == "application/pdf":
+            from pypdf import PdfReader
+            out = []
+            for page in PdfReader(io.BytesIO(f["data"])).pages:
+                for ref in page.get("/Annots") or []:
+                    action = ref.get_object().get("/A")
+                    if action is not None and action.get_object().get("/URI"):
+                        out.append(str(action.get_object()["/URI"]))
+            return "\n".join(out)
+        return zipfile.ZipFile(io.BytesIO(f["data"])).read("word/_rels/document.xml.rels").decode("utf-8", "replace")
+    except Exception as e:
+        log.warning("Resume link extraction failed for student %s: %s", student_id, e)
+        return ""
