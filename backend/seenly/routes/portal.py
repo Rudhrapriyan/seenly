@@ -74,3 +74,7 @@ def _json(text):
         return {}
 
 
+def setup_done(json_text):
+    return _json(json_text)
+
+
