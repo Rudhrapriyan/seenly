@@ -78,3 +78,7 @@ def setup_done(json_text):
     return _json(json_text)
 
 
+def answers(json_text):
+    return _json(json_text)
+
+
