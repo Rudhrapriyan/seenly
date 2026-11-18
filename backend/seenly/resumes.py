@@ -100,3 +100,14 @@ def missing(student_id):
     return p is not None and not blobs.exists(p)
 
 
+def file(student_id):
+    """The file as the serve route wants it: name, content_type, data."""
+    from .posts import NotFound
+    r = db.row("SELECT resume_path, resume_name FROM students WHERE user_id=%s AND resume_path IS NOT NULL", student_id)
+    if r is None:
+        raise NotFound()
+    path = r["resume_path"]
+    return {"name": r["resume_name"], "data": blobs.data(path),
+            "content_type": "application/pdf" if path.endswith(".pdf") else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+
+
