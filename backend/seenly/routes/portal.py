@@ -82,3 +82,10 @@ def answers(json_text):
     return _json(json_text)
 
 
+def profile_complete(s):
+    """Enough of About me filled in for us to write without a call."""
+    a = answers(s.get("onboarding_json"))
+    return bool((a.get("goal_type") or "").strip() and (a.get("skills") or "").strip()
+                and ((a.get("projects") or "") + (a.get("achievements") or "")).strip())
+
+
