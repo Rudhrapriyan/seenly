@@ -62,3 +62,9 @@ def remove(student_id):
         blobs.delete([old])
 
 
+def purge_cancelled_before(cutoff):
+    """Offboarding: resumes of clients cancelled before the cutoff. File first, then the row."""
+    for sid in db.col("SELECT user_id FROM students WHERE cancelled_on < %s AND resume_path IS NOT NULL", cutoff):
+        remove(sid)
+
+
