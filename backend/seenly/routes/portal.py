@@ -89,3 +89,14 @@ def profile_complete(s):
                 and ((a.get("projects") or "") + (a.get("achievements") or "")).strip())
 
 
+def onboarding_json(form):
+    """The onboarding form's answers as stored JSON. Shared with the team's edit on the client page."""
+    out = {}
+    for f in ONBOARDING_FIELDS:
+        v = (form.get(f) or "").strip()
+        if len(v) > 3000:
+            raise Problem("Please keep each answer under 3000 characters.")
+        out[f] = v
+    return json.dumps(out, ensure_ascii=False)
+
+
