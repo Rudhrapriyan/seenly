@@ -123,3 +123,9 @@ def resume_age(s):
     return days_since(s.get("resume_updated_on") if s.get("resume_updated_on") is not None else s.get("resume_at"))
 
 
+def dob_check(dob):
+    """A real date of birth: not in the future, not before 1930."""
+    if dob is not None and (dob > date.today() or dob.year < 1930):
+        raise Problem("Please enter a real date of birth.")
+
+
