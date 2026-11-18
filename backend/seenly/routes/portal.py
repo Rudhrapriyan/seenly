@@ -107,3 +107,7 @@ def month(m):
     return date.today().replace(day=1)
 
 
+def _next_month(d):
+    return (d.replace(day=28) + timedelta(days=4)).replace(day=1)
+
+
