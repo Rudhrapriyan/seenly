@@ -68,3 +68,29 @@ def purge_cancelled_before(cutoff):
         remove(sid)
 
 
+def text(student_id):
+    """The resume's plain text, for the team to read and correct. PDF through pypdf; a .docx is a zip, its words are in word/document.xml."""
+    if missing(student_id):
+        raise Problem(MISSING)
+    f = file(student_id)
+    data = f["data"]
+    if f["content_type"] == "application/pdf":
+        try:
+            from pypdf import PdfReader
+            out = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages)
+        except Exception as e:
+            log.warning("Resume text extraction failed for student %s: %s", student_id, e)
+            raise Problem("Couldn't read text from this PDF. If it's a scanned image, type the text in instead.") from e
+    else:
+        try:
+            xml = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode("utf-8", "replace")
+        except (KeyError, zipfile.BadZipFile) as e:
+            raise Problem("Couldn't read text from this Word file.") from e
+        out = re.sub(r"<[^>]+>", "", xml.replace("</w:p>", "\n").replace("<w:tab/>", "\t"))
+        out = out.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+    out = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+\n", "\n", out)).strip()
+    if not out:
+        raise Problem("No text found in the resume. If it's a scanned image, type the text in instead.")
+    return out[:50_000]
+
+
