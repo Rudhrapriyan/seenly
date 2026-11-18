@@ -40,3 +40,17 @@ def set_updated_on(student_id, on):
     db.run("UPDATE students SET resume_updated_on=%s WHERE user_id=%s", on, student_id)
 
 
+def save(student_id, f):
+    p = problem(f)
+    if p is not None:
+        raise Problem(p)
+    name = str(uuid.uuid4()) + TYPES[f.content_type]
+    blobs.put(name, f.content_type, False, f)
+    original = f.filename if f.filename and f.filename.strip() else "resume" + TYPES[f.content_type]
+    old = db.val("SELECT resume_path FROM students WHERE user_id=%s", student_id)
+    db.run("UPDATE students SET resume_path=%s, resume_name=%s, resume_at=%s WHERE user_id=%s",
+           name, original[:150], datetime.now(), student_id)
+    if old is not None:
+        blobs.delete([old])
+
+
