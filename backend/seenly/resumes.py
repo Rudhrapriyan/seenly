@@ -94,3 +94,9 @@ def text(student_id):
     return out[:50_000]
 
 
+def missing(student_id):
+    """A resume is on record but its file is gone: uploaded while files were still on the (wiped) disk."""
+    p = db.val("SELECT resume_path FROM students WHERE user_id=%s", student_id)
+    return p is not None and not blobs.exists(p)
+
+
