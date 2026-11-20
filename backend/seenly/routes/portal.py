@@ -289,3 +289,10 @@ def winFile(id: int, me=Depends(student)):
     return serve(wins.file(id, me["id"]))
 
 
+@r.get("/onboarding")
+def onboarding(me=Depends(student)):
+    s = _student(me["id"])
+    return dict(student=_visible(s), answers=answers(s.get("onboarding_json")), goals=list(GOALS.items()),
+                resumeDays=days_since(s.get("resume_at")), resumeAge=resume_age(s), today=date.today())
+
+
