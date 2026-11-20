@@ -276,3 +276,11 @@ def post(id: int, me=Depends(student)):
     return dict(post=p, comments=comments)
 
 
+@r.get("/wins")
+def wins_page(me=Depends(student)):
+    uid = me["id"]
+    lst = wins.list(uid)
+    return dict(wins=lst, stats=wins.stats(uid, lst, profile_complete(_student(uid))), kinds=list(wins.KINDS.items()),
+                metrics=wins.metrics(uid), form={"kind": "certificate"}, errors={})
+
+
