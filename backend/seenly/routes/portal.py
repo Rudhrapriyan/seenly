@@ -162,3 +162,17 @@ def shown_as(s):
     return ", ".join(parts)[:120]
 
 
+def reach_out(student_id, message):
+    """A logged-in client asking the team for something: lands in Enquiries (linked to them) and pings admins + their staff."""
+    s = db.row("""SELECT u.name, u.phone, u.email, s.segment, s.college, s.year, s.branch, s.company, s.job_title, s.experience,
+                  s.linkedin_status, s.linkedin_url, s.assigned_staff_id FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s""", student_id)
+    eid = db.run("""INSERT INTO enquiries (name, phone, email, segment, college, year, branch, company, job_title, experience, linkedin_status,
+                    linkedin_url, message, student_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                 s["name"], s["phone"], s["email"], s["segment"], s["college"], s["year"], s["branch"], s["company"], s["job_title"],
+                 s["experience"], "new" if s["linkedin_status"] == "new" else "has_account", s["linkedin_url"], message, student_id)
+    msg = f"Message from {s['name']}: " + (message[:120] + "…" if len(message) > 120 else message)
+    mailer.notify_admins("enquiry", msg, f"Message from {s['name']} ({s['phone']}, {s['email']})\n\n{message}", f"/admin/enquiries/{eid}")
+    if s["assigned_staff_id"] is not None:
+        mailer.notify(s["assigned_staff_id"], "enquiry", msg, f"/admin/enquiries/{eid}")
+
+
