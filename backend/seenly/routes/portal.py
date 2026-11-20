@@ -215,3 +215,10 @@ def _date(v, error):
         raise Problem(error)
 
 
+def _own_post(id, uid):
+    p = posts.get(id)
+    if p["student_id"] != uid or p["status"] == "draft":
+        raise posts.NotFound()
+    return p
+
+
