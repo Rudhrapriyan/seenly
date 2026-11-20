@@ -146,3 +146,10 @@ def record_change(student_id, by, field, old, now):
            student_id, field, _cut(o) if o else None, _cut(n) if n else None, by)
 
 
+def serve(f):
+    """Streams an attached file inline (photos and PDFs open in the browser) and never lets it be cached publicly."""
+    return Response(f["data"], media_type=f["content_type"], headers={
+        "Content-Disposition": f"inline; filename*=UTF-8''{quote(f['name'] or 'file')}",
+        "Cache-Control": "private, max-age=3600"})
+
+
