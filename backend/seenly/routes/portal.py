@@ -306,3 +306,19 @@ def resume(me=Depends(student)):
     return serve(resumes.file(me["id"]))
 
 
+@r.get("/resume/details")
+def resumeDetails(me=Depends(student)):
+    """What the saved resume says, sorted into About you fields. Reads only; the client saves the form."""
+    if _student(me["id"]).get("resume_path") is None:
+        return {"error": "Upload your resume first."}
+    try:
+        text = resumes.text(me["id"])
+        fields = resume_details.extract(text)
+        url = resume_details.linkedin_url(resumes.links(me["id"]) + "\n" + text)
+        if url:
+            fields["linkedin_url"] = url
+        return {"fields": fields}
+    except Problem as e:
+        return {"error": str(e)}
+
+
