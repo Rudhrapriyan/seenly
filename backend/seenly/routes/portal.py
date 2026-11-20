@@ -222,3 +222,9 @@ def _own_post(id, uid):
     return p
 
 
+async def _form(request: Request):
+    return dict(await request.form())
+
+
+# ---------- pages ----------
+
