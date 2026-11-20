@@ -296,3 +296,8 @@ def onboarding(me=Depends(student)):
                 resumeDays=days_since(s.get("resume_at")), resumeAge=resume_age(s), today=date.today())
 
 
+@r.get("/profile")
+def profile(me=Depends(student)):
+    return dict(student=_visible(_student(me["id"])), today=date.today())
+
+
