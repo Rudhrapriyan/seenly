@@ -228,3 +228,33 @@ async def _form(request: Request):
 
 # ---------- pages ----------
 
+@r.get("")
+def dashboard(me=Depends(student)):
+    uid = me["id"]
+    s = _student(uid)
+    soon = datetime.now() + timedelta(hours=12)
+    pending = db.rows("""SELECT id, title, body, status, scheduled_at, auto_approve_at FROM posts WHERE student_id=%s
+                         AND status IN ('pending_approval','changes_requested') ORDER BY status='changes_requested', COALESCE(auto_approve_at, scheduled_at)""", uid)
+    for p in pending:
+        p["urgent"] = p["auto_approve_at"] is not None and p["auto_approve_at"] < soon
+    return dict(
+        student=_visible(s),
+        plan=db.row("""SELECT pl.name, pl.posts_per_month, s.ends_on FROM subscriptions s JOIN plans pl ON pl.id=s.plan_id
+                       WHERE s.student_id=%s AND s.status='active' ORDER BY s.ends_on DESC LIMIT 1""", uid),
+        used=posts.used_in(uid, date.today().replace(day=1)),
+        limit=posts.posts_per_month(uid),
+        next=db.row("""SELECT id, title, scheduled_at FROM posts WHERE student_id=%s AND status IN ('approved','scheduled') AND scheduled_at > %s
+                       ORDER BY scheduled_at LIMIT 1""", uid, datetime.now()),
+        pending=pending,
+        rewards=db.val("SELECT COALESCE(SUM(amount),0) FROM referral_rewards WHERE referrer_id=%s", uid),
+        credit=payments.credit_due(uid),
+        refLink=f"{config.BASE_URL}/r/{s['ref_code']}",
+        linkedin=(publishing.get(uid) or {}).get("linkedin_status"),
+        setupSteps=SETUP_STEPS,
+        setupDone=setup_done(s.get("setup_json")),
+        stats=wins.stats(uid, wins.list(uid), profile_complete(s)),
+        review=db.row("SELECT rating, body, status FROM testimonials WHERE student_id=%s", uid),
+        unreadChat=db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND NOT from_client AND read_at IS NULL", uid),
+    )
+
+
