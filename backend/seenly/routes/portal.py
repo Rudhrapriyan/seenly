@@ -176,3 +176,14 @@ def reach_out(student_id, message):
         mailer.notify(s["assigned_staff_id"], "enquiry", msg, f"/admin/enquiries/{eid}")
 
 
+def password_problem(password, confirm):
+    # ponytail: copy of AccountController.passwordProblem (3 rules) so this module doesn't import the account routes.
+    if len(password) < 8:
+        return "Use at least 8 characters."
+    if len(password) > 72:
+        return "That's too long (72 characters max)."
+    if password != confirm:
+        return "The two passwords don't match."
+    return None
+
+
