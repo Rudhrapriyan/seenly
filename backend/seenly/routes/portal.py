@@ -266,3 +266,13 @@ def calendar(m: str = None, me=Depends(student)):
     return dict(weeks=posts.calendar(first, rows), pending=posts.pending(rows), month=first.strftime("%Y-%m"))
 
 
+@r.get("/posts/{id}")
+def post(id: int, me=Depends(student)):
+    p = _own_post(id, me["id"])
+    p.pop("error", None)  # admin-only
+    p.pop("provider_post_id", None)
+    comments = db.rows("""SELECT c.body, c.created_at, u.name, u.role FROM post_comments c JOIN users u ON u.id=c.user_id
+                          WHERE c.post_id=%s ORDER BY c.id""", id)
+    return dict(post=p, comments=comments)
+
+
