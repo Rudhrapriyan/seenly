@@ -284,3 +284,8 @@ def wins_page(me=Depends(student)):
                 metrics=wins.metrics(uid), form={"kind": "certificate"}, errors={})
 
 
+@r.get("/wins/files/{id}")
+def winFile(id: int, me=Depends(student)):
+    return serve(wins.file(id, me["id"]))
+
+
