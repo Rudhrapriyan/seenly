@@ -301,3 +301,8 @@ def profile(me=Depends(student)):
     return dict(student=_visible(_student(me["id"])), today=date.today())
 
 
+@r.get("/resume")
+def resume(me=Depends(student)):
+    return serve(resumes.file(me["id"]))
+
+
