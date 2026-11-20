@@ -133,3 +133,16 @@ def _cut(s):
     return s if len(s) <= 255 else s[:254] + "…"
 
 
+def record_change(student_id, by, field, old, now):
+    """One profile field changed, for the history under that field on the client page. by None = the client. No-op if unchanged.
+    A first fill (empty to a value) isn't history. Clearing a value is, and so is filling it again after that."""
+    o = "" if old is None else str(old).strip()
+    n = "" if now is None else str(now).strip()
+    if o == n:
+        return
+    if not o and db.val("SELECT COUNT(*) FROM profile_changes WHERE student_id=%s AND field=%s", student_id, field) == 0:
+        return
+    db.run("INSERT INTO profile_changes (student_id, field, old_value, new_value, changed_by) VALUES (%s,%s,%s,%s,%s)",
+           student_id, field, _cut(o) if o else None, _cut(n) if n else None, by)
+
+
