@@ -322,3 +322,10 @@ def resumeDetails(me=Depends(student)):
         return {"error": str(e)}
 
 
+@r.get("/messages")
+def chat(me=Depends(student)):
+    return dict(thread=messages.open(me["id"], True, True))
+
+
+# ---------- actions (function names are the Java method names: they are the activity-log actions) ----------
+
