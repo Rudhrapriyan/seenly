@@ -258,3 +258,11 @@ def dashboard(me=Depends(student)):
     )
 
 
+@r.get("/calendar")
+def calendar(m: str = None, me=Depends(student)):
+    first = month(m)
+    rows = db.rows("""SELECT id, title, status, scheduled_at FROM posts WHERE student_id=%s AND status <> 'draft'
+                      AND scheduled_at >= %s AND scheduled_at < %s ORDER BY scheduled_at""", me["id"], first, _next_month(first))
+    return dict(weeks=posts.calendar(first, rows), pending=posts.pending(rows), month=first.strftime("%Y-%m"))
+
+
