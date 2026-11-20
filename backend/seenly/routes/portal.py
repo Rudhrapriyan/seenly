@@ -206,3 +206,12 @@ def _tell_team(s, type_, msg, where):
         mailer.notify(s["assigned_staff_id"], type_, msg, link)
 
 
+def _date(v, error):
+    if not v:
+        return None
+    try:
+        return date.fromisoformat(v)
+    except ValueError:
+        raise Problem(error)
+
+
