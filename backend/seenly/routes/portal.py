@@ -153,3 +153,12 @@ def serve(f):
         "Cache-Control": "private, max-age=3600"})
 
 
+def shown_as(s):
+    """First name plus what they study or do, e.g. "Ravi, CSE, PSG College of Technology". Admin can change it."""
+    parts = [s["name"].strip().split()[0]]
+    for k in (("job_title", "company") if s.get("segment") == "professional" else ("branch", "college")):
+        if s.get(k) is not None and str(s[k]).strip():
+            parts.append(str(s[k]).strip())
+    return ", ".join(parts)[:120]
+
+
