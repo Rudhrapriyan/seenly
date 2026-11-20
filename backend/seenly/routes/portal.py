@@ -191,3 +191,10 @@ def _student(uid):
     return db.row("SELECT u.name, u.email, u.phone, s.* FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s", uid)
 
 
+def _visible(s):
+    out = {k: s.get(k) for k in VISIBLE}
+    out["has_resume"] = s.get("resume_path") is not None
+    out["has_linkedin_password"] = s.get("linkedin_password_enc") is not None
+    return out
+
+
