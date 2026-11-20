@@ -187,3 +187,7 @@ def password_problem(password, confirm):
     return None
 
 
+def _student(uid):
+    return db.row("SELECT u.name, u.email, u.phone, s.* FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s", uid)
+
+
