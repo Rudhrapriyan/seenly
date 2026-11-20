@@ -198,3 +198,11 @@ def _visible(s):
     return out
 
 
+def _tell_team(s, type_, msg, where):
+    """Bell + email to admins and the client's assigned staff. "#section" links into the client's page; "/..." is a full link."""
+    link = where if where.startswith("/") else f"/admin/students/{s['user_id']}{where}"
+    mailer.notify_admins(type_, msg, None, link)
+    if s.get("assigned_staff_id") is not None:
+        mailer.notify(s["assigned_staff_id"], type_, msg, link)
+
+
