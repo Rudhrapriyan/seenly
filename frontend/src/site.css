@@ -247,3 +247,23 @@ td a{font-weight:600}
 .qpost .qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-top:1px solid var(--rule)}
 .deadline{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--wait);font-weight:600}
 
+/* calendar */
+.calnav{display:flex;gap:12px;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
+.calnav h2{margin:0;font-size:1.3rem;min-width:9em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r-m);overflow:hidden}
+.cal .dow{font-size:.78rem;color:var(--muted);text-align:center;padding:8px 0;background:#fafbfd;font-weight:600}
+.cal .day{background:#fff;min-height:104px;padding:6px;font-size:.8rem;min-width:0}
+.cal .day.out{background:#f8f9fc;color:#9aa1b8}
+.cal .day.today .dnum{background:var(--hl);color:var(--ink);border-radius:99px;padding:1px 7px;font-weight:800}
+.cal .day a{display:block;margin-top:4px;border-radius:5px;padding:3px 6px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:700px){.cal{grid-template-columns:1fr;gap:0}.cal .dow,.cal .day.empty,.cal .day.out{display:none}.cal .day{min-height:0;padding:10px 12px;border-bottom:1px solid var(--rule)}}
+
+.post-body{white-space:pre-wrap;background:#fff;border:1px solid var(--rule);border-radius:var(--r-m);padding:20px;font-size:1.02rem;line-height:1.6}
+.thread{list-style:none;padding:0;margin:0}
+.thread li{background:#fff;border:1px solid var(--rule);border-radius:var(--r-m);padding:12px 14px;margin:8px 0}
+.thread li.team{border-left:4px solid var(--ink)}
+.thread li.unread{border-left:4px solid var(--hl)}
+.chat{height:min(60vh,560px);overflow-y:auto;margin-bottom:12px}
+.chat li:not(.mine){margin-right:12%}
+.chat li.mine{margin-left:12%;background:var(--info-soft);border-color:transparent}
