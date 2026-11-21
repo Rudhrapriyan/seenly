@@ -458,3 +458,13 @@ def removeLinkedinLogin(me=Depends(student)):
     return go("/app/profile", ok="Your LinkedIn login is removed from Sync.")
 
 
+@r.post("/messages")
+def sendMessage(body: str = Form(""), me=Depends(student)):
+    uid = me["id"]
+    messages.from_client(uid, body)
+    s = _student(uid)
+    b = body.strip()
+    _tell_team(s, "message", f"Message from {s['name']}: " + (b[:120] + "…" if len(b) > 120 else b), f"/admin/messages/{uid}")
+    return go("/app/messages")
+
+
