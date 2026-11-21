@@ -424,3 +424,19 @@ def saveProfile(phone: str = Form(...), college: str = Form(""), year: str = For
     return go("/app/profile", ok="Profile saved.")
 
 
+@r.post("/resume")
+def uploadResume(file: UploadFile = File(None), updatedOn: str = Form(""), back: str = Form(""), me=Depends(student)):
+    uid = me["id"]
+    upload = file is not None and bool(file.filename)
+    # No file: just the "last updated" date for the resume already saved.
+    if not upload and _student(uid).get("resume_path") is None:
+        raise Problem("Choose a file to upload.")
+    resumes.set_updated_on(uid, _date(updatedOn, "Please enter a real date for when you last updated your resume."))
+    if upload:
+        resumes.save(uid, file)
+        s = _student(uid)
+        _tell_team(s, "profile", f"{s['name']} uploaded a resume", "#details")
+    # Java: #resume on the redirect; a hash would stop the in-place reload.
+    return go("/app/onboarding" if back == "onboarding" else "/app/profile", ok="Resume saved. Your writer can see it." if upload else "Saved.")
+
+
