@@ -485,3 +485,13 @@ def review(rating: int = Form(...), body: str = Form(""), me=Depends(student)):
     return go("/app", ok="Thank you! We'll put it on our site once the team has had a look.")
 
 
+@r.post("/auto-approve")
+def autoApprove(on: bool = Form(False), me=Depends(student)):
+    uid = me["id"]
+    db.run("UPDATE students SET auto_approve=%s WHERE user_id=%s", on, uid)
+    if not on:
+        db.run("UPDATE posts SET auto_approve_at=NULL WHERE student_id=%s AND status='pending_approval'", uid)
+    return go("/app/profile", ok="Automatic posting is on. Posts you don't reply to go out as planned." if on
+              else "Automatic posting is off. Only posts you approve will go out.")
+
+
