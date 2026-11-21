@@ -353,3 +353,19 @@ def comment(id: int, body: str = Form(""), me=Depends(student)):
     return go(f"/app/posts/{id}")  # Java: #comments; a hash would stop the in-place reload
 
 
+@r.post("/wins")
+def shareWin(request: Request, kind: str = Form(""), title: str = Form(""), note: str = Form(""), metric: str = Form(""),
+             score: str = Form(""), outOf: str = Form(""), files: list[UploadFile] = File(None), me=Depends(student)):
+    files = [f for f in (files or []) if f.filename]
+    errors = wins.problems(kind, title, note, metric, score, outOf, files)
+    if errors:
+        # Same page, everything they typed still there, each problem next to its field.
+        failed(request)
+        msg = "One thing to fix before this can be sent." if len(errors) == 1 else f"{len(errors)} things to fix before this can be sent."
+        return JSONResponse({"error": msg, "errors": errors}, 422)
+    wins.share(me["id"], kind, title, note, metric, score, outOf, files)
+    s = _student(me["id"])
+    _tell_team(s, "win", f"{s['name']} shared a win: {title.strip()}", "#wins")
+    return go("/app/wins", ok="Sent to your writer. We'll tell you when it becomes a post.")
+
+
