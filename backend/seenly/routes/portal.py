@@ -440,3 +440,9 @@ def uploadResume(file: UploadFile = File(None), updatedOn: str = Form(""), back:
     return go("/app/onboarding" if back == "onboarding" else "/app/profile", ok="Resume saved. Your writer can see it." if upload else "Saved.")
 
 
+@r.post("/resume/remove")
+def removeResume(me=Depends(student)):
+    resumes.remove(me["id"])
+    return go("/app/profile", ok="Resume removed.")
+
+
