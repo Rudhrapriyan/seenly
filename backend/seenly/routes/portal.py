@@ -329,3 +329,10 @@ def chat(me=Depends(student)):
 
 # ---------- actions (function names are the Java method names: they are the activity-log actions) ----------
 
+@r.post("/posts/{id}/approve")
+def approve(id: int, me=Depends(student)):
+    posts.approve(id, me["id"])
+    delayed = posts.get(id)["status"] == "failed"
+    return go(f"/app/posts/{id}", ok="Approved. Posting is delayed, our team is on it." if delayed else "Approved. We'll post it on the scheduled date.")
+
+
