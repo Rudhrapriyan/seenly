@@ -468,3 +468,20 @@ def sendMessage(body: str = Form(""), me=Depends(student)):
     return go("/app/messages")
 
 
+@r.post("/review")
+def review(rating: int = Form(...), body: str = Form(""), me=Depends(student)):
+    """The client's review of Sync. Sending again replaces it and it waits for approval again."""
+    b = body.strip()
+    if not 1 <= rating <= 5:
+        raise Problem("Pick 1 to 5 stars.")
+    if not 20 <= len(b) <= 1000:
+        raise Problem("Write 20 to 1000 characters about your experience.")
+    uid = me["id"]
+    s = _student(uid)
+    db.run("""INSERT INTO testimonials (student_id, rating, body, shown_as) VALUES (%s,%s,%s,%s)
+              ON DUPLICATE KEY UPDATE rating=VALUES(rating), body=VALUES(body), status='pending', approved_at=NULL, created_at=CURRENT_TIMESTAMP""",
+           uid, rating, b, shown_as(s))
+    mailer.notify_admins("review", f"{s['name']} wrote a review ({rating}★)", f"{s['name']} wrote:\n\n{b}", "/admin/reviews")
+    return go("/app", ok="Thank you! We'll put it on our site once the team has had a look.")
+
+
