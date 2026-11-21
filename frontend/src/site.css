@@ -237,3 +237,13 @@ td a{font-weight:600}
 .st-published,.st-connected,.st-converted,.st-active{background:var(--go-soft);color:var(--go)}
 .st-failed,.st-not_connected,.st-cancelled,.st-lost,.st-none{background:var(--stop-soft);color:var(--stop)}
 
+/* waiting-for-you post cards on the student dashboard */
+.queue{display:grid;gap:14px}
+.qpost{background:#fff;border:1.5px solid var(--rule-strong);border-radius:var(--r-m);overflow:hidden}
+.qpost.urgent{border-color:var(--ink)}
+.qpost .qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
+.qpost .qtitle{font:700 1.05rem var(--display);color:var(--ink);text-decoration:none}
+.qpost .qbody{padding:8px 16px 12px;color:var(--text);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.qpost .qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-top:1px solid var(--rule)}
+.deadline{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--wait);font-weight:600}
+
