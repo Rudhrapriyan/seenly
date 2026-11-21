@@ -344,3 +344,12 @@ def changes(id: int, feedback: str = Form(...), me=Depends(student)):
     return go(f"/app/posts/{id}", ok="Thanks. We'll update the post and send it back to you.")
 
 
+@r.post("/posts/{id}/comment")
+def comment(id: int, body: str = Form(""), me=Depends(student)):
+    _own_post(id, me["id"])
+    if not body.strip() or len(body) > 2000:
+        raise Problem("A message can't be empty or over 2000 characters.")
+    posts.student_message(id, me["id"], body.strip())
+    return go(f"/app/posts/{id}")  # Java: #comments; a hash would stop the in-place reload
+
+
