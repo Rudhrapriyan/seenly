@@ -369,3 +369,14 @@ def shareWin(request: Request, kind: str = Form(""), title: str = Form(""), note
     return go("/app/wins", ok="Sent to your writer. We'll tell you when it becomes a post.")
 
 
+@r.post("/onboarding")
+def saveOnboarding(form: dict = Depends(_form), me=Depends(student)):
+    ans = onboarding_json(form)
+    linkedin = (form.get("linkedin_url") or "").strip()
+    if linkedin and not re.fullmatch(r"https://(www\.|in\.)?linkedin\.com/in/[A-Za-z0-9_%\-]+/?", linkedin):
+        raise Problem("LinkedIn URL should look like https://www.linkedin.com/in/your-name")
+    record_change(me["id"], None, "LinkedIn URL", _student(me["id"]).get("linkedin_url"), linkedin)
+    db.run("UPDATE students SET onboarding_json=%s, linkedin_url=%s WHERE user_id=%s", ans, linkedin or None, me["id"])
+    return go("/app/onboarding", ok="Saved. We'll use this to write your posts, so they sound like you.")
+
+
