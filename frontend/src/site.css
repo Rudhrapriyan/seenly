@@ -282,3 +282,24 @@ td a{font-weight:600}
 .who{font-weight:700;color:var(--ink)}
 .when{font-size:.82rem;color:var(--muted)}
 
+/* student timeline: notes and tracked activity */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{position:relative;padding:0 0 14px 22px;border-left:2px solid var(--rule);margin-left:6px}
+.tl li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--rule-strong)}
+.tl li.note::before{background:var(--hl);border-color:var(--ink)}
+.tl li.note .tlb{background:var(--hl-soft);border-radius:var(--r-s);padding:8px 10px;margin-top:4px;white-space:pre-wrap}
+.tl .tld{font-size:.85rem;color:var(--muted);word-break:break-word}
+code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:break-all;font-size:.9rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.kv dt{color:var(--muted);font-size:.92rem}
+.kv dd{margin:0;font-weight:500}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r-l);padding:24px}
+.page .card{margin-top:16px}
+.choice{margin:18px 0 4px;display:flex;flex-wrap:wrap;gap:4px 24px}
+.choice legend{font-weight:600;font-size:.95rem;margin-bottom:2px;width:100%}
+.choice .check{margin:6px 0}
+[hidden]{display:none!important}
+.app-top .logo .mark rect{fill:#2b3a96}
+.logo{letter-spacing:-.04em}
+
