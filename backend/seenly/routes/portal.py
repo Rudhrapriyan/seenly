@@ -446,3 +446,15 @@ def removeResume(me=Depends(student)):
     return go("/app/profile", ok="Resume removed.")
 
 
+@r.post("/linkedin-login/remove")
+def removeLinkedinLogin(me=Depends(student)):
+    uid = me["id"]
+    with db.tx():
+        before = _student(uid)
+        db.run("UPDATE students SET linkedin_email=NULL, linkedin_password_enc=NULL WHERE user_id=%s", uid)
+        db.run("INSERT INTO profile_changes (student_id, field, old_value, new_value) VALUES (%s,%s,%s,%s)",
+               uid, "LinkedIn login", before.get("linkedin_email"), "(removed)")
+        _tell_team(before, "profile", f"{before['name']} removed their saved LinkedIn login", "#details")
+    return go("/app/profile", ok="Your LinkedIn login is removed from Sync.")
+
+
