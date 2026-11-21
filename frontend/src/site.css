@@ -227,3 +227,13 @@ td a{font-weight:600}
 .filters>div{flex:1 1 160px}
 .filters label{margin-top:0;font-size:.85rem}
 
+/* status badges carry their own words, not just colour */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;background:var(--page);color:var(--text)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-draft{background:#eef0f5;color:#4a5270}
+.st-pending_approval,.st-link_sent,.st-contacted,.st-lapsed{background:var(--wait-soft);color:var(--wait)}
+.st-changes_requested,.st-expired{background:#f4e8fb;color:#7a2a9c}
+.st-approved,.st-scheduled,.st-new{background:var(--info-soft);color:var(--info)}
+.st-published,.st-connected,.st-converted,.st-active{background:var(--go-soft);color:var(--go)}
+.st-failed,.st-not_connected,.st-cancelled,.st-lost,.st-none{background:var(--stop-soft);color:var(--stop)}
+
