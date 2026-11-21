@@ -495,3 +495,12 @@ def autoApprove(on: bool = Form(False), me=Depends(student)):
               else "Automatic posting is off. Only posts you approve will go out.")
 
 
+@r.post("/password")
+def password(current: str = Form(...), password: str = Form(...), confirm: str = Form(...), me=Depends(student)):
+    if not check_password(current, db.val("SELECT password_hash FROM users WHERE id=%s", me["id"])):
+        raise Problem("Your current password is wrong.")
+    problem = password_problem(password, confirm)
+    if problem:
+        raise Problem(problem)
+    db.run("UPDATE users SET password_hash=%s WHERE id=%s", hash_password(password), me["id"])
+    return go("/app/profile", ok="Password changed.")
