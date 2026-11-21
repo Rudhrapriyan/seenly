@@ -336,3 +336,11 @@ def approve(id: int, me=Depends(student)):
     return go(f"/app/posts/{id}", ok="Approved. Posting is delayed, our team is on it." if delayed else "Approved. We'll post it on the scheduled date.")
 
 
+@r.post("/posts/{id}/changes")
+def changes(id: int, feedback: str = Form(...), me=Depends(student)):
+    if len(feedback) > 2000:
+        raise Problem("Please keep feedback under 2000 characters.")
+    posts.request_changes(id, me["id"], feedback)
+    return go(f"/app/posts/{id}", ok="Thanks. We'll update the post and send it back to you.")
+
+
