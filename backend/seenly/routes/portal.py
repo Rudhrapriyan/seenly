@@ -380,3 +380,47 @@ def saveOnboarding(form: dict = Depends(_form), me=Depends(student)):
     return go("/app/onboarding", ok="Saved. We'll use this to write your posts, so they sound like you.")
 
 
+@r.post("/profile")
+def saveProfile(phone: str = Form(...), college: str = Form(""), year: str = Form(""), branch: str = Form(""), company: str = Form(""),
+                jobTitle: str = Form(""), experience: str = Form(""), linkedinEmail: str = Form(""), linkedinPassword: str = Form(""),
+                dob: str = Form(""), me=Depends(student)):
+    dob = _date(dob, "Please enter a real date of birth.")
+    dob_check(dob)
+    if len(company) > 150 or len(jobTitle) > 150 or len(experience) > 20:
+        raise Problem("One of the fields is too long.")
+    digits = re.sub(r"\D", "", phone)
+    if not 10 <= len(digits) <= 13:
+        raise Problem("Please enter a valid phone number.")
+    if len(college) > 150 or len(year) > 10 or len(branch) > 100:
+        raise Problem("One of the fields is too long.")
+    li_email = linkedinEmail.strip().lower()
+    if len(li_email) > 150 or (li_email and "@" not in li_email):
+        raise Problem("Please enter a valid LinkedIn email.")
+    if len(linkedinPassword) > 200:
+        raise Problem("LinkedIn password is too long.")
+    uid = me["id"]
+    with db.tx():
+        before = _student(uid)
+        after = dict(phone=digits, college=college.strip(), year=year.strip(), branch=branch.strip(), company=company.strip(),
+                     job_title=jobTitle.strip(), experience=experience.strip(), linkedin_email=li_email, dob="" if dob is None else dob.isoformat())
+        db.run("UPDATE users SET phone=%s WHERE id=%s", digits, uid)
+        db.run("""UPDATE students SET college=%s, year=%s, branch=%s, company=%s, job_title=%s, experience=%s, linkedin_email=%s, dob=%s
+                  WHERE user_id=%s""", after["college"], after["year"], after["branch"], after["company"], after["job_title"],
+               after["experience"], li_email or None, dob, uid)
+        changed = []
+        for col, label in PROFILE_FIELDS:
+            old = "" if before.get(col) is None else str(before[col])
+            if old == after[col]:
+                continue
+            changed.append(label)
+            record_change(uid, None, label, old, after[col])
+        # Blank password field = keep the saved one. The value itself is never logged, only that it changed.
+        if linkedinPassword:
+            db.run("UPDATE students SET linkedin_password_enc=%s WHERE user_id=%s", crypto.encrypt(linkedinPassword), uid)
+            changed.append("LinkedIn password")
+            record_change(uid, None, "LinkedIn password", "(hidden)" if before.get("linkedin_password_enc") is not None else None, "(changed)")
+        if changed:
+            _tell_team(before, "profile", f"{before['name']} updated their profile: {', '.join(changed)}", "#details")
+    return go("/app/profile", ok="Profile saved.")
+
+
