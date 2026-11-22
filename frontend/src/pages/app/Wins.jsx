@@ -271,3 +271,59 @@ function Composer({ kinds, metrics, initial }) {
 
 const isImage = f => f.content_type !== 'application/pdf' && f.content_type !== 'image/heic'
 
+export default function Wins({ data }) {
+  const { wins, stats, kinds, metrics, form } = data
+  return (
+    <main id="main" className="wrap">
+      <Head title="My wins | Sync" desc="Tell your writer what you did" />
+      <h1>My wins</h1>
+      <p className="lead small-lead">Passed an exam, finished a project, got a certificate? Tell your writer here. We turn it into a post in your voice and pick the right day for it.</p>
+      <Flash />
+      <Progress stats={stats} />
+      <Composer kinds={kinds} metrics={metrics} initial={form} />
+
+      {stats.scores.length > 0 && <section>
+        <h2>Your scores</h2>
+        <div className="scores">
+          {stats.scores.map(g => {
+            const { delta: d, up, unit } = g.latest
+            return (
+              <div className="panel score-card" key={g.metric}>
+                <b>{g.metric}</b>
+                <div className="trail">{g.entries.map((e, i) => <Fragment key={i}>{i > 0 && <span aria-hidden="true">›</span>}<strong className="num" title={fmt(e.created_at, 'd MMM yyyy')}>{e.display}</strong></Fragment>)}</div>
+                {d != null && <span className={'delta ' + (up > 0 ? 'up' : up < 0 ? 'down' : '')}>
+                  {up > 0 ? 'Up ' + d + unit + ' since last time' : up < 0 ? 'Down ' + d + unit + '. Next one, then.' : 'Same as last time'}</span>}
+              </div>
+            )
+          })}
+        </div>
+      </section>}
+
+      <h2>Sent so far</h2>
+      {!wins.length && <p className="panel muted">Nothing yet. Your first win starts your streak.</p>}
+      <ul className="wins">
+        {wins.map(w => (
+          <li className="win" key={w.id}>
+            <div className="win-head">
+              <span className="tag soft">{w.kind_label}</span>
+              <span className={'st st-win-' + w.status}>{w.status_label}</span>
+            </div>
+            <b className="win-title">{w.title}</b>
+            <span className="when">{fmt(w.created_at, 'd MMM yyyy')}</span>
+            {w.display != null && <p className="win-score"><span>{w.metric}</span>: <strong className="num">{w.display}</strong></p>}
+            {w.note && <p className="win-note">{w.note}</p>}
+            {w.files.length > 0 && <div className="thumbs">
+              {w.files.map(f => (
+                <a key={f.id} href={`/api/app/wins/files/${f.id}`} target="_blank" rel="noopener">
+                  {isImage(f) ? <img src={`/api/app/wins/files/${f.id}`} alt={f.name} loading="lazy" width="88" height="88" />
+                    : <span className="filechip">{f.name}</span>}
+                </a>
+              ))}
+            </div>}
+            {w.post_id && <Link className="small" to={`/app/posts/${w.post_id}`}>{'See the post: ' + w.post_title}</Link>}
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
