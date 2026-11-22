@@ -385,3 +385,14 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 .weeks i.on{background:var(--hl);border-color:var(--ink)}
 .board-cell.wide{grid-column:1/-1}
 .flame{fill:#e8590c;vertical-align:-3px;margin-right:4px}
+/* Badges as medals: grey and dashed until earned, then their own colour */
+.medals{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;text-align:center}
+.medals li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.88rem;line-height:1.25;color:var(--muted)}
+.medals li b{margin-top:6px}
+.medals small,.medals a{display:block;font-size:.8rem}
+.medal{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--page);color:var(--rule-strong);border:2px dashed var(--rule-strong)}
+.medal .lock{position:absolute;right:-4px;bottom:-4px;background:#fff;color:var(--muted);border-radius:50%;padding:3px;box-sizing:content-box;box-shadow:0 0 0 1px var(--rule)}
+.medals .earned{color:var(--ink)}
+.earned .medal{background:var(--bg);color:var(--c);border:2px solid var(--c);box-shadow:0 3px 0 var(--c)}
+.m-star{--bg:var(--hl);--c:var(--wait)}.m-user{--bg:var(--info-soft);--c:var(--info)}.m-cert{--bg:var(--go-soft);--c:var(--go)}
+.m-flame{--bg:#ffe8d9;--c:#c2410c}.m-up{--bg:var(--info-soft);--c:var(--ink)}.m-feed{--bg:var(--hl-soft);--c:var(--ink)}.m-ten{--bg:var(--ink);--c:var(--hl)}
