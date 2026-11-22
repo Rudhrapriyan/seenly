@@ -147,3 +147,127 @@ function rules(F, kept) {
   }
 }
 
+function Composer({ kinds, metrics, initial }) {
+  const { submit } = usePage()
+  const formRef = useRef(null), inputRef = useRef(null)
+  const [errors, setErrors] = useState({})
+  const [touched, setTouched] = useState({})
+  const [kept, setKept] = useState([])
+  const [count, setCount] = useState((initial.title || '').length)
+  const [sending, setSending] = useState(false)
+
+  const check = (names, files = kept) => {
+    const R = rules(formRef.current, files), next = {}
+    names.forEach(n => { next[n] = R[n]() })
+    setErrors(e => ({ ...e, ...next }))
+    return next
+  }
+  const onBlur = n => () => { setTouched(t => ({ ...t, [n]: true })); check([n]) }
+  const onInput = n => () => {
+    if (touched[n] || errors[n]) check([n])
+    if (n === 'title') setCount(formRef.current.elements.title.value.length)
+    if (n === 'outOf' && touched.score) check(['score'])
+  }
+  const onKind = () => check(['kind', ...['metric', 'score', 'outOf'].filter(n => touched[n])])
+
+  // Phones replace the selection on each pick: keep every file, preview it, flag the ones that won't go.
+  const syncFiles = files => {
+    if (canKeep) { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); inputRef.current.files = dt.files }
+    setKept(files); check(['files'], files)
+  }
+  const onPick = () => { const picked = [...inputRef.current.files]; syncFiles(canKeep ? kept.concat(picked) : picked) }
+  const previews = kept.map(f => (f.type.indexOf('image/') === 0 && f.type !== 'image/heic' ? URL.createObjectURL(f) : null))
+  useEffect(() => () => previews.forEach(u => u && URL.revokeObjectURL(u)), [kept])
+
+  const onSubmit = async e => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const found = check(['kind', 'title', 'metric', 'score', 'outOf', 'note', 'files'])
+    setTouched({ kind: true, title: true, metric: true, score: true, outOf: true, note: true, files: true })
+    const first = Object.keys(found).find(n => found[n])
+    if (first) {
+      const el = first === 'kind' ? form.querySelector('input[name=kind]') : first === 'files' ? inputRef.current : form.elements[first]
+      el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
+    setSending(true)
+    try {
+      const res = await submit('/app/wins', new FormData(form))
+      if (res.errors) {
+        setErrors(res.errors)
+        // Came back from the server with problems: take them to the first one.
+        setTimeout(() => { const bad = form.querySelector('[aria-invalid=true]'); (bad?.matches('fieldset') ? bad.querySelector('input') : bad)?.focus() })
+      } else if (res.redirect) {
+        form.reset(); setKept([]); setErrors({}); setTouched({}); setCount(0)
+      }
+    } catch {
+      alert('That may not have saved: the connection dropped. Check the page, then try again.')
+    } finally { setSending(false) }
+  }
+
+  const inv = n => (errors[n] ? 'true' : 'false')
+  return (
+    <section id="share" className="composer">
+      <h2>What happened?</h2>
+      <form method="post" encType="multipart/form-data" id="win-form" noValidate ref={formRef} onSubmit={onSubmit}>
+        <fieldset className="chips" aria-describedby="kind-err" aria-invalid={inv('kind')}>
+          <legend>What is it?</legend>
+          {kinds.map(([k, v]) => <label key={k}><input type="radio" name="kind" value={k} defaultChecked={initial.kind === k} required onChange={onKind} /><span>{v}</span></label>)}
+        </fieldset>
+        <p className="field-error" id="kind-err">{errors.kind}</p>
+
+        <label htmlFor="title">In one line</label>
+        <input id="title" name="title" required minLength={3} maxLength={150} autoComplete="off" placeholder="Finished the AWS Cloud Practitioner course"
+          defaultValue={initial.title} aria-describedby="title-err title-count" aria-invalid={inv('title')} onBlur={onBlur('title')} onInput={onInput('title')} />
+        <p className="field-meta"><span className="field-error" id="title-err">{errors.title}</span><span className="count" id="title-count" aria-live="off">{count + ' / 150'}</span></p>
+
+        {/* Shown only for "Score or result" (pure CSS, see .composer:has). */}
+        <div className="score-fields">
+          <div className="grow"><label htmlFor="metric">What was scored?</label>
+            <input id="metric" name="metric" maxLength={80} list="metric-list" placeholder="Semester 5 CGPA" defaultValue={initial.metric}
+              aria-describedby="metric-err metric-hint" aria-invalid={inv('metric')} onBlur={onBlur('metric')} onInput={onInput('metric')} />
+            <datalist id="metric-list">{metrics.map(m => <option key={m} value={m} />)}</datalist>
+            <p className="field-error" id="metric-err">{errors.metric}</p>
+            {metrics.length > 0 && <p className="hint" id="metric-hint">Use the same name as last time and we'll show your progress.</p>}</div>
+          <div><label htmlFor="score">Your score</label>
+            <input id="score" name="score" inputMode="decimal" maxLength={12} placeholder="75" defaultValue={initial.score}
+              aria-describedby="score-err" aria-invalid={inv('score')} onBlur={onBlur('score')} onInput={onInput('score')} />
+            <p className="field-error" id="score-err">{errors.score}</p></div>
+          <div><label htmlFor="outOf">Out of <span className="opt">(optional)</span></label>
+            <input id="outOf" name="outOf" inputMode="decimal" maxLength={10} placeholder="100" defaultValue={initial.outOf}
+              aria-describedby="outOf-err" aria-invalid={inv('outOf')} onBlur={onBlur('outOf')} onInput={onInput('outOf')} />
+            <p className="field-error" id="outOf-err">{errors.outOf}</p></div>
+        </div>
+
+        <label htmlFor="note">Anything we should know? <span className="opt">(optional)</span></label>
+        <textarea id="note" name="note" maxLength={3000} placeholder="Who you worked with, what was hard, what you learned. Rough notes are fine."
+          defaultValue={initial.note} aria-describedby="note-err" aria-invalid={inv('note')} onBlur={onBlur('note')} onInput={onInput('note')} />
+        <p className="field-error" id="note-err">{errors.note}</p>
+
+        <label htmlFor="files">Photos and certificates <span className="opt">(optional)</span></label>
+        <div className="drop">
+          <input id="files" name="files" type="file" multiple accept="image/*,.heic,.heif,application/pdf" aria-describedby="files-err files-hint"
+            aria-invalid={inv('files')} ref={inputRef} onChange={onPick} />
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+          <span><b>Add photos or PDFs</b><br /><span className="small muted" id="files-hint">Up to 6, 5 MB each. Tap again to add more.</span></span>
+        </div>
+        <p className="field-error" id="files-err">{errors.files}</p>
+        <ul className="picked" id="picked" aria-live="polite">
+          {kept.map((f, i) => (
+            <li key={i + f.name} className={TYPES.indexOf(typeOf(f)) < 0 || f.size > 10 * MB || i >= MAX ? 'bad' : undefined}>
+              {previews[i] && <img alt="" src={previews[i]} />}
+              <span>{f.name + ' (' + (f.size / MB).toFixed(1) + ' MB)'}</span>
+              {canKeep && <button type="button" className="ghost sm" aria-label={'Remove ' + f.name} onClick={() => syncFiles(kept.filter((_, j) => j !== i))}>Remove</button>}
+            </li>
+          ))}
+        </ul>
+
+        <p className="actions"><button className="hl" id="win-send" disabled={sending}>{sending ? 'Sending…' : 'Send to my writer'}</button>
+          <span className="small muted"> You don't write anything. We do.</span></p>
+      </form>
+    </section>
+  )
+}
+
+const isImage = f => f.content_type !== 'application/pdf' && f.content_type !== 'image/heic'
+
