@@ -396,3 +396,18 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 .earned .medal{background:var(--bg);color:var(--c);border:2px solid var(--c);box-shadow:0 3px 0 var(--c)}
 .m-star{--bg:var(--hl);--c:var(--wait)}.m-user{--bg:var(--info-soft);--c:var(--info)}.m-cert{--bg:var(--go-soft);--c:var(--go)}
 .m-flame{--bg:#ffe8d9;--c:#c2410c}.m-up{--bg:var(--info-soft);--c:var(--ink)}.m-feed{--bg:var(--hl-soft);--c:var(--ink)}.m-ten{--bg:var(--ink);--c:var(--hl)}
+/* Unlock celebration (wins.html) */
+.celebrate{border:1.5px solid var(--ink);border-radius:var(--r-l);box-shadow:6px 6px 0 var(--ink);padding:28px 24px 24px;text-align:center;width:min(360px,calc(100vw - 32px));box-sizing:border-box;color:var(--text)}
+.celebrate::backdrop{background:rgb(22 32 92 / .4)}
+.celebrate > li{list-style:none;display:flex;justify-content:center;margin-bottom:12px}
+.celebrate .medal{width:84px;height:84px}
+.celebrate .medal svg{width:40px;height:40px}
+.celebrate .k{margin:0;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.celebrate h2{margin:.2em 0 .3em}
+.celebrate .big{font-size:3.4rem;line-height:1}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.8s cubic-bezier(.25,.6,.45,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes grow{from{width:0}}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}.meter i{animation:grow 1s ease-out}}
