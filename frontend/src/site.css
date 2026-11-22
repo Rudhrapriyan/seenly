@@ -316,3 +316,11 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 .fp-approve .btn.go.pressing{transform:scale(.94);filter:brightness(.9)}
 .motion .feedpost.approved .fp-done{animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* the 24-hour line fills across the three moments */
+.clock{position:relative}
+.clock-bar{position:absolute;left:0;right:0;top:0;height:5px;background:var(--hl);transform-origin:left;transform:scaleX(1)}
+.motion .clock-bar{transform:scaleX(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.motion .clock.in .clock-bar{transform:scaleX(1)}
+.motion .seats i{transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.4);transition-delay:calc(var(--i,0) * 60ms)}
+.motion .seats.in i{transform:none}
+
