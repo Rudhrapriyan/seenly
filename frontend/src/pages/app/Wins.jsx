@@ -53,3 +53,63 @@ function celebrate(b) {
 }
 
 /** progress(stats, compact): level, streak, posts and badges. */
+export function Progress({ stats, compact }) {
+  const { me } = useSession()
+  const ref = useRef(null)
+  const earnedNames = stats.badges.filter(b => b.earned).map(b => b.name).join('|')
+  useEffect(() => { if (ref.current) celebrate(ref.current) }, [stats.rank, earnedNames])
+  return (
+    <section ref={ref} className="board" aria-label="Your progress" data-celebrate="" data-who={me?.id} data-rank={stats.rank} data-level={stats.level}
+      data-earned={stats.earned} data-of={stats.badges.length} data-badges={earnedNames}>
+      <div className="board-cell">
+        <span className="k">Level</span>
+        <strong className="board-v">{stats.level}</strong>
+        <div className="meter" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow={stats.pct}><i style={{ width: stats.pct + '%' }} /></div>
+        {stats.next != null && <span className="small muted">{stats.toNext + (stats.toNext === 1 ? ' more win to ' : ' more wins to ') + stats.next}</span>}
+        {stats.next == null && <span className="small muted">Top level. Keep them coming.</span>}
+      </div>
+      <div className="board-cell">
+        <span className="k">Streak</span>
+        <strong className="board-v">{stats.streak >= 2 && <svg className="flame" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.2 0 7-2.9 7-6.8 0-4.6-4.2-6.6-4.9-11.2-2.9 1.9-4.6 4.8-4.4 7.9-1.1-.7-1.9-1.9-2.2-3.4C5.4 10.4 5 12.6 5 15.2 5 19.1 7.8 22 12 22z" /></svg>}
+          <span>{stats.streak === 1 ? '1 week' : stats.streak + ' weeks'}</span></strong>
+        <div className="weeks" aria-hidden="true">{stats.last8.map((w, i) => <i key={i} className={w ? 'on' : ''} />)}</div>
+        <span className="small muted">{stats.sharedThisWeek ? 'You shared this week. Nice.' : 'Share something this week to keep it going.'}</span>
+      </div>
+      <div className="board-cell">
+        <span className="k">Posts with Sync</span>
+        <strong className="board-v">{stats.posts}</strong>
+        <span className="small muted">{stats.posts === 0 ? 'Your first one is on its way.' : (stats.posts === 1 ? 'post' : 'posts') + ' live on your LinkedIn'}</span>
+      </div>
+      {!compact && <div className="board-cell wide">
+        <span className="k">Badges</span>
+        <strong className="board-v">{stats.earned + ' of ' + stats.badges.length}</strong>
+        <ul className="medals">
+          {stats.badges.map(b => (
+            <li key={b.name} className={(b.earned ? 'earned ' : '') + 'm-' + b.icon}>
+              <span className="medal" data-name={b.name}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MEDAL[b.icon]}</svg>
+                {!b.earned && <svg className="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>}
+              </span>
+              <b>{b.name}</b><span className="sr">{b.earned ? '(earned)' : '(not yet)'}</span>
+              {!(b.earned || b.link != null) && <small>{b.how}</small>}
+              {!b.earned && b.link != null && <a className="small" href={b.link}>{b.how + ' →'}</a>}
+            </li>
+          ))}
+        </ul>
+      </div>}
+      {compact && <a className="board-cell board-cta" href="/app/wins#share">
+        <span className="k">Got news?</span>
+        <strong className="board-v">Share a win</strong>
+        <span className="small">A course, a project, a score. Your writer takes it from there.</span>
+      </a>}
+    </section>
+  )
+}
+
+// Inline checks with the same rules as the server (Wins.problems). The server still checks everything.
+const MAX = 6, MB = 1024 * 1024, TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'application/pdf']
+const NUM = /^\d{1,6}(\.\d{1,2})?$/
+const typeOf = f => (f.type === 'image/heif' || (!f.type && /\.hei[cf]$/i.test(f.name)) ? 'image/heic' : f.type)
+const num = v => { v = v.trim().replace(/%$/, '').trim(); return NUM.test(v) ? parseFloat(v) : null }
+const canKeep = typeof DataTransfer === 'function'
+
