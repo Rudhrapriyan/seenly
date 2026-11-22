@@ -113,3 +113,37 @@ const typeOf = f => (f.type === 'image/heif' || (!f.type && /\.hei[cf]$/i.test(f
 const num = v => { v = v.trim().replace(/%$/, '').trim(); return NUM.test(v) ? parseFloat(v) : null }
 const canKeep = typeof DataTransfer === 'function'
 
+function rules(F, kept) {
+  const kind = F.querySelector('input[name=kind]:checked'), isScore = kind?.value === 'score'
+  return {
+    kind: () => (kind ? '' : 'Pick what kind of win this is.'),
+    title: () => {
+      const t = F.elements.title.value.trim()
+      return !t ? 'Say what happened in one line.' : t.length < 3 ? 'Add a few more words so your writer knows what happened.'
+        : t.length > 150 ? 'Keep it to one line, up to 150 characters.' : ''
+    },
+    metric: () => (isScore && !F.elements.metric.value.trim() ? 'Say what was scored, e.g. Semester 5 CGPA.' : ''),
+    score: () => {
+      if (!isScore) return ''
+      const v = F.elements.score.value, s = num(v)
+      let of = num(F.elements.outOf.value)
+      if (!v.trim()) return 'Enter your score.'
+      if (s === null) return 'Enter a number, like 75 or 8.2 (up to 2 decimals).'
+      if (of === null && !F.elements.outOf.value.trim() && /%\s*$/.test(v)) of = 100
+      return of && s > of ? `Your score can't be more than the total (${of}).` : ''
+    },
+    outOf: () => { const v = F.elements.outOf.value.trim(); return isScore && v && !num(v) ? 'Enter the total as a number above 0, like 100 or 10.' : '' },
+    note: () => (F.elements.note.value.trim().length > 3000 ? 'Keep the details under 3000 characters.' : ''),
+    files: () => {
+      if (kept.length > MAX) return `Attach up to ${MAX} files at a time (you picked ${kept.length}). Remove ${kept.length - MAX}.`
+      let total = 0, bad = ''
+      kept.forEach(f => {
+        total += f.size
+        if (!bad && TYPES.indexOf(typeOf(f)) < 0) bad = f.name + " isn't a photo (JPG, PNG, WebP, HEIC) or a PDF."
+        if (!bad && f.size > 5 * MB) bad = f.name + ' is over 5 MB.'
+      })
+      return bad || (total > 40 * MB ? 'These files add up to more than 40 MB. Send fewer at a time.' : '')
+    },
+  }
+}
+
