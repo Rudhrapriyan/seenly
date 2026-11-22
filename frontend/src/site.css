@@ -308,3 +308,11 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 .motion .reveal.in{opacity:1;transform:none}
 .site-top{transition:box-shadow .2s}
 .site-top.scrolled{box-shadow:0 2px 0 var(--ink)}
+/* the hero card's one moment: Approve gets pressed, then it's scheduled */
+.fp-done{display:none;align-items:center;gap:8px;font-weight:700;color:var(--go);font-size:.95rem}
+.feedpost.approved .fp-choose{display:none}
+.feedpost.approved .fp-done{display:flex}
+.feedpost.approved .fp-deadline{color:var(--go)}
+.fp-approve .btn.go.pressing{transform:scale(.94);filter:brightness(.9)}
+.motion .feedpost.approved .fp-done{animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
