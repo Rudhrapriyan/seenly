@@ -324,3 +324,26 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 .motion .seats i{transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.4);transition-delay:calc(var(--i,0) * 60ms)}
 .motion .seats.in i{transform:none}
 
+/* ---------- FAQ page ---------- */
+.faq-head{padding:56px 0 24px;border-bottom:1px solid var(--rule)}
+.faq-search{max-width:520px;margin-top:20px;position:relative}
+.faq-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.faq-search input{padding-left:44px}
+.faq-layout{display:grid;gap:32px;padding-top:32px;padding-bottom:48px}
+@media(min-width:900px){.faq-layout{grid-template-columns:240px minmax(0,1fr);gap:56px}}
+.faq-nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.faq-nav::-webkit-scrollbar{display:none}
+.faq-nav a{white-space:nowrap;text-decoration:none;color:var(--text);padding:8px 14px;border:1px solid var(--rule-strong);border-radius:99px;font-weight:500;font-size:.95rem}
+.faq-nav a:hover{border-color:var(--ink)}
+@media(min-width:900px){.faq-side{position:sticky;top:96px;align-self:start}.faq-nav{flex-direction:column;overflow:visible}.faq-nav a{border:0;border-left:3px solid var(--rule);border-radius:0;padding:8px 14px}.faq-nav a:hover{border-left-color:var(--ink);background:var(--page)}}
+.faq-help{margin-top:24px;background:var(--hl-soft);border:1.5px solid var(--ink);border-radius:var(--r-m);padding:18px}
+.faq-help p{margin:0 0 12px}
+.faq-group{margin-bottom:36px}
+.faq-group h2{font-size:1.45rem;margin-bottom:12px}
+.faq-group details{background:#fff;border:1.5px solid var(--rule-strong);border-radius:var(--r-m);margin-bottom:10px;padding:0 18px}
+.faq-group details:first-of-type{border-top:1.5px solid var(--rule-strong)}
+.faq-group details[open]{border-color:var(--ink);box-shadow:4px 4px 0 var(--hl)}
+.faq-group summary{padding:16px 36px 16px 0}
+.faq-group summary::after{top:12px}
+.faq-empty{display:none;padding:24px;border:1.5px dashed var(--rule-strong);border-radius:var(--r-m)}
+
