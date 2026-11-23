@@ -81,3 +81,9 @@ def _json_map(text):
 answers = setup_done = _json_map
 
 
+def days_since(at):
+    if isinstance(at, datetime.datetime):
+        at = at.date()
+    return (datetime.date.today() - at).days if isinstance(at, datetime.date) else None
+
+
