@@ -76,3 +76,7 @@ def private_key(d):
         raise Problem("Bad private key.") from e
 
 
+def new_key_pair():
+    return ec.generate_private_key(ec.SECP256R1())
+
+
