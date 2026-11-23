@@ -98,3 +98,16 @@ def subscribe(user_id, endpoint, p256dh, auth):
         ON DUPLICATE KEY UPDATE user_id=VALUES(user_id), p256dh=VALUES(p256dh), auth=VALUES(auth)""", user_id, endpoint, p256dh, auth)
 
 
+def allowed_endpoint(endpoint):
+    if endpoint is None or len(endpoint) > 500 or any(c.isspace() for c in endpoint):
+        return False
+    try:
+        u = urlsplit(endpoint)
+        port = u.port
+    except ValueError:
+        return False
+    host = (u.hostname or "").lower()
+    return u.scheme == "https" and "@" not in u.netloc and port in (None, 443) \
+        and any(host.endswith(h) if h.startswith(".") else host == h for h in PUSH_HOSTS)
+
+
