@@ -58,3 +58,13 @@ def to_int(s):
         raise Problem("Not a number: " + s)
 
 
+def to_date(s):
+    s = blank(s)
+    if s is None:
+        return None
+    try:
+        return datetime.date.fromisoformat(s)
+    except ValueError:
+        raise Problem("Not a date: " + s)
+
+
