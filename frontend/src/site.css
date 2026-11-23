@@ -508,3 +508,9 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
 .gnotes b{color:var(--ink);margin-right:8px}
 .motion .gnotes li{opacity:0;transform:translateX(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .motion .gnotes li.on{opacity:1;transform:none}
+/* with motion: the section gets scroll room and the content pins while the 12 weeks play out */
+.motion .growth{padding:0}
+.motion .growth-track{height:240vh}
+.motion .growth-stick{position:sticky;top:0;min-height:100vh;display:flex;align-items:center;padding:88px 0 32px}
+@media(max-width:899px){.motion .growth-track{height:200vh}.motion .growth .lead,.motion .gnotes li:nth-child(-n+2){display:none}.gchart svg{height:140px}}
+
