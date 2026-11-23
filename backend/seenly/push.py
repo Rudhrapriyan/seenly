@@ -139,3 +139,18 @@ def send(user_id, title, body, link):
     return len(subs)
 
 
+def jwt(audience):
+    """VAPID JWT (ES256) for one push service origin, valid 12 hours."""
+    now = int(time.time())
+    cached = _tokens.get(audience)
+    if cached and cached[1] > now + 3600:
+        return cached[0]
+    exp = now + 12 * 3600
+    head = _b64(b'{"typ":"JWT","alg":"ES256"}')
+    claims = _b64(f'{{"aud":"{audience}","exp":{exp},"sub":"mailto:{config.MAIL_FROM}"}}'.encode())
+    r, s = decode_dss_signature(_load()[0].sign(f"{head}.{claims}".encode("ascii"), ec.ECDSA(hashes.SHA256())))
+    token = f"{head}.{claims}.{_b64(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}"  # raw r||s, as JWS wants
+    _tokens[audience] = (token, exp)
+    return token
+
+
