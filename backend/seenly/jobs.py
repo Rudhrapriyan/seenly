@@ -129,3 +129,16 @@ def _every(fn, seconds, initial):
     scheduler.add_job(fn, "interval", seconds=seconds, next_run_time=datetime.now().astimezone() + timedelta(seconds=initial), id=fn.__name__)
 
 
+def start():
+    production_checks()
+    first_admin()
+    if scheduler.running:
+        return
+    # 5-field crontab; a Spring 6-field value (seconds first) from the Java app's env also works, its seconds dropped.
+    scheduler.add_job(daily, CronTrigger.from_crontab(" ".join(config.DAILY_CRON.split()[-5:]), timezone=TZ), id="daily")
+    _every(auto_approve, 300, 30)
+    _every(send_scheduled_messages, 60, 45)
+    _every(sync_published, 900, 60)
+    _every(check_new_connections, 600, 90)
+    _every(check_connections, 3600, 120)
+    scheduler.start()
