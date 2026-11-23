@@ -411,3 +411,57 @@ code.copy{background:var(--page);padding:4px 8px;border-radius:5px;word-break:br
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}.meter i{animation:grow 1s ease-out}}
+/* Onboarding: the goal text box only when "Other" is picked */
+.goal-other{display:none}
+form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
+
+.composer{background:#fff;border:1.5px solid var(--ink);border-radius:var(--r-m);box-shadow:6px 6px 0 var(--hl),6px 6px 0 1.5px var(--ink);padding:20px;margin:24px 0 8px;max-width:760px}
+@media(min-width:768px){.composer{padding:28px}}
+.composer h2{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips legend{font-weight:600;font-size:.95rem;margin-bottom:8px;width:100%}
+.chips label{margin:0;font-weight:500}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--rule-strong);border-radius:99px;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}
+.chips span:hover{border-color:var(--ink)}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.score-fields{display:none;gap:0 12px;grid-template-columns:1fr 1fr}
+.score-fields .grow{grid-column:1/-1}
+@media(min-width:640px){.score-fields{grid-template-columns:2fr 1fr 1fr}.score-fields .grow{grid-column:auto}}
+.composer:has(input[name=kind][value=score]:checked) .score-fields{display:grid}
+.drop{position:relative;display:flex;gap:14px;align-items:center;border:2px dashed var(--rule-strong);border-radius:var(--r-m);padding:16px;background:var(--page);color:var(--ink);line-height:1.35}
+.drop:hover,.drop:focus-within{border-color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%}
+.picked{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.picked li{display:flex;gap:10px;align-items:center;background:var(--page);border-radius:var(--r-s);padding:6px 8px;font-size:.92rem;min-width:0}
+.picked li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picked li.bad{background:var(--stop-soft);color:#7d1328}
+.picked img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
+
+.scores{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.score-card{display:flex;flex-direction:column;gap:6px}
+.panel+.panel.score-card{margin-top:0}
+.trail{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:800 1.35rem var(--display);color:var(--ink)}
+.trail span{color:var(--muted);font-weight:600}
+.delta{font-size:.88rem;font-weight:700}
+.delta.up{color:var(--go)}
+.delta.down{color:var(--stop)}
+
+.wins{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.win{background:#fff;border:1px solid var(--rule);border-radius:var(--r-m);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.panel .win{border-color:var(--rule-strong)}
+.win.fresh{border-left:4px solid var(--hl)}
+.win-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.win-title{font:700 1.05rem var(--display);color:var(--ink)}
+.win-score,.win-note{margin:4px 0 0}
+.win-note{white-space:pre-wrap;color:var(--text)}
+.win form{margin-top:8px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.thumbs a{display:block;border-radius:8px;overflow:hidden;border:1px solid var(--rule)}
+.thumbs img{display:block;width:88px;height:88px;object-fit:cover}
+.filechip{display:flex;align-items:center;height:88px;max-width:180px;padding:0 12px;background:var(--page);font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-win-sent{background:var(--wait-soft);color:var(--wait)}
+.st-win-seen{background:var(--info-soft);color:var(--info)}
+.st-win-used{background:var(--go-soft);color:var(--go)}
+
