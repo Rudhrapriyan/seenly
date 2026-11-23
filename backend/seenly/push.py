@@ -154,3 +154,6 @@ def jwt(audience):
     return token
 
 
+def encrypt(plain, ua_public, auth_secret, as_key, salt):
+    """RFC 8291 aes128gcm body: salt | record size 4096 | key id length | our one-off public key | ciphertext. One record."""
+    return http_ece.encrypt(plain, salt=salt, private_key=as_key, dh=ua_public, auth_secret=auth_secret, version="aes128gcm", rs=4096)
