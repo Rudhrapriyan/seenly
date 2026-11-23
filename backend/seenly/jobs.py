@@ -61,3 +61,19 @@ def send_scheduled_messages():
         log.info("Sent %s scheduled message(s)", n)
 
 
+def sync_published():
+    """Every 15 minutes: ask the provider how scheduled posts whose time has passed went."""
+    for r in db.rows("SELECT id, student_id, provider_post_id FROM posts WHERE status='scheduled' AND scheduled_at < %s", datetime.now()):
+        pid = r["id"]
+        try:
+            p = posts.get(pid)
+            status = publora.status(publishing.ready(r["student_id"]), r["provider_post_id"])
+            if status == "published":
+                db.run("UPDATE posts SET status='published' WHERE id=%s", pid)
+                mailer.notify(p["student_id"], "published", f"Your post is live: {p['title']}", f"/app/posts/{pid}")
+            elif status.startswith("failed:"):
+                posts.fail(p, status[7:])
+        except Exception as e:
+            log.warning("Status check for post %s failed: %s", pid, e)
+
+
