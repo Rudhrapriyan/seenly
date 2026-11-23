@@ -111,3 +111,8 @@ def allowed_endpoint(endpoint):
         and any(host.endswith(h) if h.startswith(".") else host == h for h in PUSH_HOSTS)
 
 
+def unsubscribe(user_id, endpoint):
+    """Turned off on one device (or that device logged out)."""
+    db.run("DELETE FROM push_subscriptions WHERE user_id=%s AND endpoint=%s", user_id, endpoint)
+
+
