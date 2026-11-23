@@ -112,3 +112,16 @@ def production_checks():
         log.error("MAILJET_API_KEY / MAILJET_SECRET_KEY are not set: sign-up, password and invite emails will NOT be sent, only logged.")
 
 
+def first_admin():
+    """Production bootstrap: with no admin in the DB, create one from SEENLY_ADMIN_EMAIL and send an invite."""
+    if db.val("SELECT COUNT(*) FROM users WHERE role='admin'") > 0:
+        return
+    email = config.FIRST_ADMIN_EMAIL
+    if not email.strip():
+        log.warning("No admin user yet. Set SEENLY_ADMIN_EMAIL and restart to create one.")
+        return
+    db.run("INSERT INTO users (name, email, role) VALUES ('Admin', %s, 'admin')", email)
+    mailer.invite(db.val("SELECT id FROM users WHERE email=%s", email))
+    log.warning("Created admin %s and sent an invite (link is also in the log if Mailjet is off).", email)
+
+
