@@ -1,0 +1,49 @@
+"""AdminController.java, part A: home, enquiries, students (and everything under a student), chat, scheduled and
+birthday messages, reviews. Plans, payments, posts, referrals, users, audit and settings are in admin2.py.
+
+Redirects back to the page the form is on drop the Java "#anchor": the React page reloads in place and keeps its
+open section, and a hash-only change wouldn't reload the data."""
+import datetime
+import json
+import re
+from urllib.parse import quote
+
+from fastapi import Depends, File, Form, UploadFile
+from fastapi.responses import Response
+
+from .. import activity, crypto, db, mailer, messages, payments, publishing, resumes, visits, wins
+from .. import config
+from ..posts import NotFound
+from ..web import AdminRouter, Problem, can, go, me
+
+r = AdminRouter()
+
+# ---------- helpers (local copies of PortalController statics and AdminController privates) ----------
+
+# Profile setup for clients new to LinkedIn: [key, label].
+SETUP_STEPS = [
+    ["account", "Account created by the client on their own phone"],
+    ["photo", "Profile photo and banner"],
+    ["headline", "Headline"],
+    ["about", "About section"],
+    ["experience", "Experience and education"],
+    ["skills", "Skills"],
+    ["connected", "LinkedIn connected for posting"],
+]
+ONBOARDING_FIELDS = ["projects", "internships", "achievements", "skills", "tone", "avoid", "goals", "headline",
+                     "goal_type", "goal_other", "conditions"]
+GOALS = [["internship", "Land an internship"], ["placement", "Get placed"], ["first_job", "Land my first job"],
+         ["switch", "Switch jobs"], ["promotion", "Grow in my current role"], ["clients", "Win clients or freelance work"],
+         ["name", "Build a name in my field"], ["other", "Other"]]
+
+# Left out of a client's activity log: routine, or already visible elsewhere (chat, notes, the field histories).
+QUIET = {"login", "readAll", "sendMessage", "reply", "markUnread", "studentNote", "deleteNote",
+         "deleteChange", "clearChanges", "subscribePush", "removePush", "testPush"}
+LOG_PAGE = 50
+ENQUIRY_STATUSES = ["new", "contacted", "converted", "lost"]
+
+
+def blank(s):
+    return None if s is None or not str(s).strip() else str(s).strip()
+
+
