@@ -514,3 +514,47 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
 .motion .growth-stick{position:sticky;top:0;min-height:100vh;display:flex;align-items:center;padding:88px 0 32px}
 @media(max-width:899px){.motion .growth-track{height:200vh}.motion .growth .lead,.motion .gnotes li:nth-child(-n+2){display:none}.gchart svg{height:140px}}
 
+/* ---------- home: "How it works", after serko.ai's disruption section. Without motion it's a static gradient panel;
+   with motion JS pins it, grows the panel, fans a post calendar out, approves one post and morphs it into a live-stats pill. */
+.story{padding:72px 0;border-top:1px solid var(--rule)}
+.story-head{text-align:center}
+.story-head .lead{margin:0 auto}
+.story-more{margin:16px 0 0}
+.story-slot{margin-top:32px}
+.story-panel{position:relative;border-radius:28px;padding:48px 20px;text-align:center;display:grid;gap:28px;background:linear-gradient(180deg,#eef2fd 0%,#c9d6fb 36%,#d6cdf8 62%,#ffe7a3 88%,#ffd27a 100%)}
+.story-title h3{font-size:clamp(1.3rem,3vw,1.7rem)}
+.story-title p{max-width:30em;margin:0 auto}
+.story-track{display:none}
+.motion .story{padding:0}
+.motion .story-pin{position:sticky;overflow:hidden;padding-top:72px}
+.motion .story-slot{height:min(540px,64vh)}
+.motion .story-panel{position:absolute;z-index:3;overflow:hidden;padding:0;display:block}
+.motion .story-title{position:absolute;left:0;right:0;top:36px;padding:0 20px}
+.motion .story-title.b{opacity:0}
+.motion .story-track{display:block;position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+.s-card{position:absolute;left:0;top:0;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff;border-radius:16px;text-align:left;font-size:.9rem;box-shadow:0 18px 40px -22px rgba(22,32,92,.5)}
+.s-card>*{transition:opacity .15s}
+.s-top{display:flex;align-items:center;gap:8px}
+.s-av{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 .75rem var(--display);flex:none}
+.s-date{font-weight:600;color:var(--muted);font-size:.82rem}
+.s-mid{flex:1}
+.s-kicker{font-size:.8rem;color:var(--muted)}
+.s-topic{font:800 1.15rem/1.2 var(--display);color:var(--ink);margin-bottom:10px}
+.s-mid i{display:block;height:6px;border-radius:3px;background:#ececf1;margin:7px 0}
+.s-mid i:nth-child(4){width:70%}
+.s-btn{position:relative;text-align:center;font-weight:700;padding:10px;border-radius:99px;background:var(--ink);color:#fff;transition:background .3s}
+.s-btn.soft{background:#eeeef3;color:var(--ink)}
+.s-btn.ok{background:var(--go);color:#fff}
+.s-ring{position:absolute;inset:-3px;border-radius:99px;z-index:-1;opacity:0;background:linear-gradient(90deg,var(--hl),#f489ad 45%,#9b7cf6);filter:blur(6px)}
+.s-badge{position:absolute;top:14px;right:14px;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:7px}
+.s-badge.wait{background:var(--wait-soft);color:var(--wait)}
+.s-badge.go{background:var(--go-soft);color:var(--go);opacity:0}
+.s-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:1.6em;padding:1.4em;opacity:0;font-size:10px;line-height:1;white-space:nowrap}
+.s-logo{width:7em;height:7em;flex:none}
+.s-logo svg{width:100%;height:100%;display:block}
+.s-up{width:7em;height:7em;flex:none;border-radius:50%;border:.26em solid transparent;display:grid;place-items:center;color:var(--ink);background:linear-gradient(#fff,#fff) padding-box,linear-gradient(45deg,var(--hl),#f489ad 40%,#9b7cf6 70%,#96cbfa) border-box}
+.s-up svg{width:2.8em;height:2.8em}
+.s-bars{display:flex;align-items:flex-end;gap:.45em;height:6em}
+.s-bars i{width:.8em;border-radius:.4em;background:var(--info)}
+.s-stat b{display:block;font:800 3em/1 var(--display);color:var(--ink)}
+.s-stat span{font-size:1.5em;color:var(--muted)}
