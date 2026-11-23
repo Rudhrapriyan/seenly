@@ -80,3 +80,8 @@ def new_key_pair():
     return ec.generate_private_key(ec.SECP256R1())
 
 
+def raw(pub):
+    """Uncompressed point: 0x04 | x | y."""
+    return pub.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+
+
