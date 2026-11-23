@@ -87,3 +87,7 @@ def days_since(at):
     return (datetime.date.today() - at).days if isinstance(at, datetime.date) else None
 
 
+def resume_age(s):
+    return days_since(s.get("resume_updated_on") if s.get("resume_updated_on") is not None else s.get("resume_at"))
+
+
