@@ -58,3 +58,14 @@ def _load():
     return _vapid
 
 
+def public_key(raw_bytes=None):
+    """No argument: what the browser needs to subscribe (applicationServerKey), base64url.
+    With raw bytes (0x04|x|y): that point as a key (Java's static Push.publicKey(byte[]))."""
+    if raw_bytes is None:
+        return _load()[1]
+    try:
+        return ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), bytes(raw_bytes))
+    except ValueError as e:
+        raise Problem("Bad public key.") from e
+
+
