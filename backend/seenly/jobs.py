@@ -101,3 +101,14 @@ def check_connections():
             log.warning("Connection check for student %s failed: %s", sid, e)
 
 
+def production_checks():
+    """Without dev mode, refuse to start with a base URL that isn't https (links in emails, Secure cookies and the posting
+    provider's image fetches all depend on it), and shout if emails would only be logged."""
+    if config.DEV:
+        return
+    if not config.BASE_URL.startswith("https://"):
+        raise RuntimeError(f"SEENLY_BASE_URL must be your public https address, e.g. https://sync.example.in (now: {config.BASE_URL})")
+    if not mailer.on():
+        log.error("MAILJET_API_KEY / MAILJET_SECRET_KEY are not set: sign-up, password and invite emails will NOT be sent, only logged.")
+
+
