@@ -86,3 +86,18 @@ def check_new_connections():
             log.warning("Connection check for student %s failed: %s", sid, e)
 
 
+def check_connections():
+    """Hourly: refresh LinkedIn status for students with posts in the next 7 days, so expiry shows up before it bites."""
+    now = datetime.now()
+    for sid in db.col("""
+            SELECT DISTINCT a.student_id FROM publishing_accounts a JOIN posts p ON p.student_id=a.student_id
+            WHERE p.status IN ('pending_approval','approved','scheduled') AND p.scheduled_at BETWEEN %s AND %s
+            AND (a.provider_user_id IS NOT NULL OR a.api_key_enc IS NOT NULL)
+            UNION SELECT student_id FROM publishing_accounts WHERE linkedin_status='link_sent' AND provider_user_id IS NOT NULL""",
+                      now, now + timedelta(days=7)):
+        try:
+            publishing.refresh(sid)
+        except Exception as e:
+            log.warning("Connection check for student %s failed: %s", sid, e)
+
+
