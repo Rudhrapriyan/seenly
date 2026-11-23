@@ -47,3 +47,10 @@ def daily():
         log.warning("Resume purge failed", exc_info=True)
 
 
+def auto_approve():
+    """Every 5 minutes: approve posts whose reply window closed with no reply and no remarks, then schedule them."""
+    n = posts.auto_approve_due()
+    if n > 0:
+        log.info("Auto-approved %s post(s)", n)
+
+
