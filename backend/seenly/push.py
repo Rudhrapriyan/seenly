@@ -85,3 +85,16 @@ def raw(pub):
     return pub.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
 
 
+def subscribe(user_id, endpoint, p256dh, auth):
+    if not allowed_endpoint(endpoint):
+        raise Problem("Bad push endpoint.")
+    try:
+        if len(_d64(p256dh)) != 65 or len(_d64(auth)) != 16:
+            raise ValueError
+    except (ValueError, binascii.Error, AttributeError) as e:
+        raise Problem("Bad push keys.") from e
+    # One row per device; a device that changes hands moves to the new user.
+    db.run("""INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth) VALUES (%s,%s,%s,%s)
+        ON DUPLICATE KEY UPDATE user_id=VALUES(user_id), p256dh=VALUES(p256dh), auth=VALUES(auth)""", user_id, endpoint, p256dh, auth)
+
+
