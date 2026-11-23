@@ -54,3 +54,10 @@ def auto_approve():
         log.info("Auto-approved %s post(s)", n)
 
 
+def send_scheduled_messages():
+    """Every minute: send scheduled messages (festival wishes, reminders) that are due."""
+    n = messages.send_due()
+    if n > 0:
+        log.info("Sent %s scheduled message(s)", n)
+
+
