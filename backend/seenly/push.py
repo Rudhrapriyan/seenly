@@ -69,3 +69,10 @@ def public_key(raw_bytes=None):
         raise Problem("Bad public key.") from e
 
 
+def private_key(d):
+    try:
+        return ec.derive_private_key(int.from_bytes(d, "big"), ec.SECP256R1())
+    except ValueError as e:
+        raise Problem("Bad private key.") from e
+
+
