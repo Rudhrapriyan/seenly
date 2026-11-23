@@ -1,0 +1,49 @@
+"""Background jobs (Jobs.java) and the startup checks from SeenlyApplication.java. start() is called once by main.py."""
+import logging
+from datetime import date, datetime, timedelta
+
+from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.cron import CronTrigger
+
+from . import config, db, mailer, messages, payments, posts, publishing, publora, resumes, visits, wins
+
+log = logging.getLogger(__name__)
+TZ = "Asia/Kolkata"  # ponytail: one business, one timezone (SeenlyApplication sets it as the JVM default)
+scheduler = BackgroundScheduler(timezone=TZ, job_defaults={"coalesce": True, "max_instances": 1, "misfire_grace_time": 300})
+
+
+def daily():
+    """8 AM daily: expire lapsed plans, warn about plans ending in 5 days, birthday wishes, re-check referral rewards."""
+    today = date.today()
+    db.run("UPDATE subscriptions SET status='expired' WHERE status='active' AND ends_on < %s", today)
+    visits.purge()
+    for r in db.rows("""SELECT s.student_id, u.name, u.phone, pl.name plan FROM subscriptions s
+            JOIN users u ON u.id=s.student_id JOIN plans pl ON pl.id=s.plan_id
+            WHERE s.status='active' AND s.ends_on=%s""", today + timedelta(days=5)):
+        mailer.notify_admins("expiring", f"{r['name']}'s {r['plan']} plan ends in 5 days",
+                             f"{r['name']} ({r['phone']}) needs to pay in person before {today + timedelta(days=5)}.",
+                             f"/admin/students/{r['student_id']}")
+    try:  # a mail or DB hiccup here mustn't skip the referral checks and purge below
+        birthdays = messages.wish_birthdays(today)
+        if birthdays:
+            mailer.notify_admins("birthday", "Birthday today: " + ", ".join(birthdays),
+                                 "We sent a wish in their Sync chat. A call or WhatsApp goes a long way too.", "/admin/messages")
+    except Exception:
+        log.warning("Birthday wishes failed", exc_info=True)
+    for sid in db.col("SELECT user_id FROM students WHERE referred_by IS NOT NULL"):
+        try:
+            payments.check_referral(sid, today)
+        except Exception:  # one bad row (or a race with a payment) mustn't skip everyone after it, or the purge below
+            log.warning("Referral check failed for student %s", sid, exc_info=True)
+    # Offboarding: post history, wins (with their files) and resumes of cancelled students are kept 90 days, then deleted.
+    db.run("""DELETE p FROM posts p JOIN students s ON s.user_id=p.student_id
+        WHERE s.cancelled_on IS NOT NULL AND s.cancelled_on < %s""", today - timedelta(days=90))
+    purged = wins.purge_cancelled_before(today - timedelta(days=90))
+    if purged > 0:
+        log.info("Deleted %s win(s) of clients cancelled over 90 days ago", purged)
+    try:
+        resumes.purge_cancelled_before(today - timedelta(days=90))
+    except Exception:
+        log.warning("Resume purge failed", exc_info=True)
+
+
