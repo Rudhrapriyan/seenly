@@ -77,3 +77,12 @@ def sync_published():
             log.warning("Status check for post %s failed: %s", pid, e)
 
 
+def check_new_connections():
+    """Every 10 minutes: pick up clients who just connected from their link, so admin doesn't have to press Refresh."""
+    for sid in db.col("SELECT student_id FROM publishing_accounts WHERE linkedin_status='link_sent' AND connect_opened_at IS NOT NULL"):
+        try:
+            publishing.refresh(sid)
+        except Exception as e:
+            log.warning("Connection check for student %s failed: %s", sid, e)
+
+
