@@ -41,3 +41,20 @@ def _d64(s):
     return base64.b64decode(s.translate(str.maketrans("-_", "+/")) + "=" * (-len(s) % 4), validate=True)
 
 
+def _load():
+    global _vapid
+    with _lock:
+        if _vapid is None:
+            pub = db.val("SELECT v FROM settings WHERE k='vapid_public'")
+            priv = db.val("SELECT v FROM settings WHERE k='vapid_private'")
+            if pub is not None and priv is not None:
+                key = private_key(_d64(crypto.decrypt(priv)))
+            else:
+                key = new_key_pair()
+                d = key.private_numbers().private_value.to_bytes(32, "big")
+                db.run("INSERT INTO settings (k, v) VALUES ('vapid_public', %s), ('vapid_private', %s)",
+                       _b64(raw(key.public_key())), crypto.encrypt(_b64(d)))
+            _vapid = (key, _b64(raw(key.public_key())))
+    return _vapid
+
+
