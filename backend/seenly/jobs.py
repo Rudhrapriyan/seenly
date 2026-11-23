@@ -125,3 +125,7 @@ def first_admin():
     log.warning("Created admin %s and sent an invite (link is also in the log if Mailjet is off).", email)
 
 
+def _every(fn, seconds, initial):
+    scheduler.add_job(fn, "interval", seconds=seconds, next_run_time=datetime.now().astimezone() + timedelta(seconds=initial), id=fn.__name__)
+
+
