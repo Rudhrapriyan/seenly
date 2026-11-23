@@ -35,3 +35,9 @@ def _b64(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
+def _d64(s):
+    """Strict base64url (padding optional), like Java's URL decoder."""
+    s = s.strip()
+    return base64.b64decode(s.translate(str.maketrans("-_", "+/")) + "=" * (-len(s) % 4), validate=True)
+
+
