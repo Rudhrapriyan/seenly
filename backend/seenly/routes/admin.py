@@ -47,3 +47,14 @@ def blank(s):
     return None if s is None or not str(s).strip() else str(s).strip()
 
 
+def to_int(s):
+    """Java's optional Long param: blank → None."""
+    s = blank(s)
+    if s is None:
+        return None
+    try:
+        return int(s)
+    except ValueError:
+        raise Problem("Not a number: " + s)
+
+
