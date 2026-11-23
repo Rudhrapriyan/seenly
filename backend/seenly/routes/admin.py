@@ -68,3 +68,16 @@ def to_date(s):
         raise Problem("Not a date: " + s)
 
 
+def _json_map(text):
+    if text is None:
+        return {}
+    try:
+        v = json.loads(text)
+        return v if isinstance(v, dict) else {}
+    except ValueError:
+        return {}
+
+
+answers = setup_done = _json_map
+
+
