@@ -465,3 +465,15 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
 .st-win-seen{background:var(--info-soft);color:var(--info)}
 .st-win-used{background:var(--go-soft);color:var(--go)}
 
+/* ---------- phones and tablets: client nav moves to a bottom tab bar ---------- */
+.app-top .tabbar{display:none}
+@media(max-width:999px){
+  .app-top .student-nav{display:none}
+  .app-top .tabbar{margin:0;display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1.5px solid var(--ink);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .app-top .tabbar a{padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;border-radius:var(--r-s)}
+  .app-top .tabbar a[aria-current]{color:var(--ink);background:none}
+  .app-top .tabbar a[aria-current] svg{background:var(--hl);border-radius:99px;padding:2px 12px;box-sizing:content-box}
+  body.app:has(.tabbar) main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .composer{box-shadow:4px 4px 0 var(--hl),4px 4px 0 1.5px var(--ink)}
+}
+
