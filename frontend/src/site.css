@@ -477,3 +477,16 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
   .composer{box-shadow:4px 4px 0 var(--hl),4px 4px 0 1.5px var(--ink)}
 }
 
+/* field-level validation: the message sits under its field, in words, not just a red border */
+.field-error{color:var(--stop);font-size:.88rem;font-weight:600;margin:6px 0 0}
+.field-error:empty{display:none}
+.field-error:not(:empty)::before{content:"! ";font-weight:800}
+.field-meta{display:flex;justify-content:space-between;gap:12px;margin:0}
+.field-meta .field-error{margin-top:6px}
+.count{flex:none;white-space:nowrap;margin:6px 0 0 auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.opt{font-weight:400;color:var(--muted);font-size:.88rem}
+[aria-invalid=true]:is(input,textarea){border-color:var(--stop);background:var(--stop-soft)}
+[aria-invalid=true]:is(input,textarea):focus{outline-color:var(--stop)}
+.chips[aria-invalid=true] span{border-color:var(--stop)}
+.drop:has(input[aria-invalid=true]){border-color:var(--stop);background:var(--stop-soft)}
+
