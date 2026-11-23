@@ -116,3 +116,26 @@ def unsubscribe(user_id, endpoint):
     db.run("DELETE FROM push_subscriptions WHERE user_id=%s AND endpoint=%s", user_id, endpoint)
 
 
+def send(user_id, title, body, link):
+    """Sends to every device of this user; returns how many devices it tried. Called off the request thread (see mailer),
+    except the "send me a test" button. Gone devices are removed."""
+    payload = json.dumps({"title": title, "body": body, "url": "/notifications" if link is None else link})
+    # Deactivated people keep their devices subscribed (they never logged out there), so check here, like mailer does for email.
+    subs = db.rows("SELECT p.id, p.endpoint, p.p256dh, p.auth FROM push_subscriptions p JOIN users u ON u.id=p.user_id"
+                   " WHERE p.user_id=%s AND u.active", user_id)
+    for s in subs:
+        try:
+            u = urlsplit(s["endpoint"])
+            webpush({"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}}, payload, ttl=86400, timeout=15,
+                    headers={"Urgency": "normal", "Authorization": f"vapid t={jwt(f'{u.scheme}://{u.netloc}')}, k={public_key()}"})
+        except WebPushException as e:
+            code = e.response.status_code if e.response is not None else None
+            if code in (404, 410):
+                db.run("DELETE FROM push_subscriptions WHERE id=%s", s["id"])
+            else:
+                log.warning("Push to user %s failed: %s %s", user_id, code, e.response.text if e.response is not None else e)
+        except Exception as e:
+            log.warning("Push to user %s failed: %s", user_id, e)
+    return len(subs)
+
+
