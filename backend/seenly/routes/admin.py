@@ -355,3 +355,9 @@ def updateStudent(id: int, name: str = Form(...), email: str = Form(...), phone:
     return go(f"/admin/students/{id}", ok="Saved.")
 
 
+@r.post("/students/{id}/wins/{winId}", "students", edit=True)
+def markWin(id: int, winId: int, status: str = Form(...), postId: str = Form(None)):
+    wins.mark(id, winId, status, to_int(postId))
+    return go(f"/admin/students/{id}", ok="Win marked: " + wins.STATUS[status].lower() + ".")
+
+
