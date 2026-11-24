@@ -398,3 +398,9 @@ def winFile(fileId: int):
     return serve(wins.file(fileId, None))
 
 
+@r.post("/students/{id}/changes/{changeId}/delete", "students", edit=True)
+def deleteChange(id: int, changeId: int):
+    db.run("DELETE FROM profile_changes WHERE id=%s AND student_id=%s", changeId, id)
+    return go(f"/admin/students/{id}", ok="Removed.")
+
+
