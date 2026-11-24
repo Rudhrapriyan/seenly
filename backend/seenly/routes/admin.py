@@ -262,3 +262,50 @@ def createStudent(name: str = Form(...), email: str = Form(...), phone: str = Fo
     return go(f"/admin/students/{sid}?new")
 
 
+@r.get("/students/{id}", "students")
+def student(id: int, log: str = "0", u=Depends(me)):
+    s = db.row("""SELECT u.id, u.name, u.email, u.phone, u.active, u.password_hash IS NOT NULL has_login, u.email_verified_at IS NOT NULL verified,
+          u.last_login_at, u.login_count, u.created_at joined_at, s.*, r.ref_code referred_code, ru.name referred_name
+        FROM users u JOIN students s ON s.user_id=u.id LEFT JOIN students r ON r.user_id=s.referred_by LEFT JOIN users ru ON ru.id=s.referred_by
+        WHERE u.id=%s""", id)
+    if not s:
+        raise NotFound()
+    m = dict(s=s, answers=answers(s.get("onboarding_json")), goals=GOALS, resumeDays=days_since(s.get("resume_at")),
+             resumeAge=resume_age(s), resumeMissing=resumes.missing(id))
+    m["subs"] = db.rows("SELECT x.*, pl.name plan FROM subscriptions x JOIN plans pl ON pl.id=x.plan_id WHERE x.student_id=%s ORDER BY x.starts_on DESC", id)
+    m["staff"] = db.rows("SELECT id, name FROM users WHERE role IN ('admin','staff') AND active ORDER BY name")
+    m["visits"] = visits.for_visitor(s.get("visitor"))
+    m["clicks"] = visits.clicks_for(id)
+    m["referrals"] = db.rows("""SELECT u.id, u.name, rr.amount, rr.due_on, rr.given_on FROM students s JOIN users u ON u.id=s.user_id
+        LEFT JOIN referral_rewards rr ON rr.referred_id=s.user_id WHERE s.referred_by=%s""", id)
+    m["notes"] = db.rows("""SELECT n.id, n.body, n.created_at, u.name actor FROM notes n JOIN users u ON u.id=n.author_id
+        WHERE n.student_id=%s OR n.enquiry_id IN (SELECT id FROM enquiries WHERE student_id=%s) ORDER BY n.created_at DESC""", id, id)
+    # One extra row says whether there's an older page.
+    page = max(int(log) if log.lstrip("-").isdigit() else 0, 0)
+    rows = activity.for_student(id, QUIET, page * LOG_PAGE, LOG_PAGE + 1)
+    m.update(activity=rows[:LOG_PAGE], logPage=page, logOlder=len(rows) > LOG_PAGE)
+    # Field label -> its changes, newest first. Shown under that field.
+    history = {}
+    for c in db.rows("SELECT c.*, u.name by_name FROM profile_changes c LEFT JOIN users u ON u.id=c.changed_by WHERE c.student_id=%s ORDER BY c.id DESC", id):
+        history.setdefault(c["field"], []).append(c)
+    m["history"] = history
+    win_list = wins.list(id)
+    m.update(wins=win_list, scores=wins.score_history(win_list),
+             winPosts=db.rows("SELECT id, title FROM posts WHERE student_id=%s ORDER BY id DESC LIMIT 50", id))
+    # Only people who can edit the client see their LinkedIn password. The ciphertext itself never leaves the server.
+    if s.get("linkedin_password_enc") is not None and can(u, "students", True):
+        m["linkedinPassword"] = crypto.decrypt(s["linkedin_password_enc"])
+    s["linkedin_password_enc"] = True if s.get("linkedin_password_enc") is not None else None
+    m.update(setupSteps=SETUP_STEPS, setupDone=setup_done(s.get("setup_json")))
+    if can(u, "payments"):
+        m["payments"] = db.rows("SELECT * FROM payments WHERE student_id=%s ORDER BY paid_on DESC, id DESC", id)
+    if can(u, "posts"):
+        m["posts"] = db.rows("SELECT id, title, status, scheduled_at FROM posts WHERE student_id=%s ORDER BY scheduled_at DESC", id)
+    if can(u, "posts", True):
+        pub = dict(publishing.get(id))
+        pub.pop("api_key_enc", None)
+        m["pub"] = pub
+        m["pubUsed"] = publishing.sent_in(id, datetime.date.today().replace(day=1))  # YearMonth → first of the month
+    return m
+
+
