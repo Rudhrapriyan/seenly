@@ -252,3 +252,13 @@ def students(segment: str = None, plan: str = None, college: str = None, status:
                        referredBy=referredBy or ""))
 
 
+@r.post("/students", "students", edit=True)
+def createStudent(name: str = Form(...), email: str = Form(...), phone: str = Form(...), college: str = Form(None),
+                  year: str = Form(None), branch: str = Form(None), referralCode: str = Form(None), segment: str = Form("student"),
+                  company: str = Form(None), jobTitle: str = Form(None), experience: str = Form(None),
+                  linkedinStatus: str = Form("has_account")):
+    sid = payments.create_student(name, email, phone, college, year, branch, referralCode,
+                                  payments.Profile(segment, blank(company), blank(jobTitle), blank(experience), linkedinStatus, None))
+    return go(f"/admin/students/{sid}?new")
+
+
