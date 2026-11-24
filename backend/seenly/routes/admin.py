@@ -378,3 +378,13 @@ def resumeText(id: int, action: str = Form(...), resumeText: str = Form("")):
               if action == "extract" else "Resume text saved.")
 
 
+@r.post("/students/{id}/onboarding", "students", edit=True)
+def saveOnboarding(id: int, projects: str = Form(""), internships: str = Form(""), achievements: str = Form(""),
+                   skills: str = Form(""), tone: str = Form(""), avoid: str = Form(""), goals: str = Form(""),
+                   headline: str = Form(""), goal_type: str = Form(""), goal_other: str = Form(""), conditions: str = Form("")):
+    form = dict(projects=projects, internships=internships, achievements=achievements, skills=skills, tone=tone, avoid=avoid,
+                goals=goals, headline=headline, goal_type=goal_type, goal_other=goal_other, conditions=conditions)
+    db.run("UPDATE students SET onboarding_json=%s WHERE user_id=%s", onboarding_json(form), id)
+    return go(f"/admin/students/{id}", ok="Saved. Posts are written from this.")
+
+
