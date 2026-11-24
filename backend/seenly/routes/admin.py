@@ -136,3 +136,9 @@ def add_note(student_id, enquiry_id, body, author_id):
            student_id, enquiry_id, author_id, body.strip())
 
 
+def active_students():
+    return db.rows("SELECT u.id, u.name FROM users u JOIN students s ON s.user_id=u.id WHERE s.cancelled_on IS NULL ORDER BY u.name")
+
+
+# ---------- Home ----------
+
