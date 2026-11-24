@@ -96,3 +96,7 @@ def dob_check(dob):
         raise Problem("Please enter a real date of birth.")
 
 
+def _cut(s):
+    return s if len(s) <= 255 else s[:254] + "…"
+
+
