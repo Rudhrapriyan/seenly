@@ -225,3 +225,30 @@ def convert(id: int, name: str = Form(...), email: str = Form(...), phone: str =
 
 # ---------- Students ----------
 
+@r.get("/students", "students")
+def students(segment: str = None, plan: str = None, college: str = None, status: str = None, referredBy: str = None):
+    # status: active = plan running today, lapsed = had a plan, none = never paid, cancelled
+    pl = to_int(plan)
+    like = "%" + (college or "").strip() + "%"
+    rows = db.rows("""
+        SELECT * FROM (
+          SELECT u.id, u.name, u.phone, u.email, s.segment, s.college, s.year, s.branch, s.company, s.job_title, s.linkedin_status,
+            s.ref_code, r.ref_code referred_code,
+            (SELECT pl.name FROM subscriptions x JOIN plans pl ON pl.id=x.plan_id WHERE x.student_id=u.id AND x.status='active' ORDER BY x.ends_on DESC LIMIT 1) plan,
+            (SELECT x.plan_id FROM subscriptions x WHERE x.student_id=u.id AND x.status='active' ORDER BY x.ends_on DESC LIMIT 1) plan_id,
+            (SELECT MAX(x.ends_on) FROM subscriptions x WHERE x.student_id=u.id) ends_on,
+            CASE WHEN s.cancelled_on IS NOT NULL THEN 'cancelled'
+                 WHEN EXISTS (SELECT 1 FROM subscriptions x WHERE x.student_id=u.id AND x.status='active' AND %s BETWEEN x.starts_on AND x.ends_on) THEN 'active'
+                 WHEN EXISTS (SELECT 1 FROM subscriptions x WHERE x.student_id=u.id) THEN 'lapsed' ELSE 'none' END status
+          FROM users u JOIN students s ON s.user_id=u.id LEFT JOIN students r ON r.user_id=s.referred_by
+        ) t
+        WHERE (%s IS NULL OR segment=%s) AND (%s IS NULL OR plan_id=%s) AND (%s IS NULL OR college LIKE %s OR company LIKE %s)
+          AND (%s IS NULL OR status=%s) AND (%s IS NULL OR referred_code=%s)
+        ORDER BY name""",
+                   datetime.date.today(), blank(segment), blank(segment), pl, pl, blank(college), like, like,
+                   blank(status), blank(status), blank(referredBy), referredBy.strip().upper() if referredBy is not None else None)
+    return dict(rows=rows, allPlans=db.rows("SELECT id, name FROM plans ORDER BY sort_order"),
+                f=dict(segment=segment or "", plan="" if pl is None else str(pl), college=college or "", status=status or "",
+                       referredBy=referredBy or ""))
+
+
