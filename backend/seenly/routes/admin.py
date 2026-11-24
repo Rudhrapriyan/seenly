@@ -174,3 +174,10 @@ def home(u=Depends(me)):
 
 # ---------- Enquiries ----------
 
+@r.get("/enquiries", "enquiries")
+def enquiries(status: str = None):
+    st = blank(status)
+    return dict(rows=db.rows("""SELECT e.*, p.name plan FROM enquiries e LEFT JOIN plans p ON p.id=e.plan_id
+        WHERE (%s IS NULL OR e.status=%s) ORDER BY e.id DESC LIMIT 500""", st, st), status=status)
+
+
