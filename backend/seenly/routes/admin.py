@@ -208,3 +208,20 @@ def enquiryNote(id: int, body: str = Form(""), u=Depends(me)):
     return go(f"/admin/enquiries/{id}")
 
 
+@r.post("/enquiries/{id}/convert", "students", edit=True)
+def convert(id: int, name: str = Form(...), email: str = Form(...), phone: str = Form(...), college: str = Form(None),
+            year: str = Form(None), branch: str = Form(None), referralCode: str = Form(None), segment: str = Form("student"),
+            company: str = Form(None), jobTitle: str = Form(None), experience: str = Form(None),
+            linkedinStatus: str = Form("has_account"), linkedinUrl: str = Form(None)):
+    """Enquiry → student, using the (editable) details on the form."""
+    with db.tx():
+        student_id = payments.create_student(name, email, phone, college, year, branch, referralCode,
+                                             payments.Profile(segment, blank(company), blank(jobTitle), blank(experience), linkedinStatus, blank(linkedinUrl)))
+        db.run("UPDATE enquiries SET status='converted', student_id=%s WHERE id=%s", student_id, id)
+        db.run("UPDATE students SET visitor=(SELECT visitor FROM enquiries WHERE id=%s) WHERE user_id=%s", id, student_id)
+        db.run("UPDATE notes SET student_id=%s WHERE enquiry_id=%s", student_id, id)
+    return go(f"/admin/students/{student_id}?new")
+
+
+# ---------- Students ----------
+
