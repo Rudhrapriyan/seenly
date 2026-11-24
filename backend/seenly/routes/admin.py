@@ -112,3 +112,13 @@ def record_change(student_id, by, field, old, now):
            student_id, field, _cut(o) if o else None, _cut(n) if n else None, by)
 
 
+def onboarding_json(form):
+    out = {}
+    for f in ONBOARDING_FIELDS:
+        v = (form.get(f) or "").strip()
+        if len(v) > 3000:
+            raise Problem("Please keep each answer under 3000 characters.")
+        out[f] = v
+    return json.dumps(out, ensure_ascii=False)
+
+
