@@ -142,3 +142,35 @@ def active_students():
 
 # ---------- Home ----------
 
+@r.get("", "*")
+def home(u=Depends(me)):
+    m, today, now = {}, datetime.date.today(), datetime.datetime.now()
+    if can(u, "enquiries"):
+        m["newEnquiries"] = db.val("SELECT COUNT(*) FROM enquiries WHERE status='new'")
+        m["followUps"] = db.rows("""SELECT id, name, phone, follow_up_on FROM enquiries WHERE status IN ('new','contacted') AND follow_up_on <= %s
+            ORDER BY follow_up_on""", today)
+    if can(u, "posts"):
+        m["feedback"] = db.val("SELECT COUNT(*) FROM posts WHERE status='changes_requested'")
+        m["failed"] = db.val("SELECT COUNT(*) FROM posts WHERE status='failed'")
+        m["held"] = db.rows("""SELECT p.id, p.title, u.name student_name FROM posts p JOIN users u ON u.id=p.student_id
+            WHERE p.status='pending_approval' AND EXISTS (SELECT 1 FROM post_comments c WHERE c.post_id=p.id
+              AND c.user_id=p.student_id AND c.created_at >= p.sent_at) ORDER BY p.scheduled_at""")
+        m["atRisk"] = db.rows("""SELECT a.student_id, u.name, a.linkedin_status, COUNT(p.id) upcoming FROM publishing_accounts a
+            JOIN users u ON u.id=a.student_id JOIN posts p ON p.student_id=a.student_id
+            WHERE a.linkedin_status IN ('not_connected','link_sent','expired')
+            AND p.status IN ('pending_approval','approved','scheduled') AND p.scheduled_at BETWEEN %s AND %s
+            GROUP BY a.student_id, u.name, a.linkedin_status""", now, now + datetime.timedelta(days=7))
+    if u["admin"]:
+        m["reviewsDue"] = db.val("SELECT COUNT(*) FROM testimonials WHERE status='pending'")
+    if can(u, "referrals"):
+        m["rewardsDue"] = db.val("SELECT COUNT(*) FROM referral_rewards WHERE given_on IS NULL")
+    if can(u, "students"):
+        m["unreadChats"] = db.val("SELECT COUNT(DISTINCT student_id) FROM messages WHERE from_client AND read_at IS NULL")
+        m["expiring"] = db.rows("""SELECT s.student_id, u.name, u.phone, s.ends_on FROM subscriptions s JOIN users u ON u.id=s.student_id
+            WHERE s.status='active' AND s.ends_on BETWEEN %s AND %s ORDER BY s.ends_on""", today, today + datetime.timedelta(days=7))
+    m["today"] = today
+    return m
+
+
+# ---------- Enquiries ----------
+
