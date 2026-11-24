@@ -194,3 +194,11 @@ def enquiry(id: int):
                 visits=visits.for_visitor(e.get("visitor")))
 
 
+@r.post("/enquiries/{id}", "enquiries", edit=True)
+def updateEnquiry(id: int, status: str = Form(...), followUpOn: str = Form(None)):
+    if status not in ENQUIRY_STATUSES:
+        raise Problem("Unknown status.")
+    db.run("UPDATE enquiries SET status=%s, follow_up_on=%s WHERE id=%s", status, to_date(followUpOn), id)
+    return go(f"/admin/enquiries/{id}", ok="Saved.")
+
+
