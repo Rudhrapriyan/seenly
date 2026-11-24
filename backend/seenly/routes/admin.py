@@ -361,3 +361,9 @@ def markWin(id: int, winId: int, status: str = Form(...), postId: str = Form(Non
     return go(f"/admin/students/{id}", ok="Win marked: " + wins.STATUS[status].lower() + ".")
 
 
+@r.post("/students/{id}/resume", "students", edit=True)
+def uploadResume(id: int, file: UploadFile = File(None)):
+    resumes.save(id, file)
+    return go(f"/admin/students/{id}", ok="Resume saved.")
+
+
