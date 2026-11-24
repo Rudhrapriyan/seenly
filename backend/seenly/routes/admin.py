@@ -367,3 +367,14 @@ def uploadResume(id: int, file: UploadFile = File(None)):
     return go(f"/admin/students/{id}", ok="Resume saved.")
 
 
+@r.post("/students/{id}/resume-text", "students", edit=True)
+def resumeText(id: int, action: str = Form(...), resumeText: str = Form("")):
+    """Team-only resume text: "extract" reads it from the uploaded file, "save" keeps what's in the box (corrections)."""
+    text = resumes.text(id) if action == "extract" else resumeText.strip()
+    if len(text) > 50_000:
+        raise Problem("Keep the resume text under 50,000 characters.")
+    db.run("UPDATE students SET resume_text=%s WHERE user_id=%s", text or None, id)
+    return go(f"/admin/students/{id}", ok="Text pulled from the resume. Check it and fix anything it got wrong."
+              if action == "extract" else "Resume text saved.")
+
+
