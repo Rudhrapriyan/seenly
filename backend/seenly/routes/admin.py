@@ -309,3 +309,49 @@ def student(id: int, log: str = "0", u=Depends(me)):
     return m
 
 
+@r.post("/students/{id}", "students", edit=True)
+def updateStudent(id: int, name: str = Form(...), email: str = Form(...), phone: str = Form(...), college: str = Form(None),
+                  year: str = Form(None), branch: str = Form(None), linkedinUrl: str = Form(None), assignedStaffId: str = Form(None),
+                  segment: str = Form("student"), company: str = Form(None), jobTitle: str = Form(None), experience: str = Form(None),
+                  dob: str = Form(None), linkedinStatus: str = Form("has_account"), linkedinEmail: str = Form(""),
+                  linkedinPassword: str = Form(""), u=Depends(me)):
+    dob = to_date(dob)
+    staff_id = to_int(assignedStaffId)
+    dob_check(dob)
+    if segment not in ("student", "professional"):
+        raise Problem("Pick student or professional.")
+    if linkedinStatus not in ("has_account", "new", "set_up"):
+        raise Problem("Pick a LinkedIn status.")
+    li_email = linkedinEmail.strip().lower()
+    if len(li_email) > 150 or (li_email and "@" not in li_email):
+        raise Problem("Enter a valid LinkedIn email.")
+    if len(linkedinPassword) > 200:
+        raise Problem("LinkedIn password is too long.")
+    digits = re.sub(r"\D", "", phone)
+    if not name.strip() or len(digits) < 10 or "@" not in email:
+        raise Problem("Name, email and a 10-digit phone are required.")
+    with db.tx():
+        # A new email isn't proven yet: they confirm it on their next login. MySQL applies SET left to right.
+        before = db.row("SELECT u.name, u.email, u.phone, s.* FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s", id)
+        if not before:
+            raise NotFound()
+        fields = [("name", "Name", name), ("email", "Email", email.lower()), ("phone", "Phone", digits),
+                  ("dob", "Date of birth", None if dob is None else dob.isoformat()), ("segment", "Client type", segment),
+                  ("job_title", "Role", jobTitle), ("company", "Company", company), ("experience", "Experience", experience),
+                  ("college", "College", college), ("year", "Year", year), ("branch", "Branch", branch),
+                  ("linkedin_url", "LinkedIn URL", linkedinUrl), ("linkedin_email", "LinkedIn email", li_email)]
+        for col, lbl, now in fields:
+            record_change(id, u["id"], lbl, before.get(col), now)
+        db.run("UPDATE users SET name=%s, email_verified_at=IF(email=%s, email_verified_at, NULL), email=%s, phone=%s WHERE id=%s AND role='student'",
+               name.strip(), email.strip().lower(), email.strip().lower(), digits, id)
+        db.run("""UPDATE students SET segment=%s, college=%s, year=%s, branch=%s, company=%s, job_title=%s, experience=%s, linkedin_url=%s,
+            assigned_staff_id=%s, dob=%s, linkedin_status=%s, linkedin_email=%s WHERE user_id=%s""",
+               segment, blank(college), blank(year), blank(branch), blank(company), blank(jobTitle), blank(experience), blank(linkedinUrl),
+               staff_id, dob, linkedinStatus, li_email or None, id)
+        # Blank = keep the saved password. Only the fact it changed is logged.
+        if linkedinPassword:
+            db.run("UPDATE students SET linkedin_password_enc=%s WHERE user_id=%s", crypto.encrypt(linkedinPassword), id)
+            record_change(id, u["id"], "LinkedIn password", "(hidden)" if before.get("linkedin_password_enc") is not None else None, "(changed)")
+    return go(f"/admin/students/{id}", ok="Saved.")
+
+
