@@ -202,3 +202,9 @@ def updateEnquiry(id: int, status: str = Form(...), followUpOn: str = Form(None)
     return go(f"/admin/enquiries/{id}", ok="Saved.")
 
 
+@r.post("/enquiries/{id}/notes", "enquiries", edit=True)
+def enquiryNote(id: int, body: str = Form(""), u=Depends(me)):
+    add_note(None, id, body, u["id"])
+    return go(f"/admin/enquiries/{id}")
+
+
