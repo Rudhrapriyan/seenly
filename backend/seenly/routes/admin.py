@@ -181,3 +181,16 @@ def enquiries(status: str = None):
         WHERE (%s IS NULL OR e.status=%s) ORDER BY e.id DESC LIMIT 500""", st, st), status=status)
 
 
+@r.get("/enquiries/{id}", "enquiries")
+def enquiry(id: int):
+    # Linked to a client: their LinkedIn as it is now. The COALESCEs come first: pymysql keeps the first of two same-named columns.
+    e = db.row("""SELECT COALESCE(s.linkedin_url, e.linkedin_url) linkedin_url, COALESCE(s.linkedin_status, e.linkedin_status) linkedin_status,
+          e.*, p.name plan, s.resume_name FROM enquiries e LEFT JOIN plans p ON p.id=e.plan_id LEFT JOIN students s ON s.user_id=e.student_id
+        WHERE e.id=%s""", id)
+    if not e:
+        raise NotFound()
+    return dict(e=e,
+                notes=db.rows("SELECT n.*, u.name author FROM notes n JOIN users u ON u.id=n.author_id WHERE n.enquiry_id=%s ORDER BY n.id DESC", id),
+                visits=visits.for_visitor(e.get("visitor")))
+
+
