@@ -129,3 +129,10 @@ def serve(f):
         "Cache-Control": "private, max-age=3600"})
 
 
+def add_note(student_id, enquiry_id, body, author_id):
+    if body is None or not body.strip() or len(body) > 4000:
+        raise Problem("A note can't be empty or over 4000 characters.")
+    db.run("INSERT INTO notes (student_id, enquiry_id, author_id, body) VALUES (%s,%s,%s,%s)",
+           student_id, enquiry_id, author_id, body.strip())
+
+
