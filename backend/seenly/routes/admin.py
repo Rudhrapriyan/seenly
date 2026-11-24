@@ -404,3 +404,9 @@ def deleteChange(id: int, changeId: int):
     return go(f"/admin/students/{id}", ok="Removed.")
 
 
+@r.post("/students/{id}/changes/clear", "students", edit=True)
+def clearChanges(id: int):
+    db.run("DELETE FROM profile_changes WHERE student_id=%s", id)
+    return go(f"/admin/students/{id}", ok="Profile history cleared.")
+
+
