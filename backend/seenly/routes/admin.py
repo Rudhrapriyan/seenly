@@ -100,3 +100,15 @@ def _cut(s):
     return s if len(s) <= 255 else s[:254] + "…"
 
 
+def record_change(student_id, by, field, old, now):
+    """One profile field changed (PortalController.recordChange). A first fill isn't history; clearing and refilling is."""
+    o = "" if old is None else str(old).strip()
+    n = "" if now is None else str(now).strip()
+    if o == n:
+        return
+    if not o and db.val("SELECT COUNT(*) FROM profile_changes WHERE student_id=%s AND field=%s", student_id, field) == 0:
+        return
+    db.run("INSERT INTO profile_changes (student_id, field, old_value, new_value, changed_by) VALUES (%s,%s,%s,%s,%s)",
+           student_id, field, _cut(o) if o else None, _cut(n) if n else None, by)
+
+
