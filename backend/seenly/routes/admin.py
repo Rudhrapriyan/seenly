@@ -410,3 +410,11 @@ def clearChanges(id: int):
     return go(f"/admin/students/{id}", ok="Profile history cleared.")
 
 
+@r.post("/students/{id}/notes", "students", edit=True)
+def studentNote(id: int, body: str = Form(""), from_: str = Form(None, alias="from"), u=Depends(me)):
+    add_note(id, None, body, u["id"])
+    if from_ != "chat":
+        return go(f"/admin/students/{id}")
+    return go(f"/admin/messages/{id}", ok="Note added to their client page.")
+
+
