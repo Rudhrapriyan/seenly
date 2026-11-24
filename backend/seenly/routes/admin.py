@@ -388,3 +388,8 @@ def saveOnboarding(id: int, projects: str = Form(""), internships: str = Form(""
     return go(f"/admin/students/{id}", ok="Saved. Posts are written from this.")
 
 
+@r.get("/students/{id}/resume", "students")
+def resume(id: int):
+    return serve(resumes.file(id))
+
+
