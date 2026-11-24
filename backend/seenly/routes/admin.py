@@ -393,3 +393,8 @@ def resume(id: int):
     return serve(resumes.file(id))
 
 
+@r.get("/wins/files/{fileId}", "students")
+def winFile(fileId: int):
+    return serve(wins.file(fileId, None))
+
+
