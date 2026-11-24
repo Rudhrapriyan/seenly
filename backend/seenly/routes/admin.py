@@ -122,3 +122,10 @@ def onboarding_json(form):
     return json.dumps(out, ensure_ascii=False)
 
 
+def serve(f):
+    """A stored file inline (photos and PDFs open in the browser), never cached publicly."""
+    return Response(f["data"], media_type=f["content_type"], headers={
+        "Content-Disposition": "inline; filename*=UTF-8''" + quote(f["name"] or "file"),
+        "Cache-Control": "private, max-age=3600"})
+
+
