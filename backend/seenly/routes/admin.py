@@ -536,3 +536,9 @@ def unschedule(id: int):
 
 # ---------- Reviews (admin only: they go on the public site) ----------
 
+@r.get("/reviews", "users")
+def reviews():
+    return dict(rows=db.rows("""SELECT t.*, u.name FROM testimonials t JOIN users u ON u.id=t.student_id
+        ORDER BY t.status='pending' DESC, t.created_at DESC"""))
+
+
