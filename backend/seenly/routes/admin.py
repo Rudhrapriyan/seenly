@@ -493,3 +493,11 @@ def thread(id: int, u=Depends(me)):
     return dict(s=s, thread=messages.open(id, False, can(u, "students", True)))
 
 
+@r.post("/messages/{id}", "students", edit=True)
+def reply(id: int, body: str = Form(""), u=Depends(me)):
+    if db.val("SELECT COUNT(*) FROM students WHERE user_id=%s", id) == 0:
+        raise NotFound()
+    messages.from_team(id, u["id"], body)
+    return go(f"/admin/messages/{id}")
+
+
