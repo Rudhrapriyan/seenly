@@ -22,3 +22,14 @@ def nz(s):
     return "" if s is None else s
 
 
+def opt_int(s):
+    """Spring binds an empty/missing optional number as null; FastAPI would 422 on ""."""
+    s = blank(s)
+    if s is None:
+        return None
+    try:
+        return int(s)
+    except ValueError:
+        raise Problem("Check the numbers.")
+
+
