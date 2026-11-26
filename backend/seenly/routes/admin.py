@@ -463,3 +463,18 @@ def cancel(id: int):
 
 # ---------- Messages (chat with clients; mass reminders are admin only) ----------
 
+@r.get("/messages", "students")
+def inbox(u=Depends(me)):
+    m = dict(rows=db.rows("""SELECT u.id, u.name, m.body, m.from_client, m.created_at, m.read_at,
+          (SELECT COUNT(*) FROM messages x WHERE x.student_id=u.id AND x.from_client AND x.read_at IS NULL) unread
+        FROM messages m JOIN users u ON u.id=m.student_id
+        WHERE m.id IN (SELECT MAX(id) FROM messages GROUP BY student_id)
+        ORDER BY unread > 0 DESC, m.id DESC LIMIT 300"""), students=active_students())
+    if u["admin"]:
+        m.update(scheduled=messages.scheduled(),
+                 tomorrow9=datetime.datetime.combine(datetime.date.today() + datetime.timedelta(days=1), datetime.time(9, 0)),
+                 birthdayText=messages.birthday_text())
+    return m
+
+
+# Before /messages/{id}, so "broadcast" isn't read as a client id.
