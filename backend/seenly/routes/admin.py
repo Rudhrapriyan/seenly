@@ -510,3 +510,15 @@ def markUnread(id: int):
 
 # Scheduled messages live under /admin/scheduled, not /admin/messages/{id}, whose id is a client.
 
+@r.post("/scheduled", "users")
+def schedule(id: str = Form(None), audience: str = Form(...), body: str = Form(...), sendAt: str = Form(None), u=Depends(me)):
+    sid = to_int(id)
+    try:
+        at = datetime.datetime.fromisoformat(sendAt) if blank(sendAt) else None
+    except ValueError:
+        raise Problem("Pick a date and time in the future.")
+    messages.schedule(sid, audience, body, at, u["id"])
+    when = f"{at:%a} {at.day} {at:%b}, {at.hour % 12 or 12}:{at:%M} {'AM' if at.hour < 12 else 'PM'}"
+    return go("/admin/messages", ok=f"{'Scheduled' if sid is None else 'Saved'} for {when}. You can change it until then.")
+
+
