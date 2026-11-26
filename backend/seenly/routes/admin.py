@@ -555,3 +555,9 @@ def saveReview(id: int, rating: int = Form(...), body: str = Form(...), shownAs:
 
 # ---------- Publishing (per student, needs posts: edit) ----------
 
+@r.post("/students/{id}/publishing/key", "posts", edit=True)
+def setKey(id: int, apiKey: str = Form(...)):
+    publishing.set_key(id, apiKey)
+    return go(f"/admin/students/{id}", ok="Key saved (encrypted). Press Refresh status after LinkedIn is connected.")
+
+
