@@ -478,3 +478,9 @@ def inbox(u=Depends(me)):
 
 
 # Before /messages/{id}, so "broadcast" isn't read as a client id.
+@r.post("/messages/broadcast", "users")
+def broadcast(audience: str = Form(...), body: str = Form(...), u=Depends(me)):
+    n = messages.broadcast(audience, u["id"], body)
+    return go("/admin/messages", ok=f"Sent to {n}{' client' if n == 1 else ' clients'}. Each gets it in their chat, the bell and by email.")
+
+
