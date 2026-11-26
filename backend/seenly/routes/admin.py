@@ -434,3 +434,13 @@ def studentAutoApprove(id: int, on: str = Form("false")):
     return go(f"/admin/students/{id}", ok="Automatic posting on." if on else "Automatic posting off: only approved posts go out.")
 
 
+@r.post("/students/{id}/setup", "students", edit=True)
+def saveSetup(id: int, done: list[str] = Form([])):
+    """Profile setup for someone new to LinkedIn. Ticking every step marks their LinkedIn as set up."""
+    steps = {k: k in done for k, _ in SETUP_STEPS}
+    every = all(steps.values())
+    db.run("UPDATE students SET setup_json=%s, linkedin_status=IF(%s, 'set_up', IF(linkedin_status='set_up', 'new', linkedin_status)) WHERE user_id=%s",
+           json.dumps(steps), every, id)
+    return go(f"/admin/students/{id}", ok="Profile setup complete." if every else "Setup progress saved.")
+
+
