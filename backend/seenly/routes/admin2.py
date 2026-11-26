@@ -18,3 +18,7 @@ def blank(s):
     return None if s is None or not s.strip() else s.strip()
 
 
+def nz(s):
+    return "" if s is None else s
+
+
