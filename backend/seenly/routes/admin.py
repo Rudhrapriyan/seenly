@@ -566,3 +566,11 @@ def connectLink(id: int):
     return go(f"/admin/students/{id}", connectUrl=config.BASE_URL + "/connect/" + publishing.connect_link(id))
 
 
+@r.post("/students/{id}/publishing/refresh", "posts", edit=True)
+def refresh(id: int):
+    try:
+        return go(f"/admin/students/{id}", ok="LinkedIn status: " + publishing.refresh(id).replace("_", " "))
+    except Problem:
+        raise
+    except Exception as e:  # Java's IllegalStateException from the provider: shown, not a crash
+        return go(f"/admin/students/{id}", error=str(e))
