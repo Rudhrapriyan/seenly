@@ -456,3 +456,10 @@ def invite(id: int):
     return go(f"/admin/students/{id}", ok="Invite sent. The link works for 48 hours.")
 
 
+@r.post("/students/{id}/cancel", "students", edit=True)
+def cancel(id: int):
+    return go(f"/admin/students/{id}", ok=publishing.offboard(id))
+
+
+# ---------- Messages (chat with clients; mass reminders are admin only) ----------
+
