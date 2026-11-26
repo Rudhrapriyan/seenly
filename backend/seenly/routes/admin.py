@@ -484,3 +484,12 @@ def broadcast(audience: str = Form(...), body: str = Form(...), u=Depends(me)):
     return go("/admin/messages", ok=f"Sent to {n}{' client' if n == 1 else ' clients'}. Each gets it in their chat, the bell and by email.")
 
 
+@r.get("/messages/{id}", "students")
+def thread(id: int, u=Depends(me)):
+    s = db.row("SELECT u.id, u.name, u.phone FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s", id)
+    if not s:
+        raise NotFound()
+    # Only someone who can reply clears "waiting for a reply"; a view-only look (or its refresh) leaves it.
+    return dict(s=s, thread=messages.open(id, False, can(u, "students", True)))
+
+
