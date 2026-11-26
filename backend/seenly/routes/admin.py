@@ -418,3 +418,10 @@ def studentNote(id: int, body: str = Form(""), from_: str = Form(None, alias="fr
     return go(f"/admin/messages/{id}", ok="Note added to their client page.")
 
 
+@r.post("/students/{id}/notes/{noteId}/delete", "students", edit=True)
+def deleteNote(id: int, noteId: int):
+    db.run("DELETE FROM notes WHERE id=%s AND (student_id=%s OR enquiry_id IN (SELECT id FROM enquiries WHERE student_id=%s))",
+           noteId, id, id)
+    return go(f"/admin/students/{id}", ok="Note deleted.")
+
+
