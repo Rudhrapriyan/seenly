@@ -444,3 +444,9 @@ def saveSetup(id: int, done: list[str] = Form([])):
     return go(f"/admin/students/{id}", ok="Profile setup complete." if every else "Setup progress saved.")
 
 
+@r.post("/students/{id}/new-account", "students", edit=True)
+def markNewAccount(id: int, isNew: str = Form("false")):
+    db.run("UPDATE students SET linkedin_status=%s WHERE user_id=%s", "new" if isNew.lower() == "true" else "has_account", id)
+    return go(f"/admin/students/{id}")
+
+
