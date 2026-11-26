@@ -528,3 +528,11 @@ def birthdayMessage(body: str = Form(...)):
     return go("/admin/messages", ok="Birthday wish saved. It goes out at 8 AM on each client's birthday.")
 
 
+@r.post("/scheduled/{id}/delete", "users")
+def unschedule(id: int):
+    messages.unschedule(id)
+    return go("/admin/messages", ok="Deleted. It won't be sent.")
+
+
+# ---------- Reviews (admin only: they go on the public site) ----------
+
