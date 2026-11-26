@@ -522,3 +522,9 @@ def schedule(id: str = Form(None), audience: str = Form(...), body: str = Form(.
     return go("/admin/messages", ok=f"{'Scheduled' if sid is None else 'Saved'} for {when}. You can change it until then.")
 
 
+@r.post("/birthday-message", "users")
+def birthdayMessage(body: str = Form(...)):
+    messages.set_birthday_text(body)
+    return go("/admin/messages", ok="Birthday wish saved. It goes out at 8 AM on each client's birthday.")
+
+
