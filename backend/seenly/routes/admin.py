@@ -501,3 +501,12 @@ def reply(id: int, body: str = Form(""), u=Depends(me)):
     return go(f"/admin/messages/{id}")
 
 
+@r.post("/messages/{id}/unread", "students", edit=True)
+def markUnread(id: int):
+    """Their latest message counts as unread again. Back to the list: staying on the chat would read it again."""
+    db.run("UPDATE messages SET read_at=NULL WHERE student_id=%s AND from_client ORDER BY id DESC LIMIT 1", id)
+    return go("/admin/messages", ok="Marked as unread.")
+
+
+# Scheduled messages live under /admin/scheduled, not /admin/messages/{id}, whose id is a client.
+
