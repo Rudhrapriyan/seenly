@@ -450,3 +450,9 @@ def markNewAccount(id: int, isNew: str = Form("false")):
     return go(f"/admin/students/{id}")
 
 
+@r.post("/students/{id}/invite", "students", edit=True)
+def invite(id: int):
+    mailer.invite(id)
+    return go(f"/admin/students/{id}", ok="Invite sent. The link works for 48 hours.")
+
+
