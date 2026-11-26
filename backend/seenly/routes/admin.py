@@ -425,3 +425,12 @@ def deleteNote(id: int, noteId: int):
     return go(f"/admin/students/{id}", ok="Note deleted.")
 
 
+@r.post("/students/{id}/auto-approve", "students", edit=True)
+def studentAutoApprove(id: int, on: str = Form("false")):
+    on = on.lower() in ("true", "on", "1", "yes")
+    db.run("UPDATE students SET auto_approve=%s WHERE user_id=%s", on, id)
+    if not on:
+        db.run("UPDATE posts SET auto_approve_at=NULL WHERE student_id=%s AND status='pending_approval'", id)
+    return go(f"/admin/students/{id}", ok="Automatic posting on." if on else "Automatic posting off: only approved posts go out.")
+
+
