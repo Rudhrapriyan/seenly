@@ -33,3 +33,8 @@ def opt_int(s):
         raise Problem("Check the numbers.")
 
 
+def opt_date(s):
+    s = blank(s)
+    return None if s is None else datetime.date.fromisoformat(s)
+
+
