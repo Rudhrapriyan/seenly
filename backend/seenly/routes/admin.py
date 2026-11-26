@@ -542,3 +542,16 @@ def reviews():
         ORDER BY t.status='pending' DESC, t.created_at DESC"""))
 
 
+@r.post("/reviews/{id}", "users")
+def saveReview(id: int, rating: int = Form(...), body: str = Form(...), shownAs: str = Form(...), status: str = Form(...)):
+    if status not in ("pending", "approved", "hidden"):
+        raise Problem("Unknown status.")
+    if rating < 1 or rating > 5 or not body.strip() or len(body.strip()) > 1000 or not shownAs.strip() or len(shownAs.strip()) > 120:
+        raise Problem("A review needs 1 to 5 stars, text up to 1000 characters and a name line up to 120.")
+    db.run("UPDATE testimonials SET rating=%s, body=%s, shown_as=%s, approved_at=IF(%s='approved', COALESCE(approved_at, %s), NULL), status=%s WHERE id=%s",
+           rating, body.strip(), shownAs.strip(), status, datetime.datetime.now(), status, id)
+    return go("/admin/reviews", ok="Saved. It's on the home page now." if status == "approved" else "Saved. It's not on the site.")
+
+
+# ---------- Publishing (per student, needs posts: edit) ----------
+
