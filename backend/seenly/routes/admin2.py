@@ -38,3 +38,10 @@ def opt_date(s):
     return None if s is None else datetime.date.fromisoformat(s)
 
 
+def month(m):
+    """PortalController.month (copied: portal.py pulls in many services). ?m=2026-11, anything else this month; first day of it."""
+    if m and re.fullmatch(r"\d{4}-\d{2}", m) and 1 <= int(m[5:]) <= 12:
+        return datetime.date(int(m[:4]), int(m[5:]), 1)
+    return datetime.date.today().replace(day=1)
+
+
