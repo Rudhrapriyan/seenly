@@ -561,3 +561,8 @@ def setKey(id: int, apiKey: str = Form(...)):
     return go(f"/admin/students/{id}", ok="Key saved (encrypted). Press Refresh status after LinkedIn is connected.")
 
 
+@r.post("/students/{id}/publishing/connect", "posts", edit=True)
+def connectLink(id: int):
+    return go(f"/admin/students/{id}", connectUrl=config.BASE_URL + "/connect/" + publishing.connect_link(id))
+
+
