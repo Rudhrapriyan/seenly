@@ -159,3 +159,16 @@ def posts_page(m: str = None, student: str = None, status: str = None):
         f=dict(student="" if sid is None else str(sid), status=nz(status)))
 
 
+@r.get("/posts/new", "posts", edit=True)
+def newPost(student: str = None):
+    sid = opt_int(student)
+    t = db.val("SELECT v FROM settings WHERE k='default_post_time'") or "10:00"
+    post = {k: None for k in ("id", "image_path", "provider_post_id", "error", "student_name", "approved_at", "approved_via", "auto_approve_at")}
+    post.update(student_id=sid or 0, title="", body="", status="draft",
+                scheduled_at=datetime.datetime.combine(datetime.date.today() + datetime.timedelta(days=3), datetime.time.fromisoformat(t)))
+    model = dict(post=post, students=active_students(), editable=True)
+    if sid is not None:
+        ideas_for(sid, model)
+    return model
+
+
