@@ -123,3 +123,11 @@ def recordPayment(request: Request, studentId: int = Form(...), planId: int = Fo
     return go(f"/admin/payments?student={studentId}", ok="Payment recorded and plan updated.")
 
 
+@r.post("/payments/{id}/refund", "payments", edit=True)
+def refund(id: int, student: str = Form(None)):
+    student = opt_int(student)
+    payments.refund(id)
+    return go("/admin/payments" + (f"?student={student}" if student is not None else ""),
+              ok="Marked refunded. It no longer counts toward referral rewards.")
+
+
