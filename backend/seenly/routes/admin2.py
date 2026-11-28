@@ -172,3 +172,14 @@ def newPost(student: str = None):
     return model
 
 
+@r.get("/posts/{id}", "posts")
+def post_page(id: int, request: Request):
+    p = posts.get(id)
+    model = dict(
+        post=p, editable=p["status"] in posts.EDITABLE and can(me(request), "posts", True), students=active_students(),
+        versions=db.rows("SELECT v.body, v.created_at, u.name FROM post_versions v LEFT JOIN users u ON u.id=v.edited_by WHERE v.post_id=%s ORDER BY v.id DESC", id),
+        comments=db.rows("SELECT c.body, c.created_at, u.name, u.role FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=%s ORDER BY c.id", id))
+    ideas_for(p["student_id"], model)
+    return model
+
+
