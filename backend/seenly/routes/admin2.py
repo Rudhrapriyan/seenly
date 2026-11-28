@@ -263,3 +263,11 @@ def deletePost(id: int):
 
 # ---------- Referrals ----------
 
+@r.get("/referrals", "referrals")
+def referrals():
+    return dict(rows=db.rows("""
+        SELECT rr.*, a.name referrer, b.name referred FROM referral_rewards rr
+        JOIN users a ON a.id=rr.referrer_id JOIN users b ON b.id=rr.referred_id
+        ORDER BY rr.given_on IS NOT NULL, rr.due_on DESC"""))
+
+
