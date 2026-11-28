@@ -221,3 +221,14 @@ def send(id: int, request: Request):
     return go(f"/admin/posts/{id}", ok="Sent to the student for approval.")
 
 
+@r.post("/posts/{id}/retry", "posts", edit=True)
+def retry(id: int):
+    if posts.get(id)["status"] != "failed":
+        raise Problem("Only failed posts can be retried.")
+    posts.schedule(id)
+    p = posts.get(id)
+    if p["status"] == "scheduled":
+        return go(f"/admin/posts/{id}", ok="Scheduled.")
+    return go(f"/admin/posts/{id}", error=f"Still failing: {p['error']}")
+
+
