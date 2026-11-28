@@ -112,3 +112,14 @@ def payments_page(student: str = None):
     return out
 
 
+@r.post("/payments", "payments", edit=True)
+def recordPayment(request: Request, studentId: int = Form(...), planId: int = Form(...), amount: int = Form(...),
+                  method: str = Form(""), paidOn: datetime.date = Form(...), months: int = Form(...),
+                  reference: str = Form(None), useCredit: bool = Form(False), addon: bool = Form(False),
+                  formToken: str = Form(None)):
+    if formToken is not None and not re.fullmatch(r"[0-9a-f-]{36}", formToken):
+        formToken = None
+    payments.record(studentId, planId, amount, method, paidOn, months, blank(reference), useCredit, addon, me(request)["id"], formToken)
+    return go(f"/admin/payments?student={studentId}", ok="Payment recorded and plan updated.")
+
+
