@@ -62,3 +62,10 @@ def ideas_for(student_id, model):
 
 # ---------- Plans ----------
 
+@r.get("/plans", "plans")
+def plans_page():
+    return dict(rows=plans.enrich_all(db.rows("""
+        SELECT p.*, (SELECT COUNT(DISTINCT s.student_id) FROM subscriptions s WHERE s.plan_id=p.id) taken
+        FROM plans p ORDER BY p.sort_order, p.id""")))
+
+
