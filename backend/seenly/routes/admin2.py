@@ -195,3 +195,23 @@ def save_image(image):
     return "/uploads/" + name
 
 
+@r.post("/posts", "posts", edit=True)
+def savePost(request: Request, id: str = Form(None), studentId: int = Form(...), title: str = Form(""), body: str = Form(""),
+             scheduledAt: datetime.datetime = Form(...), image: UploadFile = File(None), action: str = Form("save")):
+    if not title.strip() or len(title) > 150:
+        raise Problem("Title is required (150 characters max).")
+    if not body.strip() or len(body) > 3000:
+        raise Problem("Post text is required and LinkedIn allows 3000 characters max.")
+    if not db.val("SELECT COUNT(*) FROM students WHERE user_id=%s", studentId):
+        raise Problem("Pick a client for this post.")
+    uid = me(request)["id"]
+    post_id = posts.save(opt_int(id), studentId, title.strip(), body.strip(), scheduledAt, save_image(image), uid)
+    if action == "send" and posts.get(post_id)["status"] == "draft":
+        try:
+            posts.send_for_approval(post_id, uid)
+        except Problem as e:
+            # Saved, not sent: land on the saved draft, so trying again edits it instead of making a second one.
+            return go(f"/admin/posts/{post_id}", error=f"Saved as a draft, not sent: {e}")
+    return go(f"/admin/posts/{post_id}", ok="Saved and sent to the student." if action == "send" else "Saved.")
+
+
