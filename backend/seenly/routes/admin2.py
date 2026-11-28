@@ -49,3 +49,16 @@ def active_students():
     return db.rows("SELECT u.id, u.name FROM users u JOIN students s ON s.user_id=u.id WHERE s.cancelled_on IS NULL ORDER BY u.name")
 
 
+def ideas_for(student_id, model):
+    """The client's goal, and post ideas for when they have no fresh work to share."""
+    from .portal import GOALS, IDEAS, answers  # lazy: portal.py imports most services
+    a = answers(db.val("SELECT onboarding_json FROM students WHERE user_id=%s", student_id))
+    goal = a.get("goal_type") or ""
+    model["goal"] = blank(a.get("goal_other")) if goal == "other" else GOALS.get(goal)
+    model["goalNotes"] = a.get("goals")
+    model["conditions"] = blank(a.get("conditions"))
+    model["ideas"] = IDEAS.get(goal, IDEAS[""])
+
+
+# ---------- Plans ----------
+
