@@ -95,3 +95,20 @@ def savePlan(id: str = Form(None), name: str = Form(""), postsPerMonth: int = Fo
 
 # ---------- Payments ----------
 
+@r.get("/payments", "payments")
+def payments_page(student: str = None):
+    student = opt_int(student)
+    out = dict(
+        rows=db.rows("""
+            SELECT p.*, u.name student, r.name recorded FROM payments p JOIN users u ON u.id=p.student_id
+            LEFT JOIN users r ON r.id=p.recorded_by WHERE (%s IS NULL OR p.student_id=%s) ORDER BY p.paid_on DESC, p.id DESC LIMIT 500""",
+                     student, student),
+        students=db.rows("SELECT u.id, u.name, s.ref_code FROM users u JOIN students s ON s.user_id=u.id WHERE s.cancelled_on IS NULL ORDER BY u.name"),
+        allPlans=plans.active(), student=student, today=datetime.date.today(), formToken=str(uuid.uuid4()),
+        addonPosts=payments.addon_posts(), addonPrice=payments.addon_price())
+    if student is not None:
+        out["credit"] = payments.credit_due(student)
+        out["discount"] = payments.discount_for(student)
+    return out
+
+
