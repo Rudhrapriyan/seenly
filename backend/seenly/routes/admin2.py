@@ -254,3 +254,12 @@ def comment(id: int, request: Request, body: str = Form("")):
     return go(f"/admin/posts/{id}")
 
 
+@r.post("/posts/{id}/delete", "posts", edit=True)
+def deletePost(id: int):
+    if db.run("DELETE FROM posts WHERE id=%s AND status='draft'", id) == 0:
+        raise Problem("Only drafts can be deleted.")
+    return go("/admin/posts", ok="Draft deleted.")
+
+
+# ---------- Referrals ----------
+
