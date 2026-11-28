@@ -69,3 +69,29 @@ def plans_page():
         FROM plans p ORDER BY p.sort_order, p.id""")))
 
 
+@r.post("/plans", "plans", edit=True)
+def savePlan(id: str = Form(None), name: str = Form(""), postsPerMonth: int = Form(...), price: int = Form(...),
+             months: int = Form(...), blurb: str = Form(None), sortOrder: str = Form(None), active: bool = Form(False),
+             regularPrice: str = Form(None), offerLabel: str = Form(None), offerEndsOn: str = Form(None),
+             seatsTotal: str = Form(None), featured: bool = Form(False)):
+    pid, regular, seats = opt_int(id), opt_int(regularPrice), opt_int(seatsTotal)
+    sort_order = opt_int(sortOrder) or 0
+    if regular is not None and regular <= price:
+        regular = None  # a "was" price only if it's really higher
+    if seats is not None and seats < 1:
+        seats = None
+    if not name.strip() or postsPerMonth < 1 or postsPerMonth > 15 or price < 0 or months < 1:
+        raise Problem("Plans need a name, 1–15 posts a month, a price and at least 1 month.")
+    if pid is None:
+        pid = db.run("INSERT INTO plans (name, posts_per_month, price, months, blurb, sort_order, active) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                     name.strip(), postsPerMonth, price, months, blank(blurb), sort_order, active)
+    else:
+        db.run("UPDATE plans SET name=%s, posts_per_month=%s, price=%s, months=%s, blurb=%s, sort_order=%s, active=%s WHERE id=%s",
+               name.strip(), postsPerMonth, price, months, blank(blurb), sort_order, active, pid)
+    db.run("UPDATE plans SET regular_price=%s, offer_label=%s, offer_ends_on=%s, seats_total=%s, featured=%s WHERE id=%s",
+           regular, blank(offerLabel), opt_date(offerEndsOn), seats, featured, pid)
+    return go("/admin/plans", ok="Plan saved. The website shows the change right away.")
+
+
+# ---------- Payments ----------
+
