@@ -141,3 +141,21 @@ def editPayment(id: int, amount: int = Form(...), method: str = Form(""), paidOn
 
 # ---------- Posts ----------
 
+@r.get("/posts", "posts")
+def posts_page(m: str = None, student: str = None, status: str = None):
+    ym = month(m)
+    nxt = (ym + datetime.timedelta(days=32)).replace(day=1)
+    sid, st = opt_int(student), blank(status)
+    month_rows = db.rows("""
+        SELECT p.id, p.title, p.status, p.scheduled_at, u.name student_name FROM posts p JOIN users u ON u.id=p.student_id
+        WHERE p.scheduled_at >= %s AND p.scheduled_at < %s AND (%s IS NULL OR p.student_id=%s) AND (%s IS NULL OR p.status=%s)
+        ORDER BY p.scheduled_at""", ym, nxt, sid, sid, st, st)
+    return dict(
+        weeks=posts.calendar(ym, month_rows), pending=posts.pending(month_rows),
+        list=db.rows("""
+            SELECT p.id, p.title, p.status, p.scheduled_at, p.updated_at, u.name student_name FROM posts p JOIN users u ON u.id=p.student_id
+            WHERE (%s IS NULL OR p.student_id=%s) AND (%s IS NULL OR p.status=%s) ORDER BY p.updated_at DESC LIMIT 200""", sid, sid, st, st),
+        month=ym.strftime("%Y-%m"), students=active_students(),
+        f=dict(student="" if sid is None else str(sid), status=nz(status)))
+
+
