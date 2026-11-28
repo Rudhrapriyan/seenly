@@ -241,3 +241,16 @@ def approveForStudent(id: int, request: Request, how: str = Form("")):
     return go(f"/admin/posts/{id}", error=f"Approved, but scheduling failed: {p['error']}")
 
 
+@r.post("/posts/{id}/comment", "posts", edit=True)
+def comment(id: int, request: Request, body: str = Form("")):
+    if not body.strip() or len(body) > 2000:
+        raise Problem("Comment can't be empty or over 2000 characters.")
+    p = posts.get(id)
+    posts.comment(id, me(request)["id"], body.strip())
+    posts.team_replied(id)
+    if p["status"] != "draft":
+        mailer.notify(p["student_id"], "comment", f"New comment on: {p['title']}", f"/app/posts/{id}")
+    # ponytail: Java went to #comments; same-path redirect reloads in place, the thread is at the bottom of the page
+    return go(f"/admin/posts/{id}")
+
+
