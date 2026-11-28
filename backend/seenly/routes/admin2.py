@@ -183,3 +183,15 @@ def post_page(id: int, request: Request):
     return model
 
 
+def save_image(image):
+    """Stores a PNG/JPEG/WebP under a random name and returns its public path, or None when nothing was uploaded."""
+    if image is None or not image.filename:
+        return None
+    ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(image.content_type)
+    if not ext:
+        raise Problem("Images must be PNG, JPEG or WebP.")
+    name = f"{uuid.uuid4()}{ext}"
+    blobs.put(name, image.content_type, True, image)
+    return "/uploads/" + name
+
+
