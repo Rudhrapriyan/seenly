@@ -232,3 +232,12 @@ def retry(id: int):
     return go(f"/admin/posts/{id}", error=f"Still failing: {p['error']}")
 
 
+@r.post("/posts/{id}/approve", "posts", edit=True)
+def approveForStudent(id: int, request: Request, how: str = Form("")):
+    posts.approve_for_student(id, me(request)["id"], how)
+    p = posts.get(id)
+    if p["status"] == "scheduled":
+        return go(f"/admin/posts/{id}", ok="Approved and scheduled.")
+    return go(f"/admin/posts/{id}", error=f"Approved, but scheduling failed: {p['error']}")
+
+
