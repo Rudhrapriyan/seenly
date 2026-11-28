@@ -131,3 +131,13 @@ def refund(id: int, student: str = Form(None)):
               ok="Marked refunded. It no longer counts toward referral rewards.")
 
 
+@r.post("/payments/{id}/edit", "payments", edit=True)
+def editPayment(id: int, amount: int = Form(...), method: str = Form(""), paidOn: datetime.date = Form(...),
+                reference: str = Form(None), student: str = Form(None)):
+    student = opt_int(student)
+    payments.update(id, amount, method, paidOn, blank(reference))
+    return go("/admin/payments" + (f"?student={student}" if student is not None else ""), ok="Payment updated.")
+
+
+# ---------- Posts ----------
+
