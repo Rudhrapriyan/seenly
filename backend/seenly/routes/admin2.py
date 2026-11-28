@@ -215,3 +215,9 @@ def savePost(request: Request, id: str = Form(None), studentId: int = Form(...),
     return go(f"/admin/posts/{post_id}", ok="Saved and sent to the student." if action == "send" else "Saved.")
 
 
+@r.post("/posts/{id}/send", "posts", edit=True)
+def send(id: int, request: Request):
+    posts.send_for_approval(id, me(request)["id"])
+    return go(f"/admin/posts/{id}", ok="Sent to the student for approval.")
+
+
