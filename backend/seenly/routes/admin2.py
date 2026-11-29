@@ -300,3 +300,11 @@ def createStaff(name: str = Form(""), email: str = Form(""), phone: str = Form(N
     return go(f"/admin/users/{uid}")
 
 
+@r.get("/users/{id}", "users")
+def user(id: int):
+    u = db.row("SELECT id, name, email, phone, role, active FROM users WHERE id=%s AND role IN ('admin','staff')", id)
+    if not u:
+        raise HTTPException(404, "Not found")
+    return dict(u=u, levels=[dict(module=m, level=lv) for m, lv in levels(id, False).items()])
+
+
