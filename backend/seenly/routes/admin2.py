@@ -321,3 +321,11 @@ async def savePerms(id: int, request: Request):
     return go(f"/admin/users/{id}", ok="Permissions saved. They apply on the user's next click.")
 
 
+@r.post("/users/{id}/active", "users", edit=False)
+def toggleActive(id: int, request: Request):
+    if id == me(request)["id"]:
+        raise Problem("You can't deactivate yourself.")
+    db.run("UPDATE users SET active=NOT active WHERE id=%s AND role='staff'", id)
+    return go(f"/admin/users/{id}", ok="Updated.")
+
+
