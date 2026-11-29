@@ -308,3 +308,16 @@ def user(id: int):
     return dict(u=u, levels=[dict(module=m, level=lv) for m, lv in levels(id, False).items()])
 
 
+@r.post("/users/{id}/perms", "users", edit=False)
+async def savePerms(id: int, request: Request):
+    # ponytail: async only to read the whole form (Java's @RequestParam Map); the DB calls are a handful of quick writes.
+    form = await request.form()
+    with db.tx():
+        for m in MODULES:
+            lv = form.get("perm_" + m, "none")
+            if lv not in ("none", "view", "edit"):
+                raise Problem("Bad level for " + m)
+            db.run("INSERT INTO permissions (user_id, module, level) VALUES (%s,%s,%s) ON DUPLICATE KEY UPDATE level=VALUES(level)", id, m, lv)
+    return go(f"/admin/users/{id}", ok="Permissions saved. They apply on the user's next click.")
+
+
