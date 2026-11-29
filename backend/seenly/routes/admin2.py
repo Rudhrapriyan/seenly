@@ -342,3 +342,12 @@ def audit(user: str = None):
 
 # ---------- Settings ----------
 
+@r.get("/settings", "*")
+def settings(request: Request):
+    """Everyone on the team can open Settings for their own menu; the shared settings need the settings permission."""
+    if not can(me(request), "settings", False):
+        return dict(settings=None)
+    return dict(settings=db.rows("SELECT k, v FROM settings WHERE k NOT LIKE 'vapid%%' ORDER BY k"),
+                mail=mailer.on(), workspace=publishing.workspace())
+
+
