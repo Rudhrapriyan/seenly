@@ -279,3 +279,10 @@ def markGiven(id: int):
 
 # ---------- Users and permissions (admin only) ----------
 
+@r.get("/users", "users")
+def users():
+    return dict(rows=db.rows("""
+        SELECT id, name, email, phone, role, active, password_hash IS NOT NULL has_login FROM users
+        WHERE role IN ('admin','staff') ORDER BY role, name"""))
+
+
