@@ -329,3 +329,9 @@ def toggleActive(id: int, request: Request):
     return go(f"/admin/users/{id}", ok="Updated.")
 
 
+@r.post("/users/{id}/invite", "users", edit=False)
+def inviteStaff(id: int):
+    mailer.invite(id)
+    return go(f"/admin/users/{id}", ok="Invite sent.")
+
+
