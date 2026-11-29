@@ -271,3 +271,11 @@ def referrals():
         ORDER BY rr.given_on IS NOT NULL, rr.due_on DESC"""))
 
 
+@r.post("/referrals/{id}/given", "referrals", edit=True)
+def markGiven(id: int):
+    db.run("UPDATE referral_rewards SET given_on=%s WHERE id=%s AND given_on IS NULL", datetime.date.today(), id)
+    return go("/admin/referrals", ok="Marked as given.")
+
+
+# ---------- Users and permissions (admin only) ----------
+
