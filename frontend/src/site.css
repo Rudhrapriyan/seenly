@@ -558,3 +558,8 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
 .s-bars i{width:.8em;border-radius:.4em;background:var(--info)}
 .s-stat b{display:block;font:800 3em/1 var(--display);color:var(--ink)}
 .s-stat span{font-size:1.5em;color:var(--muted)}
+/* web push opt-in, under the app header */
+.pushbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--hl);color:var(--ink);padding:8px 16px;font-weight:600;font-size:.92rem}
+.pushbar[hidden]{display:none}
+.app-top .pushbar button{background:var(--ink);color:#fff;border-color:var(--ink)}
+.app-top .pushbar button.ghost{background:transparent;color:var(--ink)}
