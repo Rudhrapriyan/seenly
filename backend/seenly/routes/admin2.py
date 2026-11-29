@@ -335,3 +335,10 @@ def inviteStaff(id: int):
     return go(f"/admin/users/{id}", ok="Invite sent.")
 
 
+@r.get("/audit", "users")
+def audit(user: str = None):
+    return dict(rows=activity.recent(opt_int(user)))
+
+
+# ---------- Settings ----------
+
