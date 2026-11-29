@@ -351,3 +351,22 @@ def settings(request: Request):
                 mail=mailer.on(), workspace=publishing.workspace())
 
 
+@r.post("/settings", "settings", edit=True)
+def saveSettings(admin_email: str = Form(""), posting_inbox: str = Form(""), default_post_time: str = Form(""),
+                 auto_approve_hours: int = Form(...), addon_posts: int = Form(...), addon_price: int = Form(...)):
+    if addon_posts < 1 or addon_posts > 10 or addon_price < 0:
+        raise Problem("Add-on must be 1 to 10 posts and a price of ₹0 or more.")
+    if auto_approve_hours < 1 or auto_approve_hours > 168:
+        raise Problem("Reply window must be 1 to 168 hours.")
+    if admin_email.strip() and "@" not in admin_email:
+        raise Problem("Admin email looks wrong.")
+    if "@" not in posting_inbox:
+        raise Problem("Posting inbox must be an email address.")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", default_post_time):
+        raise Problem("Default time must be HH:MM.")
+    for k, v in dict(admin_email=admin_email.strip(), posting_inbox=posting_inbox.strip(), default_post_time=default_post_time,
+                     auto_approve_hours=str(auto_approve_hours), addon_posts=str(addon_posts), addon_price=str(addon_price)).items():
+        db.run("INSERT INTO settings (k, v) VALUES (%s,%s) ON DUPLICATE KEY UPDATE v=VALUES(v)", k, v)
+    return go("/admin/settings", ok="Settings saved.")
+
+
