@@ -286,3 +286,17 @@ def users():
         WHERE role IN ('admin','staff') ORDER BY role, name"""))
 
 
+@r.post("/users", "users", edit=False)
+def createStaff(name: str = Form(""), email: str = Form(""), phone: str = Form(None)):
+    if not name.strip() or "@" not in email:
+        raise Problem("Name and email are required.")
+    digits = re.sub(r"\D", "", phone or "")
+    with db.tx():
+        uid = db.run("INSERT INTO users (name, email, phone, role) VALUES (%s,%s,%s,'staff')",
+                     name.strip(), email.strip().lower(), digits or None)
+        for m in MODULES:
+            db.run("INSERT INTO permissions (user_id, module, level) VALUES (%s,%s,'none')", uid, m)
+        mailer.invite(uid)
+    return go(f"/admin/users/{uid}")
+
+
