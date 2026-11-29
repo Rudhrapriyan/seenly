@@ -370,3 +370,8 @@ def saveSettings(admin_email: str = Form(""), posting_inbox: str = Form(""), def
     return go("/admin/settings", ok="Settings saved.")
 
 
+@r.post("/settings/menu", "*", edit=False)
+def saveMenu(request: Request, hide: list[str] = Form([])):
+    keys = ",".join(k for k in hide if re.fullmatch(r"[a-z]{1,20}", k))
+    db.run("UPDATE users SET hidden_tabs=%s WHERE id=%s", keys, me(request)["id"])
+    return go("/admin/settings", ok="Menu saved.")
