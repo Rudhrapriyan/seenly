@@ -680,3 +680,18 @@ body.app{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .app main input[type=file]{font-size:.9rem}
 .app main .check{font-weight:500}
 
+/* links: plain ink text in lists and tables, underline only on hover */
+.app main :is(td,.crumb,.tl,.who,.kv,.thread) a,.app main a.qtitle{text-decoration:none;color:var(--ink);font-weight:600}
+.app main :is(td,.crumb,.tl,.who,.kv,.thread) a:hover,.app main a.qtitle:hover{text-decoration:underline}
+.app .crumb a::before{content:"‹ "}
+
+.app main .panel{padding:24px;border-radius:16px}
+.app main .panel>h2:first-child,.app main .panel>h3:first-child{margin-top:0}
+.app main .flash{border-radius:12px;border:1px solid;border-left-width:1px;padding:12px 16px;font-size:.94rem}
+.app main .flash.ok{border-color:#b9e3cf}.app main .flash.error{border-color:#f0c2ca}.app main .flash.wait{border-color:#f1d9a6}
+.app main thead th{background:transparent;color:var(--muted);font-size:.78rem;font-weight:600;border-bottom:1px solid #e3e7f1}
+.app main td{padding-top:12px;padding-bottom:12px}
+.app main .tabs a{padding:6px 14px;font-size:.88rem;border-color:#dfe4ef}
+.app main .tabs a[aria-current]{background:var(--ink);border-color:var(--ink)}
+.app main .filters{padding:14px 16px;gap:12px}
+
