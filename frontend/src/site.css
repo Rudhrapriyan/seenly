@@ -573,3 +573,9 @@ form:has(#goal_type option[value=other]:checked) .goal-other{display:block}
 button.x{min-height:28px;width:28px;padding:0;border:0;background:transparent;color:var(--muted);box-shadow:none;font-size:1.05rem;line-height:1}
 button.x:hover{color:var(--stop)}
 .seen-count{margin-left:8px;font-size:.92rem}
+/* notification setup page */
+.setup-step h2{display:flex;align-items:center;gap:10px}
+.stepn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:99px;background:var(--ink);color:#fff;font-size:.95rem}
+.panel.push-on{border-color:var(--go);background:var(--go-soft)}
+.panel.push-blocked{border-color:var(--stop);background:var(--stop-soft)}
+
