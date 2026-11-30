@@ -634,3 +634,9 @@ body.app:has(.side) th,body.app:has(.side) td{padding-left:16px;padding-right:16
 body.app:has(.side) tbody tr:hover{background:#f7f8fc}
 body.app:has(.side) .tabs a{border-color:#dfe4ef}
 
+/* Today: the highlighter marks what needs you; a zero steps back */
+body.app:has(.side) h1+p.muted{margin-top:-.4em}
+.stat .k{display:block}
+.stat.due .v{display:inline-block;background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 92%,transparent 92%);padding:0 4px;margin-left:-4px}
+body.app:has(.side) .stat.calm{background:transparent;box-shadow:none;border-style:dashed;border-color:var(--rule-strong)}
+.stat.calm .v{color:#9aa1b8}
