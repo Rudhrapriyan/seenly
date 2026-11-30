@@ -49,3 +49,57 @@ function RecordForm({ data }) {
   )
 }
 
+export default function Payments({ data }) {
+  const { can } = useSession()
+  const edit = can?.payments === 'edit'
+  const nav = useNavigate()
+  const [open, setOpen] = useState({})
+  const student = data.student ?? ''
+  return (
+    <main id="main" className="wrap">
+      <Head title="Payments | Sync" desc="Payments" />
+      <h1>Payments</h1>
+      <Flash />
+
+      <form method="get" className="filters" onSubmit={e => e.preventDefault()}>
+        <div><label htmlFor="student">Student</label>
+          <select id="student" name="student" value={String(student)} onChange={e => nav('/admin/payments' + (e.target.value ? '?student=' + e.target.value : ''))}>
+            <option value="">All students</option>
+            {data.students.map(s => <option key={s.id} value={s.id}>{s.name + ' (' + s.ref_code + ')'}</option>)}</select></div>
+      </form>
+
+      {data.student != null && edit && <RecordForm key={data.formToken} data={data} />}
+
+      <h2>History</h2>
+      <div className="table"><table>
+        <thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Method</th><th>Months</th><th>Credit</th><th>Reference</th><th>By</th><th></th></tr></thead>
+        <tbody>
+          {!data.rows.length && <tr><td className="empty" colSpan={9}>No payments.</td></tr>}
+          {data.rows.map(p => (
+            <Fragment key={p.id}>
+              <tr>
+                <td className="nowrap">{fmt(p.paid_on, 'd MMM yyyy')}</td><td>{p.student}</td><td>{'₹' + p.amount}</td><td>{p.method}</td>
+                <td>{p.months_covered}</td><td>{p.credit_used > 0 ? '₹' + p.credit_used : ''}</td><td>{p.reference}</td><td>{p.recorded}</td>
+                <td>{p.refunded ? <span className="st st-failed">Refunded</span> : null}
+                  {!p.refunded && edit && <>
+                    <button type="button" className="ghost sm" aria-controls={'edit-' + p.id} aria-expanded={!!open[p.id]} onClick={() => setOpen({ ...open, [p.id]: !open[p.id] })}>Edit</button>
+                    <Form action={`/admin/payments/${p.id}/refund`} confirm="Mark this payment as refunded?">
+                      <input type="hidden" name="student" value={student} /><button className="ghost sm">Refund</button></Form></>}</td>
+              </tr>
+              {!p.refunded && edit && <tr id={'edit-' + p.id} hidden={!open[p.id]}>
+                <td colSpan={9}><Form className="grid2" action={`/admin/payments/${p.id}/edit`}>
+                  <input type="hidden" name="student" value={student} />
+                  <div><label htmlFor={'d' + p.id}>Date</label><input id={'d' + p.id} name="paidOn" type="date" defaultValue={p.paid_on} required /></div>
+                  <div><label htmlFor={'a' + p.id}>Amount ₹</label><input id={'a' + p.id} name="amount" type="number" min="0" defaultValue={p.amount} required /></div>
+                  <div><label htmlFor={'m' + p.id}>Method</label><select id={'m' + p.id} name="method" defaultValue={p.method}>
+                    <option value="cash">Cash</option><option value="upi">UPI</option></select></div>
+                  <div><label htmlFor={'r' + p.id}>Reference</label><input id={'r' + p.id} name="reference" maxLength={200} defaultValue={p.reference ?? ''} /></div>
+                  <p><button>Save</button></p></Form></td>
+              </tr>}
+            </Fragment>
+          ))}
+        </tbody>
+      </table></div>
+    </main>
+  )
+}
