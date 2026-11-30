@@ -620,3 +620,17 @@ button.x:hover{color:var(--stop)}
 }
 @media(max-width:480px){.app-top #logout button{padding:0 10px}}
 
+/* team pages: calmer surfaces, quieter headings, tables that read as lists */
+body.app:has(.side) main{max-width:1180px;padding-top:32px}
+body.app:has(.side) h1{font-size:clamp(1.6rem,3vw,2rem);margin-bottom:.6em}
+body.app:has(.side) h2{font-size:1.15rem;margin:28px 0 10px}
+body.app:has(.side) :is(.panel,.table,.stat,.filters,.qpost,.board-cell:not(.board-cta),.win,.cal,.post-body,.thread li){border-color:#e3e7f1;border-radius:14px;box-shadow:0 1px 2px rgba(22,32,92,.05)}
+body.app:has(.side) .stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+body.app:has(.side) .stat{padding:16px 18px;transition:border-color .15s,transform .15s}
+body.app:has(.side) a.stat:hover{transform:translateY(-1px)}
+body.app:has(.side) .stat .v{font-size:2.1rem;margin-top:4px}
+body.app:has(.side) thead th{background:#f7f8fc;font-size:.8rem;padding-top:10px;padding-bottom:10px}
+body.app:has(.side) th,body.app:has(.side) td{padding-left:16px;padding-right:16px;border-bottom-color:#edf0f6}
+body.app:has(.side) tbody tr:hover{background:#f7f8fc}
+body.app:has(.side) .tabs a{border-color:#dfe4ef}
+
