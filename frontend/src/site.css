@@ -712,3 +712,25 @@ body.app{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .feedpost.preview img{display:block;width:100%;border-top:1px solid var(--rule);border-radius:0 0 var(--r-m) var(--r-m)}
 .pane>h2:first-child{margin-top:8px}
 .app main td:first-child>a{white-space:nowrap}
+/* Phone: tiles two-up, filters two-up, table rows become cards instead of a sideways-scrolling grid */
+@media (max-width:640px){
+  body.app:has(.side) main .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .app main .stat{padding:12px 14px}
+  .app main .stat .v{font-size:1.6rem}
+  .app main .filters{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+  .app main .filters>div:last-of-type:nth-of-type(odd){grid-column:1/-1}
+  .app main .filters>:is(button,.btn){width:100%;grid-column:1/-1}
+  .app main .table{overflow:visible}
+  .app main .table table,.app main .table tbody{display:block}
+  .app main .table thead{display:none}
+  .app main .table tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 16px;border-bottom:1px solid #e3e7f1}
+  .app main .table tr[hidden]{display:none}
+  .app main .table tr:last-child{border-bottom:0}
+  .app main .table td{display:block;padding:0;border:0;white-space:normal}
+  .app main .table td:first-child{flex:1 0 100%;font-weight:600}
+  .app main .table td:not(:first-child){color:#4a5578;font-size:.92rem}
+  .app main .table td:empty{display:none}
+  .app main .table td.empty{flex-basis:100%;font-weight:400}
+  .app main .table td:has(>button,>form,>.btn){flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .app main .table td>form{margin:0}
+}
