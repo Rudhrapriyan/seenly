@@ -647,3 +647,10 @@ body.app:has(.side) .stat.calm{background:transparent;box-shadow:none;border-sty
 @media(max-width:999px){.tabs.jump{top:60px}}
 .nowrap{white-space:nowrap}
 .st-none{background:#eef0f5;color:#4a5270}
+/* calendar: day numbers all on the left (".empty" is also the table empty-state class), heading level with the buttons */
+.cal .day.empty{padding:6px;text-align:left}
+body.app .calnav h2{margin:0}
+.me-name{display:none}
+@media(min-width:1000px){body.app:has(.side) .me-name{display:block;flex:1 0 100%;order:-1;color:#d6dbf3;font-weight:600;font-size:.9rem;padding:0 4px}
+  body.app:has(.side) .app-top .me{flex-wrap:wrap;row-gap:8px}}
+
