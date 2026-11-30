@@ -695,3 +695,14 @@ body.app{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .app main .tabs a[aria-current]{background:var(--ink);border-color:var(--ink)}
 .app main .filters{padding:14px 16px;gap:12px}
 
+/* expandable sections: a card with a chevron instead of a ruled "+" line */
+.app main details{border:1px solid #e3e7f1;border-radius:16px;background:#fff;padding:0 20px;box-shadow:0 1px 2px rgba(22,32,92,.05)}
+.app main details:first-of-type{border-top:1px solid #e3e7f1}
+.app main details details,.app main .panel details{box-shadow:none;border-radius:12px;padding:0 16px}
+.app main summary{padding:16px 28px 16px 0;font-size:1rem;font-weight:700}
+.app main summary::after{content:"";top:50%;right:4px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.app main details[open]>summary::after{content:"";transform:translateY(-30%) rotate(-135deg)}
+.app main details[open]{padding-bottom:16px}
+.app main input[type=file]::file-selector-button{font:600 .86rem var(--body);color:var(--ink);background:#f6f7fb;border:1px solid #d5dbe8;border-radius:8px;padding:6px 12px;margin-right:12px;cursor:pointer}
+.app main input[type=file]::file-selector-button:hover{border-color:#b9c1d6;background:#eef0f6}
+.app main select{appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23525b78' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center}
