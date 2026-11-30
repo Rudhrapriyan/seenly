@@ -640,3 +640,10 @@ body.app:has(.side) h1+p.muted{margin-top:-.4em}
 .stat.due .v{display:inline-block;background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 92%,transparent 92%);padding:0 4px;margin-left:-4px}
 body.app:has(.side) .stat.calm{background:transparent;box-shadow:none;border-style:dashed;border-color:var(--rule-strong)}
 .stat.calm .v{color:#9aa1b8}
+/* client page: the section links stay in reach on a long page */
+.tabs.jump{position:sticky;top:0;z-index:10;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--page);padding:10px 0;margin:8px 0 12px}
+.tabs.jump::-webkit-scrollbar{display:none}
+.tabs.jump a{white-space:nowrap}
+@media(max-width:999px){.tabs.jump{top:60px}}
+.nowrap{white-space:nowrap}
+.st-none{background:#eef0f5;color:#4a5270}
