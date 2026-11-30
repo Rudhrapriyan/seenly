@@ -579,3 +579,11 @@ button.x:hover{color:var(--stop)}
 .panel.push-on{border-color:var(--go);background:var(--go-soft)}
 .panel.push-blocked{border-color:var(--stop);background:var(--stop-soft)}
 
+/* ---------- team (admin) shell: grouped sidebar on wide screens, a Menu sheet on phones ---------- */
+.app-top .menu-btn{display:none}
+.app-top .side{display:block;overflow:visible;margin:0;flex:none}
+.side-group+.side-group,.side-more{margin-top:14px}
+.side-h{margin:0 0 4px;padding:0 12px;font-size:.78rem;font-weight:600;color:#9aa3d1;letter-spacing:.01em}
+.app-top .side a{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:8px;color:#d6dbf3;font-size:.95rem;font-weight:500;position:relative}
+.app-top .side a svg{flex:none;opacity:.8}
+.app-top .side a:hover{background:rgba(255,255,255,.08);color:#fff}
