@@ -101,3 +101,17 @@ def _admin_attr(name):
     raise AttributeError(f"admin route {name} isn't ported yet")
 
 
+def _coerce(v, ann):
+    types = typing.get_args(ann) or (ann,)
+    if isinstance(v, str):
+        if datetime.datetime in types:
+            return datetime.datetime.fromisoformat(v)
+        if datetime.date in types:
+            return datetime.date.fromisoformat(v)
+        if int in types and re.fullmatch(r"-?\d+", v):
+            return int(v)
+    elif v is not None and str in types:  # the handler parses the form string itself
+        return v.strftime("%Y-%m-%dT%H:%M") if isinstance(v, datetime.datetime) else v.isoformat() if isinstance(v, datetime.date) else str(v)
+    return v
+
+
