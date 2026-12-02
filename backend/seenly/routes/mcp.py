@@ -64,3 +64,7 @@ def orr(a, k, fallback):
     return opt(a, k) if opt(a, k) is not None else fallback
 
 
+def num(a, k):
+    return 0 if opt(a, k) is None else int(opt(a, k))
+
+
