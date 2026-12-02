@@ -73,3 +73,10 @@ def rid(redirect):
     return int(re.sub(r"^.*/(\d+)\D*$", r"\1", redirect))
 
 
+def client(cid):
+    c = db.row("SELECT u.name, u.email, u.phone, u.active, u.created_at joined_at, s.* FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s", cid)
+    if not c:
+        raise posts.NotFound()
+    return c
+
+
