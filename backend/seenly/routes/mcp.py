@@ -49,3 +49,7 @@ def _s(v):
     return ("true" if v else "false") if isinstance(v, bool) else str(v)
 
 
+def opt(a, k):
+    return None if a.get(k) is None or not _s(a[k]).strip() else _s(a[k]).strip()
+
+
