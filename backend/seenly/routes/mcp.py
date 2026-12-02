@@ -241,3 +241,12 @@ def _send_message(a, me):
     return dict(ok=True)
 
 
+def _edit_message(a, me):
+    problem = messages.problem(s(a, "body"))
+    if problem is not None:
+        raise Problem(problem)
+    team_message(num(a, "message_id"))
+    db.run("UPDATE messages SET body=%s WHERE id=%s", s(a, "body"), num(a, "message_id"))
+    return dict(ok=True)
+
+
