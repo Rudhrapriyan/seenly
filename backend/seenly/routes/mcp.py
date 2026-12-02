@@ -160,3 +160,10 @@ def _get_client(a, me):
     return c
 
 
+def _create_client(a, me):
+    res = admin("createStudent", me, name=s(a, "name"), email=s(a, "email"), phone=s(a, "phone"), college=opt(a, "college"),
+                year=opt(a, "year"), branch=opt(a, "branch"), referralCode=opt(a, "referral_code"), segment=orr(a, "segment", "student"),
+                company=opt(a, "company"), jobTitle=opt(a, "job_title"), experience=None, linkedinStatus="has_account")
+    return dict(client_id=rid(res["redirect"]))
+
+
