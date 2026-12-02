@@ -68,3 +68,8 @@ def num(a, k):
     return 0 if opt(a, k) is None else int(opt(a, k))
 
 
+def rid(redirect):
+    """The id at the end of an admin page's redirect, e.g. /admin/posts/12 or /admin/students/7?new."""
+    return int(re.sub(r"^.*/(\d+)\D*$", r"\1", redirect))
+
+
