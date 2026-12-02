@@ -227,3 +227,12 @@ def _delete_post(a, me):
     return dict(ok=True)
 
 
+def _list_messages(a, me):
+    if num(a, "client_id") > 0:
+        return messages.open(num(a, "client_id"), False, False)
+    return db.rows("""
+        SELECT m.id, m.student_id AS client_id, u.name AS client, m.body, m.created_at
+        FROM messages m JOIN users u ON u.id=m.student_id
+        WHERE m.from_client AND m.read_at IS NULL ORDER BY m.id""")
+
+
