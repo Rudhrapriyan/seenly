@@ -36,3 +36,12 @@ def p(type_, description):
     return dict(type=type_, description=description)
 
 
+def one_of(description, *values):
+    return dict(type="string", description=description, enum=list(values))
+
+
+CLIENT_ID = p("integer", "A client's id, from list_clients")
+
+
+# ---------- argument helpers (same rules as the Java ones) ----------
+
