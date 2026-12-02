@@ -263,3 +263,9 @@ def _list_notes(a, me):
                    num(a, "client_id"), num(a, "client_id"))
 
 
+def _add_note(a, me):
+    client(num(a, "client_id"))
+    admin("studentNote", me, id=num(a, "client_id"), body=s(a, "body"))
+    return dict(ok=True)
+
+
