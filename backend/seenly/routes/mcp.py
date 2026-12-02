@@ -167,3 +167,16 @@ def _create_client(a, me):
     return dict(client_id=rid(res["redirect"]))
 
 
+def _update_client(a, me):
+    cid = num(a, "client_id")
+    c = client(cid)
+    dob = orr(a, "dob", None if c.get("dob") is None else str(c["dob"]))
+    admin("updateStudent", me, id=cid, name=orr(a, "name", c), email=orr(a, "email", c), phone=orr(a, "phone", c),
+          college=orr(a, "college", c), year=orr(a, "year", c), branch=orr(a, "branch", c), linkedinUrl=orr(a, "linkedin_url", c),
+          assignedStaffId=c.get("assigned_staff_id"), segment=orr(a, "segment", c), company=orr(a, "company", c),
+          jobTitle=orr(a, "job_title", c), experience=orr(a, "experience", c),
+          dob=None if dob is None else datetime.date.fromisoformat(dob), linkedinStatus=orr(a, "linkedin_status", c),
+          linkedinEmail="" if c.get("linkedin_email") is None else str(c["linkedin_email"]), linkedinPassword="")
+    return dict(ok=True)
+
+
