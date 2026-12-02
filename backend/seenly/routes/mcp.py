@@ -57,3 +57,10 @@ def s(a, k):
     return "" if a.get(k) is None else _s(a[k]).strip()
 
 
+def orr(a, k, fallback):
+    """The given field, or the fallback; a dict fallback means "what the row has now"."""
+    if isinstance(fallback, dict):
+        fallback = None if fallback.get(k) is None else str(fallback[k])
+    return opt(a, k) if opt(a, k) is not None else fallback
+
+
