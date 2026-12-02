@@ -185,3 +185,11 @@ def _cancel_client(a, me):
     return dict(message=admin("cancel", me, id=num(a, "client_id")).get("ok"))
 
 
+def _list_posts(a, me):
+    return db.rows("""
+        SELECT p.id, p.student_id AS client_id, u.name AS client, p.title, p.status, p.scheduled_at, p.error
+        FROM posts p JOIN users u ON u.id=p.student_id
+        WHERE (%s='' OR p.status=%s) AND (%s=0 OR p.student_id=%s)
+        ORDER BY COALESCE(p.scheduled_at, p.updated_at) DESC LIMIT 100""", s(a, "status"), s(a, "status"), num(a, "client_id"), num(a, "client_id"))
+
+
