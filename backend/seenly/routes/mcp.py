@@ -143,3 +143,11 @@ def quiet():
 
 # ---------- the tools ----------
 
+def _list_clients(a, me):
+    q = "%" + s(a, "query") + "%"
+    return db.rows("""
+        SELECT u.id, u.name, u.email, u.phone, s.segment, s.college, s.company, s.linkedin_status, s.cancelled_on, u.created_at
+        FROM users u JOIN students s ON s.user_id=u.id
+        WHERE u.name LIKE %s OR u.email LIKE %s OR u.phone LIKE %s ORDER BY u.name LIMIT 200""", q, q, q)
+
+
