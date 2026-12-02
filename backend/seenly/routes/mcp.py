@@ -90,3 +90,14 @@ def team_message(mid):
 
 # ---------- calling the admin pages' handlers as the admin ----------
 
+def _admin_attr(name):
+    for mod in ("admin", "admin2"):
+        try:
+            m = importlib.import_module(f"{__package__}.{mod}")
+        except ModuleNotFoundError:
+            continue
+        if hasattr(m, name):
+            return getattr(m, name)
+    raise AttributeError(f"admin route {name} isn't ported yet")
+
+
