@@ -250,3 +250,9 @@ def _edit_message(a, me):
     return dict(ok=True)
 
 
+def _delete_message(a, me):
+    team_message(num(a, "message_id"))
+    db.run("DELETE FROM messages WHERE id=%s", num(a, "message_id"))
+    return dict(ok=True)
+
+
