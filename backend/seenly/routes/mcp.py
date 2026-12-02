@@ -32,3 +32,7 @@ def tool(name, description, action, required, props, run):
                        action=action, run=run)
 
 
+def p(type_, description):
+    return dict(type=type_, description=description)
+
+
