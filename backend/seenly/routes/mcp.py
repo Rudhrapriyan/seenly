@@ -53,3 +53,7 @@ def opt(a, k):
     return None if a.get(k) is None or not _s(a[k]).strip() else _s(a[k]).strip()
 
 
+def s(a, k):
+    return "" if a.get(k) is None else _s(a[k]).strip()
+
+
