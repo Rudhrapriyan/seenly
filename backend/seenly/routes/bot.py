@@ -18,3 +18,9 @@ def check(auth):
         raise posts.NotFound()
 
 
+@r.get("/rewrites")
+def queue(authorization: str = Header("")):
+    check(authorization)
+    return posts.rewrite_queue()
+
+
