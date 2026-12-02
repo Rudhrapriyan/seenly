@@ -26,3 +26,41 @@ function Field({ k, v }) {
   }
 }
 
+export default function Settings({ data }) {
+  const { can, menuAll = [] } = useSession()
+  const edit = can?.settings === 'edit'
+  return (
+    <main id="main" className="wrap" style={{ maxWidth: 700 }}>
+      <Head title="Settings | Sync" desc="Settings" />
+      <h1>Settings</h1>
+      <Flash />
+      <h2>Menu</h2>
+      {/* Form's submit reloads the session after a save, so the sidebar picks up the new menu. */}
+      <Form action="/admin/settings/menu" className="panel">
+        <p className="muted small" style={{ marginTop: 0 }}>Tick the tabs you rarely use. They move under "More" at the bottom of your menu, still one click away. This changes only your menu, not your teammates'.</p>
+        <fieldset className="menu-pick">
+          <legend className="sr">Tabs to hide</legend>
+          {menuAll.filter(t => t.key !== 'today' && t.key !== 'settings').map(t => (
+            <label key={t.key} className="check"><input type="checkbox" name="hide" value={t.key} defaultChecked={t.hidden} /><span>{t.label}</span></label>
+          ))}
+        </fieldset>
+        <p><button>Save menu</button></p>
+      </Form>
+      {data.settings != null && <>
+        <h2>Shared settings</h2>
+        <Form action="/admin/settings" className="panel">
+          <fieldset disabled={!edit} style={{ border: 0, padding: 0, margin: 0 }}>
+            {data.settings.map(s => <Field key={s.k} k={s.k} v={s.v} />)}
+            {edit && <p><button>Save</button></p>}
+          </fieldset>
+        </Form>
+        <h2>Set on the server</h2>
+        <div className="panel">
+          <p>Email (Mailjet): <strong>{data.mail ? 'configured' : 'not configured, emails are written to the log'}</strong></p>
+          <p>Posting provider Workspace key: <strong>{data.workspace ? 'set, connect links available' : 'not set, use per-student keys'}</strong></p>
+          <p className="muted small">These come from environment variables (MAILJET_API_KEY, MAILJET_SECRET_KEY, MAIL_FROM, POSTING_WORKSPACE_KEY, SEENLY_ENC_KEY) and are never stored in the database.</p>
+        </div>
+      </>}
+    </main>
+  )
+}
