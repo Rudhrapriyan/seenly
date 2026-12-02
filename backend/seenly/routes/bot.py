@@ -24,3 +24,15 @@ def queue(authorization: str = Header("")):
     return posts.rewrite_queue()
 
 
+@r.post("/rewrites/{id}")
+def rewrite(id: int, authorization: str = Header(""), body: str = Form("")):
+    check(authorization)
+    try:
+        if not body.strip() or len(body) > 3000:
+            raise Problem("A post needs 1 to 3,000 characters.")
+        admin = db.val("SELECT id FROM users WHERE role='admin' AND active ORDER BY id LIMIT 1")
+        posts.rewrite(id, body.strip(), admin)
+    except Problem as e:
+        # Java answered a refused rewrite with a page (200), which the script reports as "refused" and moves on.
+        return dict(ok=False, error=str(e))
+    return dict(ok=True)
