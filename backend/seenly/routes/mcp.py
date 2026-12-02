@@ -1,0 +1,34 @@
+"""An MCP server for the founder's own Claude, on any laptop (McpController.java): claude mcp add --transport http seenly
+https://<site>/mcp --header "Authorization: Bearer $SEENLY_BOT_TOKEN". Off (404) unless SEENLY_BOT_TOKEN is set.
+Each call runs as the first active admin, and writes go through the admin route handlers, so they get the same checks,
+history and notifications as the admin pages. Read only: activity, reviews, payments, enquiries.
+ponytail: stateless JSON-RPC over POST, no SSE or sessions; move to the MCP SDK if tools need streaming.
+"""
+import datetime
+import importlib
+import inspect
+import json
+import re
+import typing
+
+import pymysql
+from fastapi import APIRouter, Body, Header, HTTPException, Request, params
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, Response
+from pydantic.fields import FieldInfo
+
+from .. import activity, db, messages, posts
+from ..web import USER_SQL, Problem
+from .bot import check
+
+r = APIRouter()
+
+TOOLS = {}
+
+
+def tool(name, description, action, required, props, run):
+    """action: for tools that change something, the activity log's action name, as if posted from the admin pages."""
+    TOOLS[name] = dict(name=name, description=description, inputSchema=dict(type="object", properties=props, required=required),
+                       action=action, run=run)
+
+
