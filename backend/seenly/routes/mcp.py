@@ -236,3 +236,8 @@ def _list_messages(a, me):
         WHERE m.from_client AND m.read_at IS NULL ORDER BY m.id""")
 
 
+def _send_message(a, me):
+    admin("reply", me, id=num(a, "client_id"), body=s(a, "body"))
+    return dict(ok=True)
+
+
