@@ -137,3 +137,9 @@ def admin(handler, me, /, **kw):
     return out or {}
 
 
+def quiet():
+    return _admin_attr("QUIET")
+
+
+# ---------- the tools ----------
+
