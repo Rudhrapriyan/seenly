@@ -115,3 +115,25 @@ def _coerce(v, ann):
     return v
 
 
+def admin(handler, me, /, **kw):
+    """Java's admin.someHandler(...): calls the handler with the Java @RequestParam names; the logged-in user, the
+    request and any form field not given are filled in. Returns the go() dict ({redirect, ok?, error?})."""
+    fn = _admin_attr(handler)
+    fake = Request({"type": "http", "method": "POST", "path": "/mcp", "headers": [], "query_string": b"", "client": None,
+                    "state": {"me": me}, "session": {}})
+    args = {}
+    for prm in inspect.signature(fn, eval_str=True).parameters.values():
+        if prm.name in kw:
+            args[prm.name] = _coerce(kw[prm.name], prm.annotation)
+        elif prm.annotation is Request:
+            args[prm.name] = fake
+        elif isinstance(prm.default, params.Depends):
+            args[prm.name] = me
+        elif isinstance(prm.default, FieldInfo):
+            args[prm.name] = None if prm.default.is_required() else prm.default.get_default(call_default_factory=True)
+    out = fn(**args)
+    if isinstance(out, Response):
+        out = json.loads(out.body or b"{}")
+    return out or {}
+
+
