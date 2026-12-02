@@ -217,3 +217,8 @@ def _save_post(a, me):
     return out
 
 
+def _send_post(a, me):
+    admin("send", me, id=num(a, "post_id"))
+    return dict(status=posts.get(num(a, "post_id"))["status"])
+
+
