@@ -256,3 +256,10 @@ def _delete_message(a, me):
     return dict(ok=True)
 
 
+def _list_notes(a, me):
+    return db.rows("""
+        SELECT n.id, n.body, n.created_at, u.name author FROM notes n JOIN users u ON u.id=n.author_id
+        WHERE n.student_id=%s OR n.enquiry_id IN (SELECT id FROM enquiries WHERE student_id=%s) ORDER BY n.created_at DESC""",
+                   num(a, "client_id"), num(a, "client_id"))
+
+
