@@ -222,3 +222,8 @@ def _send_post(a, me):
     return dict(status=posts.get(num(a, "post_id"))["status"])
 
 
+def _delete_post(a, me):
+    admin("deletePost", me, id=num(a, "post_id"))
+    return dict(ok=True)
+
+
