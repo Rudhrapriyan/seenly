@@ -180,3 +180,8 @@ def _update_client(a, me):
     return dict(ok=True)
 
 
+def _cancel_client(a, me):
+    client(num(a, "client_id"))
+    return dict(message=admin("cancel", me, id=num(a, "client_id")).get("ok"))
+
+
