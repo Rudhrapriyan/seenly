@@ -151,3 +151,12 @@ def _list_clients(a, me):
         WHERE u.name LIKE %s OR u.email LIKE %s OR u.phone LIKE %s ORDER BY u.name LIMIT 200""", q, q, q)
 
 
+def _get_client(a, me):
+    c = {k: v for k, v in client(num(a, "client_id")).items()
+         if k not in ("linkedin_password_enc", "resume_text", "resume_path", "setup_json", "visitor")}
+    c["plans"] = db.rows("SELECT x.*, pl.name plan FROM subscriptions x JOIN plans pl ON pl.id=x.plan_id WHERE x.student_id=%s ORDER BY x.starts_on DESC",
+                         num(a, "client_id"))
+    c["posts"] = db.rows("SELECT id, title, status, scheduled_at FROM posts WHERE student_id=%s ORDER BY scheduled_at DESC LIMIT 20", num(a, "client_id"))
+    return c
+
+
