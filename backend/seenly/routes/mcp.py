@@ -201,3 +201,19 @@ def _get_post(a, me):
     return post
 
 
+def _save_post(a, me):
+    pid = None if opt(a, "post_id") is None else num(a, "post_id")
+    old = {} if pid is None else posts.get(pid)
+    at = orr(a, "scheduled_at", None if old.get("scheduled_at") is None else old["scheduled_at"].isoformat())
+    if at is None:
+        raise Problem("Give scheduled_at, e.g. 2026-11-20T10:00.")
+    student = num(a, "client_id") if pid is None else old["student_id"]
+    res = admin("savePost", me, id=pid, studentId=student, title=orr(a, "title", old), body=orr(a, "body", old),
+                scheduledAt=datetime.datetime.fromisoformat(at), image=None, action="send" if s(a, "send") == "true" else "save")
+    saved = rid(res["redirect"])
+    out = dict(post_id=saved, status=posts.get(saved)["status"])
+    if res.get("error") is not None:
+        out["warning"] = res["error"]
+    return out
+
+
