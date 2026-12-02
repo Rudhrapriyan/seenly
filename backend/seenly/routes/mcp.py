@@ -193,3 +193,11 @@ def _list_posts(a, me):
         ORDER BY COALESCE(p.scheduled_at, p.updated_at) DESC LIMIT 100""", s(a, "status"), s(a, "status"), num(a, "client_id"), num(a, "client_id"))
 
 
+def _get_post(a, me):
+    pid = num(a, "post_id")
+    post = dict(posts.get(pid))
+    post["comments"] = db.rows("SELECT c.body, c.created_at, u.name, u.role FROM post_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=%s ORDER BY c.id", pid)
+    post["versions"] = db.rows("SELECT v.body, v.created_at, u.name FROM post_versions v LEFT JOIN users u ON u.id=v.edited_by WHERE v.post_id=%s ORDER BY v.id DESC", pid)
+    return post
+
+
