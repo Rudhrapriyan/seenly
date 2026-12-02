@@ -45,3 +45,7 @@ CLIENT_ID = p("integer", "A client's id, from list_clients")
 
 # ---------- argument helpers (same rules as the Java ones) ----------
 
+def _s(v):
+    return ("true" if v else "false") if isinstance(v, bool) else str(v)
+
+
