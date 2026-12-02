@@ -80,3 +80,13 @@ def client(cid):
     return c
 
 
+def team_message(mid):
+    row = db.row("SELECT from_client FROM messages WHERE id=%s", mid)
+    if row is None:
+        raise posts.NotFound()
+    if row["from_client"]:
+        raise Problem("That message is from the client: only the team's own messages can be changed.")
+
+
+# ---------- calling the admin pages' handlers as the admin ----------
+
