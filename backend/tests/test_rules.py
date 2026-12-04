@@ -37,3 +37,7 @@ def referred(phone):
     return payments.create_student("Test Student", phone + "@x.test", phone, "C", "2", "B", ravi_code())
 
 
+def rewards(referred_id):
+    return db.val("SELECT COUNT(*) FROM referral_rewards WHERE referred_id=%s", referred_id)
+
+
