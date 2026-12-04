@@ -142,3 +142,13 @@ def test_approve_anytime_even_while_changes_are_requested():
     assert posts.get(pid)["approved_via"] == "student"
 
 
+def test_silent_posts_auto_approve_but_remarks_hold_them():
+    silent = pending_post(RAVI, in_days(3))
+    remarked = pending_post(RAVI, in_days(3))
+    posts.student_message(remarked, RAVI, "wait, one thing")
+    db.run("UPDATE posts SET auto_approve_at=%s WHERE id IN (%s,%s)", datetime.now() - timedelta(minutes=1), silent, remarked)
+    posts.auto_approve_due()
+    assert posts.get(silent)["approved_via"] == "auto"
+    assert posts.get(remarked)["status"] == "pending_approval"
+
+
