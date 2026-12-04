@@ -361,3 +361,7 @@ def text(t, error):
     return dict(content=[dict(type="text", text=t)], isError=error)
 
 
+def _java_map(m):
+    return "{" + ", ".join(f"{k}={_s(v)}" for k, v in m.items()) + "}"
+
+
