@@ -57,3 +57,8 @@ for name, prefix in ROUTERS:
         app.include_router(mod.raw)
 
 
+@app.get("/healthz", response_class=PlainTextResponse)
+def healthz():
+    return "ok"
+
+
