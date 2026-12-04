@@ -41,3 +41,7 @@ def rewards(referred_id):
     return db.val("SELECT COUNT(*) FROM referral_rewards WHERE referred_id=%s", referred_id)
 
 
+def pay(student, plan, amount, months, on):
+    payments.record(student, plan, amount, "upi", on, months, None, False, False, ADMIN)
+
+
