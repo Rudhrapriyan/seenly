@@ -78,3 +78,8 @@ def test_refunded_payment_never_counts():
     assert rewards(s) == 0
 
 
+def test_linkedin_link_means_they_have_an_account():
+    assert payments.Profile("student", None, None, None, "new", "linkedin.com/in/x")["linkedinStatus"] == "has_account"
+    assert payments.Profile("student", None, None, None, "new", " ")["linkedinStatus"] == "new"
+
+
