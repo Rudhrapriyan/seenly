@@ -124,3 +124,14 @@ def test_approvals_capped_by_plan():
         posts.approve(ids[5], s)
 
 
+def test_student_gets_the_full_reply_window():
+    # Sending a post due in 2 hours would leave no time to reply: refused.
+    pid = posts.save(None, RAVI, "t", "body", datetime.now() + timedelta(hours=2), None, ADMIN)
+    with pytest.raises(Problem):
+        posts.send_for_approval(pid, ADMIN)
+    # Due in 3 days: auto-approve is 24h before the post time.
+    at = in_days(3).replace(microsecond=0)
+    ok = pending_post(RAVI, at)
+    assert posts.get(ok)["auto_approve_at"] == at - timedelta(hours=24)
+
+
