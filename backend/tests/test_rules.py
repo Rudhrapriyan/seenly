@@ -55,3 +55,7 @@ def pending_post(student, at):
     return pid
 
 
+def in_days(n):
+    return datetime.now() + timedelta(days=n)
+
+
