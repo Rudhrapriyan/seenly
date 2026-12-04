@@ -83,3 +83,8 @@ def test_linkedin_link_means_they_have_an_account():
     assert payments.Profile("student", None, None, None, "new", " ")["linkedinStatus"] == "new"
 
 
+def test_self_referral_is_rejected():
+    with pytest.raises(Problem):  # same phone as Ravi, using Ravi's code
+        payments.create_student("Ravi Again", "ravi2@x.test", "9876544821", None, None, None, ravi_code())
+
+
