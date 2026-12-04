@@ -45,3 +45,7 @@ def pay(student, plan, amount, months, on):
     payments.record(student, plan, amount, "upi", on, months, None, False, False, ADMIN)
 
 
+def months_ago(n):
+    return plus_months(date.today(), -n)
+
+
