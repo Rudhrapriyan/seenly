@@ -335,3 +335,25 @@ tool("list_enquiries", "Enquiries from the website, newest first (100 max). Stat
 
 # ---------- JSON-RPC ----------
 
+@r.post("/mcp")
+def rpc(req: dict = Body(...), authorization: str = Header("")):
+    check(authorization)
+    rid_ = req.get("id")
+    if rid_ is None:
+        return Response(status_code=202)  # a notification, e.g. notifications/initialized
+    prm = req.get("params") if isinstance(req.get("params"), dict) else {}
+    method = str(req.get("method"))
+    if method == "initialize":
+        result = dict(protocolVersion=prm.get("protocolVersion", "2025-06-18"), capabilities=dict(tools={}),
+                      serverInfo=dict(name="seenly", version="1"))
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = dict(tools=[dict(name=t["name"], description=t["description"], inputSchema=t["inputSchema"]) for t in TOOLS.values()])
+    elif method == "tools/call":
+        result = call(prm)
+    else:
+        return dict(jsonrpc="2.0", id=rid_, error=dict(code=-32601, message=f"Unknown method {req.get('method')}"))
+    return JSONResponse(jsonable_encoder(dict(jsonrpc="2.0", id=rid_, result=result)))
+
+
