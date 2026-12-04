@@ -135,3 +135,10 @@ def test_student_gets_the_full_reply_window():
     assert posts.get(ok)["auto_approve_at"] == at - timedelta(hours=24)
 
 
+def test_approve_anytime_even_while_changes_are_requested():
+    pid = pending_post(RAVI, in_days(3))
+    posts.request_changes(pid, RAVI, "fix the opening")
+    posts.approve(pid, RAVI)  # allowed; no key in the seed, so it lands on failed after approval
+    assert posts.get(pid)["approved_via"] == "student"
+
+
