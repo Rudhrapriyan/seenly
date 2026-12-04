@@ -62,3 +62,10 @@ def healthz():
     return "ok"
 
 
+@app.get("/uploads/{name}")
+def uploads(name: str):
+    """Public files only (post images the posting provider fetches); private ones go through checked routes."""
+    from . import blobs
+    return blobs.public_file(name)
+
+
