@@ -88,3 +88,11 @@ def test_self_referral_is_rejected():
         payments.create_student("Ravi Again", "ravi2@x.test", "9876544821", None, None, None, ravi_code())
 
 
+def test_six_month_plan_counts_only_after_three_months():
+    s = referred("9000033333")
+    pay(s, SIX_MONTH_PRO, 2499, 6, months_ago(1))
+    assert rewards(s) == 0
+    payments.check_referral(s, plus_months(date.today(), 2))
+    assert db.val("SELECT amount FROM referral_rewards WHERE referred_id=%s", s) == 250
+
+
