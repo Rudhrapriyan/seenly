@@ -96,3 +96,16 @@ def test_six_month_plan_counts_only_after_three_months():
     assert db.val("SELECT amount FROM referral_rewards WHERE referred_id=%s", s) == 250
 
 
+def test_post_state_machine():
+    pid = posts.save(None, RAVI, "t", "v1", in_days(2), None, ADMIN)
+    with pytest.raises(Problem):  # drafts can't be approved
+        posts.approve(pid, RAVI)
+    posts.send_for_approval(pid, ADMIN)
+    posts.request_changes(pid, RAVI, "shorter please")
+    posts.save(pid, RAVI, "t", "v2", in_days(2), None, ADMIN)
+    assert posts.get(pid)["status"] == "pending_approval"
+    assert db.val("SELECT COUNT(*) FROM post_versions WHERE post_id=%s", pid) == 2
+    with pytest.raises(posts.NotFound):  # someone else's post
+        posts.approve(pid, 4)
+
+
