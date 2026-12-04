@@ -15,3 +15,13 @@ def schema():
     migrate.migrate(seed=True)
 
 
+@pytest.fixture(autouse=True)
+def rollback(schema):
+    c = db.conn()
+    db._local.in_tx = True
+    c.begin()
+    try:
+        yield
+    finally:
+        c.rollback()
+        db._local.in_tx = False
