@@ -59,3 +59,13 @@ def in_days(n):
     return datetime.now() + timedelta(days=n)
 
 
+def test_referral_reward_only_after_third_payment():
+    s = referred("9000011111")
+    pay(s, GROWTH, 249, 1, months_ago(2))
+    pay(s, GROWTH, 299, 1, months_ago(1))
+    assert rewards(s) == 0
+    pay(s, GROWTH, 299, 1, date.today())
+    assert rewards(s) == 1
+    assert db.val("SELECT amount FROM referral_rewards WHERE referred_id=%s", s) == 85  # 10% of 249 + 299 + 299
+
+
