@@ -33,3 +33,7 @@ def ravi_code():
     return db.val("SELECT ref_code FROM students WHERE user_id=%s", RAVI)
 
 
+def referred(phone):
+    return payments.create_student("Test Student", phone + "@x.test", phone, "C", "2", "B", ravi_code())
+
+
