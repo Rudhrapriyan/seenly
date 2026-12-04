@@ -74,3 +74,13 @@ def api_404(rest: str):
     return JSONResponse({"error": "Not found"}, 404)
 
 
+@app.get("/{rest:path}")
+def spa(rest: str):
+    """Built files as they are, the React app for every page path."""
+    f = (DIST / rest).resolve()
+    if rest and f.is_file() and DIST in f.parents:
+        cache = "public, max-age=604800" if rest.startswith(("assets/", "fonts/", "img/")) else "no-cache"
+        return FileResponse(f, headers={"Cache-Control": cache})
+    if not (DIST / "index.html").exists():
+        return PlainTextResponse("Frontend not built: cd frontend && npm run build (or use npm run dev on :5173)", 503)
+    return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
