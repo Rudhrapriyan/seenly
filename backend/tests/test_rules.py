@@ -1,0 +1,27 @@
+"""The business rules from the brief (RulesTest.java), against the service modules. Runs on seenly_test_py with the dev seed;
+each test rolls back (conftest). Checks that went through Spring MockMvc pages belong to the route tests; where a rule
+lives in a service, the service is checked here instead."""
+import base64
+import io
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+from starlette.datastructures import Headers, UploadFile
+
+from seenly import activity, blobs, db, messages, payments, plans, posts, push, resumes, visits, web, wins
+from seenly.payments import plus_months
+from seenly.web import Problem
+
+ADMIN, STAFF, RAVI = 1, 2, 3  # from the dev seed; Ravi (old code RAVI4821) is on an active Pro plan
+STARTER, GROWTH, SIX_MONTH_PRO = 1, 2, 5
+ANDROID = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36"
+
+
+def upload(name, ctype, data):
+    return UploadFile(io.BytesIO(data), filename=name, headers=Headers({"content-type": ctype}))
+
+
