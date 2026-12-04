@@ -269,3 +269,69 @@ def _add_note(a, me):
     return dict(ok=True)
 
 
+def _list_payments(a, me):
+    return db.rows("""
+        SELECT p.*, u.name client, r.name recorded_by_name FROM payments p JOIN users u ON u.id=p.student_id
+        LEFT JOIN users r ON r.id=p.recorded_by WHERE (%s=0 OR p.student_id=%s) ORDER BY p.paid_on DESC, p.id DESC LIMIT 200""",
+                   num(a, "client_id"), num(a, "client_id"))
+
+
+tool("list_clients", "Clients, searched by name, email or phone. Blank query = everyone (200 max).", None, [],
+     dict(query=p("string", "Part of a name, email or phone")), _list_clients)
+tool("get_client", "One client's details, plans, onboarding answers and recent posts.", None, ["client_id"], dict(client_id=CLIENT_ID), _get_client)
+tool("create_client", "Adds a client (no login invite is sent).", "createStudent", ["name", "email", "phone"],
+     dict(name=p("string", "Full name"), email=p("string", "Email"), phone=p("string", "Phone, 10+ digits"),
+          segment=one_of("Default student", "student", "professional"), college=p("string", ""), year=p("string", ""),
+          branch=p("string", ""), company=p("string", ""), job_title=p("string", ""),
+          referral_code=p("string", "Another client's referral code")), _create_client)
+tool("update_client", "Changes a client's details. Only the fields given change; each change shows in the field's history.",
+     "updateStudent", ["client_id"],
+     dict(client_id=CLIENT_ID, name=p("string", ""), email=p("string", ""), phone=p("string", ""), segment=one_of("", "student", "professional"),
+          college=p("string", ""), year=p("string", ""), branch=p("string", ""), company=p("string", ""), job_title=p("string", ""),
+          experience=p("string", ""), linkedin_url=p("string", ""), dob=p("string", "Date of birth, YYYY-MM-DD"),
+          linkedin_status=one_of("", "has_account", "new", "set_up")), _update_client)
+tool("cancel_client", "Cancels a client, the app's way of deleting one: pulls their scheduled posts and detaches their posting account. "
+     "Their history stays.", "cancel", ["client_id"], dict(client_id=CLIENT_ID), _cancel_client)
+
+tool("list_posts", "LinkedIn posts, newest first (100 max), optionally for one client or one status.", None, [],
+     dict(client_id=CLIENT_ID, status=one_of("", "draft", "pending_approval", "changes_requested", "approved", "scheduled", "published", "failed")),
+     _list_posts)
+tool("get_post", "One post with its text, comments and earlier versions.", None, ["post_id"], dict(post_id=p("integer", "A post's id")), _get_post)
+tool("save_post", "Creates a post (no post_id) or edits one. Edits work only before approval or after a failure. "
+     "send=true sends a draft to the client for approval. No images: add those on the website.", "savePost", [],
+     dict(post_id=p("integer", "Leave out to create a new post"), client_id=p("integer", "Needed for a new post"),
+          title=p("string", "150 characters max"), body=p("string", "The post text, 3000 characters max"),
+          scheduled_at=p("string", "When it goes out, IST, YYYY-MM-DDTHH:MM"), send=p("boolean", "Also send it to the client for approval")),
+     _save_post)
+tool("send_post", "Sends a saved post to the client for approval.", "send", ["post_id"], dict(post_id=p("integer", "")), _send_post)
+tool("delete_post", "Deletes a draft. Posts past draft can't be deleted.", "deletePost", ["post_id"], dict(post_id=p("integer", "")), _delete_post)
+
+tool("list_messages", "With client_id: that client's whole chat. Without: messages from clients nobody has answered yet. "
+     "Reading here doesn't mark them read.", None, [], dict(client_id=CLIENT_ID), _list_messages)
+tool("send_message", "Sends a chat message to a client as you. They get a bell and an email.", "reply", ["client_id", "body"],
+     dict(client_id=CLIENT_ID, body=p("string", "2000 characters max")), _send_message)
+tool("edit_message", "Changes the text of a message the team sent. The email the client already got keeps the old text.",
+     "editMessage", ["message_id", "body"], dict(message_id=p("integer", ""), body=p("string", "2000 characters max")), _edit_message)
+tool("delete_message", "Deletes a message the team sent. Clients' own messages can't be deleted.", "deleteMessage",
+     ["message_id"], dict(message_id=p("integer", "")), _delete_message)
+
+tool("list_notes", "Team notes on a client, including notes from their enquiry, newest first.", None, ["client_id"],
+     dict(client_id=CLIENT_ID), _list_notes)
+tool("add_note", "Adds a team note to a client's page. Clients never see notes.", "studentNote", ["client_id", "body"],
+     dict(client_id=CLIENT_ID, body=p("string", "4000 characters max")), _add_note)
+
+tool("list_payments", "Payments, newest first (200 max), optionally for one client.", None, [], dict(client_id=CLIENT_ID), _list_payments)
+tool("list_reviews", "Clients' reviews of Sync, pending ones first.", None, [], {},
+     lambda a, me: db.rows("SELECT t.*, u.name FROM testimonials t JOIN users u ON u.id=t.student_id ORDER BY t.status='pending' DESC, t.created_at DESC"))
+tool("list_activity", "The activity log, newest first. With client_id: that client's timeline (100 max). Without: the Activity page (500 max).",
+     None, [], dict(client_id=CLIENT_ID),
+     lambda a, me: activity.for_student(num(a, "client_id"), quiet(), 0, 100) if num(a, "client_id") > 0 else activity.recent(None))
+tool("list_enquiries", "Enquiries from the website, newest first (100 max). Status defaults to new.", None, [],
+     dict(status=one_of("", "new", "contacted", "converted", "lost")),
+     lambda a, me: db.rows("""
+        SELECT id, name, phone, email, college, message, notes, follow_up_on, student_id, created_at
+        FROM enquiries WHERE status=%s ORDER BY id DESC LIMIT 100""", orr(a, "status", "new")))
+
+
+# ---------- JSON-RPC ----------
+
