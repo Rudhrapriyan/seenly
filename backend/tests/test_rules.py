@@ -29,3 +29,7 @@ def d64(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+def ravi_code():
+    return db.val("SELECT ref_code FROM students WHERE user_id=%s", RAVI)
+
+
