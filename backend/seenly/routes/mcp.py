@@ -365,3 +365,28 @@ def _java_map(m):
     return "{" + ", ".join(f"{k}={_s(v)}" for k, v in m.items()) + "}"
 
 
+def call(prm):
+    """Runs a tool as the first active admin, so the admin handlers see them as the logged-in user and writes are theirs."""
+    t = TOOLS.get(str(prm.get("name")))
+    if t is None:
+        return text(f"No tool named {prm.get('name')}", True)
+    args = prm.get("arguments") if isinstance(prm.get("arguments"), dict) else {}
+    me = db.row(USER_SQL + "role='admin' AND active ORDER BY id LIMIT 1")
+    me["admin"] = True
+    me = me
+    try:
+        out = t["run"](args, me)
+        if t["action"] is not None:
+            student = num(args, "client_id") if opt(args, "client_id") is not None \
+                else out.get("client_id") if isinstance(out, dict) and isinstance(out.get("client_id"), int) else None
+            detail = {k: v for k, v in args.items() if not k.endswith("_id")}
+            activity.log(me["id"], student, t["action"], "mcp", None, "via MCP " + _java_map(detail), None)
+        return text(json.dumps(jsonable_encoder(out), ensure_ascii=False, separators=(",", ":")), False)
+    except HTTPException as e:
+        return text("Not found." if e.status_code == 404 else str(e.detail), True)
+    except pymysql.err.IntegrityError as e:
+        if e.args and e.args[0] == 1062:
+            return text("That email or phone number is already used by another account.", True)
+        return text(str(e), True)
+    except Exception as e:
+        return text(str(e), True)
