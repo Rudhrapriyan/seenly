@@ -109,3 +109,18 @@ def test_post_state_machine():
         posts.approve(pid, 4)
 
 
+def test_approvals_capped_by_plan():
+    s = payments.create_student("Cap Test", "cap@x.test", "9000044444", None, None, None, None)
+    pay(s, STARTER, 199, 1, date.today())
+    at = in_days(3)
+    ids = []
+    for i in range(6):
+        pid = posts.save(None, s, f"p{i}", "body", at, None, ADMIN)
+        posts.send_for_approval(pid, ADMIN)
+        ids.append(pid)
+    for pid in ids[:5]:
+        posts.approve(pid, s)  # no posting key, so each lands on 'failed'; they still count as used
+    with pytest.raises(Problem, match="all 5 posts"):
+        posts.approve(ids[5], s)
+
+
