@@ -25,3 +25,7 @@ def upload(name, ctype, data):
     return UploadFile(io.BytesIO(data), filename=name, headers=Headers({"content-type": ctype}))
 
 
+def d64(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
