@@ -49,3 +49,9 @@ def months_ago(n):
     return plus_months(date.today(), -n)
 
 
+def pending_post(student, at):
+    pid = posts.save(None, student, "t", "body", at, None, ADMIN)
+    posts.send_for_approval(pid, ADMIN)
+    return pid
+
+
