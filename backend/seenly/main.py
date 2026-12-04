@@ -69,3 +69,8 @@ def uploads(name: str):
     return blobs.public_file(name)
 
 
+@app.api_route("/api/{rest:path}", methods=["GET", "POST"])
+def api_404(rest: str):
+    return JSONResponse({"error": "Not found"}, 404)
+
+
