@@ -357,3 +357,7 @@ def rpc(req: dict = Body(...), authorization: str = Header("")):
     return JSONResponse(jsonable_encoder(dict(jsonrpc="2.0", id=rid_, result=result)))
 
 
+def text(t, error):
+    return dict(content=[dict(type="text", text=t)], isError=error)
+
+
