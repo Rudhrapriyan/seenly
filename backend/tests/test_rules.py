@@ -69,3 +69,12 @@ def test_referral_reward_only_after_third_payment():
     assert db.val("SELECT amount FROM referral_rewards WHERE referred_id=%s", s) == 85  # 10% of 249 + 299 + 299
 
 
+def test_refunded_payment_never_counts():
+    s = referred("9000022222")
+    pay(s, GROWTH, 249, 1, months_ago(2))
+    pay(s, GROWTH, 299, 1, months_ago(1))
+    pay(s, GROWTH, 299, 1, date.today())
+    payments.refund(db.val("SELECT MAX(id) FROM payments WHERE student_id=%s", s))
+    assert rewards(s) == 0
+
+
