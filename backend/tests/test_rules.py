@@ -243,3 +243,16 @@ def test_win_problems_are_tied_to_their_fields():
     assert wins.problems("hack", "Something", "", "", "", "", [])["kind"] == "Pick what kind of win this is."
 
 
+def test_scores_keep_their_first_spelling_and_total():
+    wins.share(RAVI, "score", "Sem 4", "", "Semester CGPA", "7", "10", [])
+    wins.share(RAVI, "score", "Sem 5", "", "semester cgpa", "8", "", [])  # no total given: reuses /10
+    latest = wins.list(RAVI)[0]
+    assert latest["metric"] == "Semester CGPA"
+    assert latest["display"] == "8 / 10"
+    assert wins.score_history(wins.list(RAVI))[0]["entries"][1]["delta"] == "1"  # 7/10 -> 8/10
+    # One with a total, one without: shown, but not compared
+    rows = [{"metric": "Mock", "score": Decimal("8.2"), "display": "8.2", "created_at": datetime.now(), "id": 2},
+            {"metric": "Mock", "score": Decimal("7.4"), "out_of": Decimal(10), "display": "7.4 / 10", "created_at": datetime.now(), "id": 1}]
+    assert wins.score_history(rows)[0]["entries"][1].get("delta") is None
+
+
