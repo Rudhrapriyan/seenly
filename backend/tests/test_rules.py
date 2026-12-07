@@ -270,3 +270,13 @@ def test_payment_form_recorded_once_and_renewals_keep_the_day():
         payments.record(s, 3, 499, "upi", date.today(), 1, None, False, True, ADMIN)
 
 
+def test_refund_gives_spent_credit_back():
+    db.run("INSERT INTO referral_rewards (referrer_id, referred_id, amount, due_on) VALUES (%s,4,85,CURDATE())"
+           " ON DUPLICATE KEY UPDATE given_on=NULL, given_payment_id=NULL, referrer_id=VALUES(referrer_id)", RAVI)
+    before = payments.credit_due(RAVI)
+    paid = payments.record(RAVI, 3, 414, "cash", date.today(), 1, None, True, False, ADMIN)
+    assert payments.credit_due(RAVI) == 0
+    payments.refund(paid)
+    assert payments.credit_due(RAVI) == before
+
+
