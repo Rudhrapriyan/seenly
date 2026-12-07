@@ -336,3 +336,15 @@ def test_a_scheduled_message_goes_out_once_at_its_time_and_can_be_edited_until_t
         messages.unschedule(mid)
 
 
+def test_push_encryption_matches_the_rfc8291_test_vector():
+    as_key = push.private_key(d64("yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw"))
+    assert push.raw(as_key.public_key()) == d64("BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8")
+    out = push.encrypt("When I grow up, I want to be a watermelon".encode(),
+                       d64("BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4"),
+                       d64("BTBZMqHH6r4Tts7J_aSIgg"), as_key, d64("DGv6ra1nlYgDCS1FRnbzlw"))
+    # Appendix A gives the 86-byte header and the ciphertext separately; the body is the two, byte for byte.
+    header = d64("DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8")
+    sealed = d64("8pfeW0KbunFT06SuDKoJH9Ql87S1QUrdirN6GcG7sFz1y1sqLgVi1VhjVkHsUoEsbI_0LpXMuGvnzQ")
+    assert out == header + sealed
+
+
