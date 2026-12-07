@@ -460,3 +460,9 @@ def test_an_open_is_credited_only_with_what_followed_under_that_clients_code():
     assert p["enquiry_id"] is not None
 
 
+def test_a_sign_up_through_the_link_is_credited():
+    vid = "c" * 32
+    visits.referral_click(vid, RAVI, "10.0.0.2", ANDROID)
+    s = payments.create_student("Sign Up", "su@x.test", "9000055555", None, None, None, ravi_code())
+    db.run("UPDATE students SET visitor=%s WHERE user_id=%s", vid, s)
+    assert visits.clicks_for(RAVI)[0]["student_id"] == s
