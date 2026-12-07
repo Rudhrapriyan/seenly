@@ -131,3 +131,16 @@ def flows(p):
     b.close()
 
 
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name, detail if not ok else "")
+    if not ok:
+        problems.append(f"flow: {name} {detail}")
+
+
+with sync_playwright() as p:
+    visit_all(p)
+    flows(p)
+
+print("\nPROBLEMS:" if problems else "\nNo problems found.")
+for x in dict.fromkeys(problems):
+    print(" -", x)
