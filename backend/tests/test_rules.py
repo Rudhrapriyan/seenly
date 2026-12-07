@@ -182,3 +182,14 @@ def test_tracking_never_records_secrets():
     assert activity.describe({"password": ["hunter2"], "apiKey": ["sk_1"], "_csrf": ["x"], "title": ["Hello"]}) == "title=Hello"
 
 
+def test_offers_are_worked_out_from_real_data():
+    live = {"price": 399, "regular_price": 499, "seats_total": 10, "taken": 3}
+    expired = {"price": 399, "regular_price": 499, "offer_ends_on": date.today() - timedelta(days=1)}
+    plans.enrich_all([live, expired])
+    assert live["now_price"] == 399
+    assert live["was_price"] == 499
+    assert live["seats_left"] == 7
+    assert expired["now_price"] == 499  # offer over: regular price, no strike-through
+    assert expired["was_price"] is None
+
+
