@@ -152,3 +152,15 @@ def test_silent_posts_auto_approve_but_remarks_hold_them():
     assert posts.get(remarked)["status"] == "pending_approval"
 
 
+def test_claude_rewrites_need_the_students_own_approval():
+    pid = pending_post(RAVI, in_days(3))
+    posts.request_changes(pid, RAVI, "mention the hackathon")
+    queued = next(r for r in posts.rewrite_queue() if r["id"] == pid)
+    assert queued["remarks"] == ["mention the hackathon"]
+    posts.rewrite(pid, "new body", ADMIN)
+    assert posts.get(pid)["status"] == "pending_approval"
+    assert posts.get(pid)["auto_approve_at"] is None  # auto-posting is on for Ravi, but not for Claude's text
+    with pytest.raises(Problem):
+        posts.rewrite(pid, "again", ADMIN)
+
+
