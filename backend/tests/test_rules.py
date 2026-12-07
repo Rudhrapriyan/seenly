@@ -348,3 +348,11 @@ def test_push_encryption_matches_the_rfc8291_test_vector():
     assert out == header + sealed
 
 
+def test_vapid_token_is_signed_by_the_key_browsers_subscribe_with():
+    h, c, sig = push.jwt("https://fcm.googleapis.com").split(".")
+    raw_sig = d64(sig)
+    der = encode_dss_signature(int.from_bytes(raw_sig[:32], "big"), int.from_bytes(raw_sig[32:], "big"))
+    push.public_key(d64(push.public_key())).verify(der, f"{h}.{c}".encode(), ec.ECDSA(hashes.SHA256()))  # raises if bad
+    assert '"aud":"https://fcm.googleapis.com"' in d64(c).decode()
+
+
