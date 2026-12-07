@@ -164,3 +164,9 @@ def test_claude_rewrites_need_the_students_own_approval():
         posts.rewrite(pid, "again", ADMIN)
 
 
+def test_auto_posting_off_means_no_deadline():
+    db.run("UPDATE students SET auto_approve=FALSE WHERE user_id=%s", RAVI)
+    pid = pending_post(RAVI, in_days(3))
+    assert posts.get(pid)["auto_approve_at"] is None
+
+
