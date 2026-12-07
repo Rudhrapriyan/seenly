@@ -39,3 +39,8 @@ def text(tool, args):
     return t
 
 
+def call(tool, args):
+    t = text(tool, args)
+    return json.loads(t) if t.startswith("{") else {}
+
+
