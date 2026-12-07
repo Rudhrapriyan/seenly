@@ -368,3 +368,16 @@ def test_team_can_see_who_has_seen_a_message_to_many_clients():
     assert batch()["seen"] == 1
 
 
+def test_push_only_goes_to_real_push_services():
+    for ok in ["https://fcm.googleapis.com/fcm/send/abc", "https://web.push.apple.com/QK2l", "https://updates.push.services.mozilla.com/wpush/v2/x",
+               "https://wns2-par02p.notify.windows.com/w/?token=x", "https://fcm.googleapis.com:443/fcm/send/abc"]:
+        assert push.allowed_endpoint(ok), ok
+    for bad in ["https://127.0.0.1/x", "https://internal-host:8443/x", "http://fcm.googleapis.com/x", "https://fcm.googleapis.com:8443/x",
+                "https://fcm.googleapis.com.evil.test/x", "https://user@fcm.googleapis.com/x", "https://evilpush.apple.com.x.test/",
+                "https://169.254.169.254/latest", "not a url"]:
+        assert not push.allowed_endpoint(bad), bad
+    with pytest.raises(Problem):
+        push.subscribe(RAVI, "https://10.0.0.5/x", "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+                       "BTBZMqHH6r4Tts7J_aSIgg")
+
+
