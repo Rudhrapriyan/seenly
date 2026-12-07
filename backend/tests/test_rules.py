@@ -256,3 +256,17 @@ def test_scores_keep_their_first_spelling_and_total():
     assert wins.score_history(rows)[0]["entries"][1].get("delta") is None
 
 
+def test_payment_form_recorded_once_and_renewals_keep_the_day():
+    s = payments.create_student("Once", "once@x.test", "9000055555", None, None, None, None)
+    jan31 = date(2026, 1, 31)
+    token = "11111111-1111-1111-1111-111111111111"
+    payments.record(s, GROWTH, 299, "upi", jan31, 1, None, False, False, ADMIN, token)
+    payments.record(s, GROWTH, 299, "upi", jan31, 1, None, False, False, ADMIN, token)  # double-click
+    assert db.val("SELECT COUNT(*) FROM payments WHERE student_id=%s", s) == 1
+    assert db.val("SELECT ends_on FROM subscriptions WHERE student_id=%s AND status='active'", s) == date(2026, 2, 28)
+    payments.record(s, GROWTH, 299, "upi", date(2026, 2, 20), 1, None, False, False, ADMIN)
+    assert db.val("SELECT ends_on FROM subscriptions WHERE student_id=%s AND status='active'", s) == date(2026, 3, 31)
+    with pytest.raises(Problem, match="most posts"):
+        payments.record(s, 3, 499, "upi", date.today(), 1, None, False, True, ADMIN)
+
+
