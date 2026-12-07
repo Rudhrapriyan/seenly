@@ -26,3 +26,11 @@ def watch(page, who):
     page.on("response", lambda r: "/api/" in r.url and r.status >= 500 and problems.append(f"[{who}] {r.url} -> {r.status}"))
 
 
+def login(page, email):
+    page.goto(B + "/login")
+    page.fill("#email", email)
+    page.fill("#password", "seenly123")
+    page.click("button[type=submit]")
+    page.wait_for_url(lambda u: "/app" in u or "/admin" in u, timeout=10000)
+
+
