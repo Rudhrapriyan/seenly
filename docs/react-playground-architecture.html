@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Concepts Playground — Architecture</title>
+<meta name="claude:search" content="A step-by-step architecture walkthrough of a React 19 and TypeScript learning app: what happens when the app opens, when you click a page in the sidebar, when you open a protected admin page, and when a page asks for data from the in-browser mock API. Numbered flow diagrams in plain English for a team briefing.">
+<style>
+  :root { --fg:#1b1d22; --muted:#5d6370; --bg:#fbfaf7; --card:#ffffff; --line:#dcd8cf; --accent:#0e7490; --accent-soft:#e3f1f4; --yes:#15803d; --yes-soft:#e7f5ec; --no:#b45309; --no-soft:#fbf0e2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e9e7e2; --muted:#a3a29c; --bg:#16171a; --card:#1e2024; --line:#383a40; --accent:#22d3ee; --accent-soft:#16343a; --yes:#4ade80; --yes-soft:#17301f; --no:#fbbf24; --no-soft:#352a14; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:40px 24px 64px; }
+  .kicker { margin:0; color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+  h1 { font-size:32px; line-height:1.15; margin:6px 0 12px; }
+  .lede { margin:0; font-size:16px; color:var(--muted); }
+  code { font:12.5px ui-monospace, SFMono-Regular, Consolas, monospace; background:color-mix(in srgb, var(--fg) 7%, transparent); padding:1px 5px; border-radius:4px; }
+
+  /* Big picture */
+  .big { margin:26px 0 0; display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:stretch; gap:10px; }
+  .big .box { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .big .box b { display:block; font-size:15px; margin-bottom:4px; }
+  .big .box span { color:var(--muted); font-size:13.5px; }
+  .big .box.hl { border-color:var(--accent); background:var(--accent-soft); }
+  .big .arr { align-self:center; font-size:22px; color:var(--muted); }
+
+  .toc { margin:22px 0 0; padding:14px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .toc b { font-size:14px; }
+  .toc ol { margin:6px 0 0; padding-left:20px; }
+  .toc li { margin:2px 0; }
+
+  /* Flows */
+  section.flow { margin-top:44px; }
+  section.flow > h2 { font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
+  section.flow > h2 .tag { background:var(--accent); color:var(--bg); border-radius:8px; padding:2px 10px; font-size:15px; }
+  section.flow > p.when { margin:0 0 16px; color:var(--muted); }
+
+  .step { display:grid; grid-template-columns:44px 1fr; gap:14px; break-inside:avoid; }
+  .num { width:36px; height:36px; border-radius:50%; background:var(--accent); color:var(--bg); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:16px; margin-top:10px; }
+  .body { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px 16px; }
+  .body h3 { margin:0 0 3px; font-size:16px; }
+  .body p { margin:0; }
+  .body .code { margin-top:6px; font-size:13px; color:var(--muted); }
+  .down { display:grid; grid-template-columns:44px 1fr; gap:14px; height:26px; }
+  .down::before { content:""; justify-self:center; width:2px; background:var(--accent); height:100%; position:relative; }
+  .down.end::after { content:none; }
+
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+  .split > div { border-radius:10px; padding:10px 14px; border:1.5px solid; }
+  .split .y { border-color:var(--yes); background:var(--yes-soft); }
+  .split .n { border-color:var(--no); background:var(--no-soft); }
+  .split b { display:block; font-size:13px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:3px; }
+  .split .y b { color:var(--yes); } .split .n b { color:var(--no); }
+  .q { font-weight:700; }
+
+  .result { margin:0 0 0 58px; padding:12px 16px; border-radius:12px; background:var(--accent-soft); border:1.5px solid var(--accent); break-inside:avoid; }
+  .result b { color:var(--accent); }
+
+  .files { margin-top:48px; break-inside:avoid; }
+  .files h2 { font-size:22px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; }
+  th, td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  tr:last-child td { border-bottom:none; }
+  .overall { margin-top:48px; }
+  .overall h2 { font-size:22px; margin:0 0 4px; }
+  .overall p.when { margin:0; color:var(--muted); }
+  .overall figure { margin:14px 0 0; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .overall svg { display:block; width:100%; height:auto; color:var(--fg); }
+  .overall svg text { fill:currentColor; font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .overall .t { font-size:15px; font-weight:700; }
+  .overall .t2 { font-size:13.5px; font-weight:700; }
+  .overall .s { font-size:12px; fill:var(--muted); }
+  .overall .tag { font-size:10.5px; font-weight:700; letter-spacing:.06em; fill:var(--accent); }
+  .overall .yes { font-size:12px; fill:var(--yes); font-weight:600; }
+  .overall .no { font-size:12px; fill:var(--no); font-weight:600; white-space:pre; }
+  .overall .bx { fill:var(--card); stroke:var(--line); stroke-width:1.5; }
+  .overall .in { fill:color-mix(in srgb, var(--fg) 4%, var(--card)); stroke:var(--line); stroke-width:1.2; }
+  .overall .hl { fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.5; }
+  .overall .dash { fill:none; stroke:var(--muted); stroke-width:1.2; stroke-dasharray:5 4; }
+  .overall .ar { stroke:currentColor; stroke-width:1.5; fill:none; }
+  .overall .back { stroke-dasharray:5 4; }
+  footer { margin-top:36px; color:var(--muted); font-size:13px; }
+
+  @page { size:A4; margin:12mm; }
+  @media print {
+    body { background:#fff; font-size:13.5px; }
+    main { padding:0; max-width:none; }
+    section.flow { break-before:page; margin-top:0; }
+    .files { break-before:page; margin-top:0; }
+    .overall { break-before:page; margin-top:0; }
+    .overall figure { break-inside:avoid; padding:8px; }
+    .overall svg { max-height:235mm; }
+    footer { display:none; }
+  }
+  @media (max-width:640px) { .big { grid-template-columns:1fr; } .big .arr { transform:rotate(90deg); justify-self:center; } .split { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Frontend architecture · read top to bottom</p>
+  <h1>How the React Concepts Playground works, step by step</h1>
+  <p class="lede">It is a website that runs entirely in the browser. There is no real server: a small fake backend inside the browser answers the data requests. Below, the four things that happen in the app are each drawn as numbered steps.</p>
+</header>
+
+<div class="big" role="img" aria-label="The big picture: the browser loads the app, React shows the page you asked for, and the fake backend answers any data requests.">
+  <div class="box"><b>Browser</b><span>Loads one HTML page and one JavaScript entry file</span></div>
+  <div class="arr">→</div>
+  <div class="box"><b>React app</b><span>Sidebar plus the page that matches the URL</span></div>
+  <div class="arr">→</div>
+  <div class="box hl"><b>Fake backend</b><span>Answers <code>/api/…</code> requests from memory</span></div>
+</div>
+
+<div class="toc">
+  <b>The four flows</b>
+  <ol>
+    <li>Opening the app for the first time</li>
+    <li>Clicking a topic in the sidebar</li>
+    <li>Opening the protected Admin page</li>
+    <li>A page loading data</li>
+  </ol>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:14px">At the end: a table of the files, and one overall diagram with everything together.</p>
+</div>
+
+<!-- FLOW A -->
+<section class="flow">
+  <h2><span class="tag">Flow 1</span> Opening the app</h2>
+  <p class="when">Happens once, when you type the address or refresh the tab.</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>The browser loads index.html</h3>
+    <p>The page is almost empty: one blank box for React to fill, and one script tag.</p>
+    <div class="code">In the code: <code>index.html</code> → <code>&lt;div id="root"&gt;</code> and <code>src/main.tsx</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <h3>The fake backend is switched on first</h3>
+    <p>Before anything is drawn, the app replaces the browser's <code>fetch</code> with its own version. From now on, any request to <code>/api/…</code> is answered by the fake backend instead of the internet.</p>
+    <div class="code">In the code: first line of <code>main.tsx</code> → <code>import './api/mockServer'</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <h3>A data cache is created</h3>
+    <p>One shared cache remembers data that pages have loaded, so revisiting a page within 30 seconds shows it instantly without asking again.</p>
+    <div class="code">In the code: <code>new QueryClient(…)</code> with <code>staleTime: 30_000</code>, <code>retry: 1</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">4</div><div class="body">
+    <h3>React takes over the blank box and wraps the app in "providers"</h3>
+    <p>A provider makes something available to every page below it, like a power socket in every room. They are nested, outermost first:</p>
+    <p style="margin-top:6px"><b>StrictMode</b> (warns about mistakes in development) → <b>QueryClientProvider</b> (the data cache) → <b>AuthProvider</b> (who is logged in) → <b>RouterProvider</b> (which page to show).</p>
+    <div class="code">In the code: <code>createRoot(document.getElementById('root')).render(…)</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">5</div><div class="body">
+    <h3>The router reads the URL and draws the layout</h3>
+    <p>Every page shares one layout: the sidebar on the left and an empty page area on the right. Then the steps of Flow 2 fill the page area.</p>
+    <div class="code">In the code: <code>routes.tsx</code> → <code>RootLayout</code> with a sidebar built from <code>CONCEPTS</code></div>
+  </div></div>
+  <div class="down"></div>
+  <div class="result"><b>Result:</b> the app is on screen. This whole flow never runs again until you refresh.</div>
+</section>
+
+<!-- FLOW B -->
+<section class="flow">
+  <h2><span class="tag">Flow 2</span> Clicking a topic in the sidebar</h2>
+  <p class="when">Happens every time you move between pages, for example from "Props" to "State".</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>You click a link in the sidebar</h3>
+    <p>The URL changes (for example to <code>/state</code>), but the browser does <em>not</em> reload. React just swaps the page area. The clicked link is highlighted.</p>
+    <div class="code">In the code: <code>&lt;NavLink to="/state"&gt;</code> in <code>RootLayout.tsx</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <h3>The router finds the page for that URL</h3>
+    <p>It looks the URL up in the route list. An unknown URL goes to the "Not found" page.</p>
+    <div class="code">In the code: <code>createBrowserRouter([...])</code> in <code>routes.tsx</code>; <code>path: '*'</code> → NotFound</div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <p class="q">Has this page's code already been downloaded?</p>
+    <p>Each of the 20 topic pages is a separate file that is only downloaded the first time you open it. This keeps the first load small.</p>
+    <div class="split">
+      <div class="n"><b>No — first visit</b>While the file downloads, the page area shows <em>"Loading the page…"</em>.</div>
+      <div class="y"><b>Yes — visited before</b>Nothing to download, so this step is skipped.</div>
+    </div>
+    <div class="code">In the code: every page is <code>React.lazy(() =&gt; import(…))</code>; the layout wraps the page area in <code>&lt;Suspense fallback="Loading the page…"&gt;</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">4</div><div class="body">
+    <h3>The page appears in the page area</h3>
+    <p>Every topic page has the same shape: a live demo, why it matters, and interview questions.</p>
+    <div class="code">In the code: the page renders inside <code>&lt;Outlet /&gt;</code> using the shared <code>ConceptPage</code> component</div>
+  </div></div>
+  <div class="down"></div>
+  <div class="result"><b>Result:</b> the sidebar stays put and only the page area changes.</div>
+</section>
+
+<!-- FLOW C -->
+<section class="flow">
+  <h2><span class="tag">Flow 3</span> Opening the protected Admin page</h2>
+  <p class="when">Shows how a page can be locked to logged-in users. It goes through Flow 2, plus one check.</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>You go to /admin</h3>
+    <p>This route is wrapped in a guard component that runs before the page is shown.</p>
+    <div class="code">In the code: <code>&lt;ProtectedRoute /&gt;</code> wraps <code>admin</code> in <code>routes.tsx</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <p class="q">Is someone logged in?</p>
+    <p>The guard asks the login provider from Flow 1, step 4.</p>
+    <div class="split">
+      <div class="y"><b>Yes</b>The Admin page is shown.</div>
+      <div class="n"><b>No</b>You are sent to the <code>/protected-routes</code> page instead, and it remembers you were trying to reach <code>/admin</code>.</div>
+    </div>
+    <div class="code">In the code: <code>useAuth().isAuthenticated</code>; if false → <code>&lt;Navigate to="/protected-routes" replace state={{ from }} /&gt;</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <h3>If you were sent away: log in and go back</h3>
+    <p>The page says where you came from. Pressing the sign-in button logs you in (a pretend login, kept in memory), and then you can open Admin again.</p>
+    <div class="code">In the code: <code>auth.login('Vishnu')</code> in <code>ProtectedRoutesDemo.tsx</code>; the login is lost on refresh</div>
+  </div></div>
+  <div class="down"></div>
+  <div class="result"><b>Important:</b> this only hides the page in the browser. A real app's server must also check every request, because anyone can bypass browser code.</div>
+</section>
+
+<!-- FLOW D -->
+<section class="flow">
+  <h2><span class="tag">Flow 4</span> A page loading data</h2>
+  <p class="when">For example, the "API calls" page loading a list of users.</p>
+
+  <div class="step"><div class="num">1</div><div class="body">
+    <h3>The page asks for data</h3>
+    <p>The app shows three ways to do the same thing. All three end up calling the browser's <code>fetch</code>.</p>
+    <div class="split" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="y" style="border-color:var(--line);background:transparent"><b style="color:var(--fg)">fetch + useEffect</b>Write the loading and error handling yourself.</div>
+      <div class="y" style="border-color:var(--line);background:transparent"><b style="color:var(--fg)">axios</b>A helper library; reports errors for you.</div>
+      <div class="y" style="border-color:var(--line);background:transparent"><b style="color:var(--fg)">TanStack Query</b>Adds the cache, retries and refreshing.</div>
+    </div>
+    <div class="code">In the code: <code>src/concepts/16-api-calls</code>, <code>src/api/client.ts</code> (axios set to use <code>fetch</code>)</div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">2</div><div class="body">
+    <h3>While waiting, the page shows "Loading…"</h3>
+    <p>The request is asynchronous: the page stays usable and shows a loading message.</p>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">3</div><div class="body">
+    <p class="q">Does the URL start with /api/?</p>
+    <div class="split">
+      <div class="y"><b>Yes — the fake backend answers</b>It waits 450 ms to feel like a real network, then replies from data kept in memory: a list (GET), "created" (POST) or "deleted" (DELETE). Adding <code>?fail=1</code> makes it return an error on purpose.</div>
+      <div class="n"><b>No — passed on</b>The request goes to the normal browser <code>fetch</code> (for example, the app's own files).</div>
+    </div>
+    <div class="code">In the code: <code>src/api/mockServer.ts</code></div>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">4</div><div class="body">
+    <h3>The page shows the data, or an error message</h3>
+    <p>TanStack Query also keeps the result in the cache from Flow 1, step 3.</p>
+  </div></div>
+  <div class="down"></div>
+
+  <div class="step"><div class="num">5</div><div class="body">
+    <h3>After you add or delete a user, the list refreshes itself</h3>
+    <p>When a change succeeds, TanStack Query marks the cached list as out of date, so it loads it again through steps 1–4.</p>
+    <div class="code">In the code: <code>useMutation</code> → <code>queryClient.invalidateQueries({ queryKey: ['users'] })</code></div>
+  </div></div>
+  <div class="down"></div>
+  <div class="result"><b>Result:</b> the data demos work with no server at all. The fake data resets when you refresh the tab.</div>
+</section>
+
+<section class="files">
+  <h2>Where each part lives</h2>
+  <table>
+    <tr><th>File or folder</th><th>Its job</th><th>Used in</th></tr>
+    <tr><td><code>index.html</code></td><td>The single HTML page with the blank box</td><td>Flow 1</td></tr>
+    <tr><td><code>src/main.tsx</code></td><td>Starts everything: fake backend, cache, providers</td><td>Flow 1</td></tr>
+    <tr><td><code>src/api/mockServer.ts</code></td><td>The fake backend</td><td>Flow 1, 4</td></tr>
+    <tr><td><code>src/app/routes.tsx</code></td><td>List of URLs and which page each shows</td><td>Flow 1, 2, 3</td></tr>
+    <tr><td><code>src/app/RootLayout.tsx</code></td><td>Sidebar, page area, "Loading the page…"</td><td>Flow 1, 2</td></tr>
+    <tr><td><code>src/components/ProtectedRoute.tsx</code></td><td>The login check in front of Admin</td><td>Flow 3</td></tr>
+    <tr><td><code>src/context/AuthContext.tsx</code></td><td>Who is logged in, plus login and logout</td><td>Flow 1, 3</td></tr>
+    <tr><td><code>src/api/client.ts</code></td><td>The axios helper</td><td>Flow 4</td></tr>
+    <tr><td><code>src/hooks/</code></td><td>Reusable helpers: <code>useFetch</code>, <code>useDebounce</code>, <code>useLocalStorage</code></td><td>Topic pages</td></tr>
+    <tr><td><code>src/concepts/</code></td><td>The 20 topic pages and the interview page</td><td>Flow 2</td></tr>
+  </table>
+</section>
+
+<section class="overall">
+  <h2>Everything together</h2>
+  <p class="when">The four flows in one picture. Follow the arrows from the top. The small teal labels show which flow explains each part.</p>
+  <figure>
+  <svg viewBox="0 0 820 1010" role="img" aria-label="Overall diagram. You open the app; main.tsx switches on the fake backend, creates the data cache and adds the providers; the router reads the URL; the layout shows the sidebar and page area. Clicking a topic goes back to the router. The matching page is a topic page, the protected admin page or not found. Pages use shared helpers, which ask for data through fetch. Requests to /api go to the fake backend, others to the real network, and the data goes back to the page.">
+    <defs>
+      <marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+    </defs>
+
+    <!-- 1 open -->
+    <rect class="bx" x="210" y="20" width="400" height="54" rx="10"/>
+    <text class="t" x="226" y="44">You open the app</text>
+    <text class="s" x="226" y="63">The browser loads index.html (one blank box)</text>
+    <text class="tag" x="598" y="38" text-anchor="end">FLOW 1</text>
+    <line class="ar" x1="410" y1="74" x2="410" y2="106" marker-end="url(#oa)"/>
+
+    <!-- 2 main.tsx -->
+    <rect class="bx" x="110" y="108" width="600" height="112" rx="12"/>
+    <text class="t" x="126" y="132">main.tsx starts everything, in this order</text>
+    <text class="tag" x="698" y="126" text-anchor="end">FLOW 1</text>
+    <rect class="hl" x="126" y="148" width="180" height="56" rx="8"/>
+    <text class="t2" x="138" y="171">① Fake backend on</text>
+    <text class="s" x="138" y="190">replaces fetch</text>
+    <rect class="in" x="320" y="148" width="180" height="56" rx="8"/>
+    <text class="t2" x="332" y="171">② Data cache</text>
+    <text class="s" x="332" y="190">QueryClient, 30 s</text>
+    <rect class="in" x="514" y="148" width="180" height="56" rx="8"/>
+    <text class="t2" x="526" y="171">③ Providers</text>
+    <text class="s" x="526" y="190">Login · Cache · Router</text>
+    <line class="ar" x1="410" y1="220" x2="410" y2="252" marker-end="url(#oa)"/>
+
+    <!-- 3 router -->
+    <rect class="bx" x="210" y="254" width="400" height="54" rx="10"/>
+    <text class="t" x="226" y="278">The router reads the URL</text>
+    <text class="s" x="226" y="297">routes.tsx: which page goes with which URL</text>
+    <line class="ar" x1="410" y1="308" x2="410" y2="342" marker-end="url(#oa)"/>
+
+    <!-- 4 layout -->
+    <rect class="bx" x="110" y="344" width="600" height="112" rx="12"/>
+    <text class="t" x="126" y="368">RootLayout: the same frame on every page</text>
+    <rect class="in" x="126" y="384" width="200" height="56" rx="8"/>
+    <text class="t2" x="138" y="407">Sidebar</text>
+    <text class="s" x="138" y="426">a link for each topic</text>
+    <rect class="in" x="342" y="384" width="352" height="56" rx="8"/>
+    <text class="t2" x="354" y="407">Page area</text>
+    <text class="s" x="354" y="426">shows "Loading the page…", then the page</text>
+
+    <!-- loop: click a topic -->
+    <path class="ar" d="M126 412 H80 V281 H208" marker-end="url(#oa)"/>
+    <text class="tag" x="74" y="330" text-anchor="end">FLOW 2</text>
+    <text class="s" x="74" y="347" text-anchor="end">click a</text>
+    <text class="s" x="74" y="362" text-anchor="end">topic</text>
+
+    <line class="ar" x1="518" y1="440" x2="518" y2="488" marker-end="url(#oa)"/>
+
+    <!-- 5 which page -->
+    <rect class="dash" x="60" y="490" width="700" height="152" rx="12"/>
+    <text class="t" x="410" y="514" text-anchor="middle">Which page matches the URL?</text>
+    <rect class="in" x="76" y="528" width="214" height="100" rx="8"/>
+    <text class="t2" x="88" y="551">A topic page</text>
+    <text class="s" x="88" y="571">First visit: download its file</text>
+    <text class="s" x="88" y="588">while "Loading the page…" shows</text>
+    <text class="s" x="88" y="608">Then show the page</text>
+    <text class="tag" x="278" y="546" text-anchor="end">FLOW 2</text>
+    <rect class="in" x="304" y="528" width="248" height="100" rx="8"/>
+    <text class="t2" x="316" y="551">/admin</text>
+    <text class="tag" x="540" y="546" text-anchor="end">FLOW 3</text>
+    <text class="s" x="316" y="571">Logged in?</text>
+    <text class="yes" x="316" y="590">Yes → show the Admin page</text>
+    <text class="no" x="316" y="609">No → go to the login page,</text>
+    <text class="no" x="316" y="624">       remembering /admin</text>
+    <rect class="in" x="566" y="528" width="178" height="100" rx="8"/>
+    <text class="t2" x="578" y="551">Unknown URL</text>
+    <text class="s" x="578" y="571">→ "Not found" page</text>
+
+    <line class="ar" x1="183" y1="628" x2="183" y2="674" marker-end="url(#oa)"/>
+    <text class="s" x="192" y="660">the page runs</text>
+
+    <!-- 6 helpers -->
+    <rect class="bx" x="110" y="676" width="600" height="100" rx="12"/>
+    <text class="t" x="126" y="700">The page uses shared helpers</text>
+    <rect class="in" x="126" y="716" width="136" height="44" rx="8"/>
+    <text class="t2" x="136" y="735">useAuth()</text>
+    <text class="s" x="136" y="751">who is logged in</text>
+    <rect class="in" x="270" y="716" width="136" height="44" rx="8"/>
+    <text class="t2" x="280" y="735">Custom hooks</text>
+    <text class="s" x="280" y="751">useFetch and others</text>
+    <rect class="in" x="414" y="716" width="136" height="44" rx="8"/>
+    <text class="t2" x="424" y="735">axios client</text>
+    <text class="s" x="424" y="751">request helper</text>
+    <rect class="in" x="558" y="716" width="136" height="44" rx="8"/>
+    <text class="t2" x="568" y="735">TanStack Query</text>
+    <text class="s" x="568" y="751">cache + refresh</text>
+
+    <line class="ar" x1="410" y1="776" x2="410" y2="810" marker-end="url(#oa)"/>
+    <text class="s" x="420" y="798">asks for data</text>
+    <text class="tag" x="504" y="798">FLOW 4</text>
+
+    <!-- 7 fetch -->
+    <rect class="hl" x="250" y="812" width="320" height="50" rx="10"/>
+    <text class="t2" x="410" y="833" text-anchor="middle">window.fetch</text>
+    <text class="s" x="410" y="851" text-anchor="middle">(already replaced in step ①)</text>
+
+    <path class="ar" d="M410 862 V880 H220 V910" marker-end="url(#oa)"/>
+    <path class="ar" d="M410 880 H600 V910" marker-end="url(#oa)"/>
+    <text class="s" x="228" y="900">URL starts with /api/</text>
+    <text class="s" x="608" y="900">anything else</text>
+
+    <!-- 8 answers -->
+    <rect class="hl" x="60" y="912" width="320" height="84" rx="10"/>
+    <text class="t2" x="76" y="935">Fake backend (mockServer.ts)</text>
+    <text class="s" x="76" y="955">waits 450 ms, answers from memory</text>
+    <text class="s" x="76" y="973">list · created · deleted · ?fail=1 → error</text>
+    <rect class="bx" x="440" y="912" width="320" height="84" rx="10"/>
+    <text class="t2" x="456" y="935">Real network</text>
+    <text class="s" x="456" y="955">normal fetch, for example</text>
+    <text class="s" x="456" y="973">the app's own files</text>
+
+    <!-- return -->
+    <path class="ar back" d="M60 954 H36 V726 H108" marker-end="url(#oa)"/>
+    <text class="s" transform="translate(28 840) rotate(-90)" text-anchor="middle">data goes back to the page</text>
+  </svg>
+  </figure>
+  <p class="when" style="margin-top:12px">In short: <b>start once</b> (top), then <b>every click</b> goes back to the router, the right page is shown, and any data it needs comes from the <b>fake backend</b> (teal) inside the browser.</p>
+</section>
+
+<footer>Built with React 19, TypeScript, Vite, React Router 7, TanStack Query 5, axios and RxJS. No backend server.</footer>
+</main>
+</body>
+</html>
