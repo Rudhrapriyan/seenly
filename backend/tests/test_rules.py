@@ -381,3 +381,9 @@ def test_push_only_goes_to_real_push_services():
                        "BTBZMqHH6r4Tts7J_aSIgg")
 
 
+def test_deactivated_people_get_no_push_on_their_old_devices():
+    db.run("INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth) VALUES (%s, 'https://fcm.googleapis.com/fcm/send/old-phone', 'x', 'y')", STAFF)
+    db.run("UPDATE users SET active=FALSE WHERE id=%s", STAFF)
+    assert push.send(STAFF, "Sync", "Message from Ravi: hi", "/admin/messages/3") == 0
+
+
