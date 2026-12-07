@@ -414,3 +414,10 @@ def test_referral_open_and_plan_views_are_logged_and_join_the_enquiry():
     assert opens[0]["enquiry_id"] is not None
 
 
+def test_browser_names():
+    assert visits.browser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1") == "Safari on iPhone"
+    assert visits.browser("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36 Edg/130.0") == "Edge on Windows"
+    assert visits.browser("Mozilla/5.0 (Macintosh; Intel Mac OS X 14.0; rv:131.0) Gecko/20100101 Firefox/131.0") == "Firefox on Mac"
+    assert visits.browser(None) is None
+
+
