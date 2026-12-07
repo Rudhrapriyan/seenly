@@ -178,3 +178,7 @@ def test_staff_approval_needs_a_reason():
     assert posts.get(pid)["approved_via"] == "staff"
 
 
+def test_tracking_never_records_secrets():
+    assert activity.describe({"password": ["hunter2"], "apiKey": ["sk_1"], "_csrf": ["x"], "title": ["Hello"]}) == "title=Hello"
+
+
