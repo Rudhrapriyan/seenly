@@ -170,3 +170,11 @@ def test_auto_posting_off_means_no_deadline():
     assert posts.get(pid)["auto_approve_at"] is None
 
 
+def test_staff_approval_needs_a_reason():
+    pid = pending_post(RAVI, in_days(3))
+    with pytest.raises(Problem):
+        posts.approve_for_student(pid, STAFF, " ")
+    posts.approve_for_student(pid, STAFF, "WhatsApp, 3 Nov")
+    assert posts.get(pid)["approved_via"] == "staff"
+
+
