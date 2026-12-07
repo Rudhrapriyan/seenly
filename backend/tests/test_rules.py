@@ -432,3 +432,15 @@ def test_crawlers_and_repeats_dont_inflate_referral_opens():
     assert opens() == 1
 
 
+def test_beacons_from_tab_switches_add_up_in_one_row_without_ip():
+    vid = "a" * 32
+    visits.plan_views(vid, RAVI, "/pricing", ["Growth:12:0"], ANDROID)
+    visits.plan_views(vid, None, "/pricing", ["Growth:8:1"], ANDROID)
+    rows = db.rows("SELECT secs, tapped, referrer_id, ip FROM visits WHERE visitor=%s", vid)
+    assert len(rows) == 1
+    assert rows[0]["secs"] == 20
+    assert rows[0]["tapped"]
+    assert rows[0]["referrer_id"] == RAVI
+    assert rows[0]["ip"] is None
+
+
