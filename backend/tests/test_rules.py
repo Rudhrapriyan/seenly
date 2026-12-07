@@ -387,3 +387,14 @@ def test_deactivated_people_get_no_push_on_their_old_devices():
     assert push.send(STAFF, "Sync", "Message from Ravi: hi", "/admin/messages/3") == 0
 
 
+def test_referral_codes_come_from_the_user_id_not_the_phone():
+    code = ravi_code()
+    assert code == "RAVI" + str((RAVI * 7919 + 4271) % 9000 + 1000)
+    assert "4821" not in code
+    s = payments.create_student("Asha K", "asha@x.test", "9000099999", None, None, None, None)
+    assert "9999" not in db.val("SELECT ref_code FROM students WHERE user_id=%s", s)
+    # Links shared before the change still work
+    via_old = payments.create_student("Old Link", "old@x.test", "9000088888", None, None, None, "RAVI4821")
+    assert db.val("SELECT referred_by FROM students WHERE user_id=%s", via_old) == RAVI
+
+
