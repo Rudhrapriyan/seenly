@@ -303,3 +303,18 @@ def test_birthdays_on_29_feb_are_wished_on_28_feb_in_other_years():
     assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND body='Many happy returns, Ravi! From team Sync'", RAVI) == 1
 
 
+def test_chat_read_marks_and_messages_to_everyone():
+    messages.from_client(RAVI, "Got placed!")
+    assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND from_client AND read_at IS NULL", RAVI) == 1
+    messages.open(RAVI, False, False)  # view-only staff (can't reply) must not clear 'waiting for a reply'
+    assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND read_at IS NULL", RAVI) == 1
+    messages.open(RAVI, False, True)
+    assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND read_at IS NULL", RAVI) == 0
+    assert resumes.problem(upload("cv.pdf", "application/pdf", b"%PDF-1.7 x")) is None
+    assert resumes.problem(upload("cv.pdf", "application/pdf", b"<html>")) == "That file doesn't look like a PDF or Word file."
+    n = messages.broadcast("all", ADMIN, "Hi all")
+    assert n == db.val("SELECT COUNT(*) FROM students WHERE cancelled_on IS NULL")
+    assert messages.broadcast("active", ADMIN, "Plan holders") <= n
+    assert any(m["body"] == "Hi all" for m in messages.open(RAVI, True, True))
+
+
