@@ -398,3 +398,19 @@ def test_referral_codes_come_from_the_user_id_not_the_phone():
     assert db.val("SELECT referred_by FROM students WHERE user_id=%s", via_old) == RAVI
 
 
+def test_referral_open_and_plan_views_are_logged_and_join_the_enquiry():
+    vid = "0123456789abcdef0123456789abcdef"
+    assert visits.referral_click(vid, RAVI, "127.0.0.1", ANDROID)
+    click = db.row("SELECT * FROM visits WHERE visitor=%s AND kind='ref_click'", vid)
+    assert click["referrer_id"] == RAVI
+    assert click["browser"] == "Chrome on Android"
+    visits.plan_views(vid, RAVI, "/pricing", ["Growth:42:1", "Nope:9:0", "Starter:abc:0"], ANDROID)
+    views = db.rows("SELECT plan, secs, tapped, referrer_id FROM visits WHERE visitor=%s AND kind='plan_view'", vid)
+    assert len(views) == 1  # unknown plan and bad seconds dropped
+    assert (views[0]["plan"], views[0]["secs"], views[0]["referrer_id"]) == ("Growth", 42, RAVI)
+    db.run("INSERT INTO enquiries (name, phone, email, visitor, referral_code) VALUES ('V', '9000077777', 'v@x.test', %s, %s)", vid, ravi_code())
+    opens = visits.clicks_for(RAVI)
+    assert opens[0]["plans"] == "Growth 42s (tapped)"
+    assert opens[0]["enquiry_id"] is not None
+
+
