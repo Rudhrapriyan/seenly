@@ -290,3 +290,16 @@ def test_a_post_is_approved_only_once_even_if_tapped_twice():
         posts._move(stale, "approved")
 
 
+def test_birthdays_on_29_feb_are_wished_on_28_feb_in_other_years():
+    assert messages.birthday_keys(date(2027, 2, 28)) == ["02-28", "02-29"]
+    assert messages.birthday_keys(date(2028, 2, 28)) == ["02-28"]
+    assert messages.birthday_keys(date(2028, 2, 29)) == ["02-29"]
+    db.run("UPDATE students SET dob=%s WHERE user_id=%s", date(2004, 2, 29), RAVI)
+    assert messages.wish_birthdays(date(2027, 2, 28)) == ["Ravi Kumar"]
+    assert messages.wish_birthdays(date(2027, 3, 1)) == []
+    assert messages.wish_birthdays(date(2027, 2, 28)) == [], "never twice in a year"
+    messages.set_birthday_text("Many happy returns, {name}! From team Sync")
+    assert messages.wish_birthdays(date(2028, 2, 29)) == ["Ravi Kumar"]
+    assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND body='Many happy returns, Ravi! From team Sync'", RAVI) == 1
+
+
