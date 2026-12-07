@@ -30,3 +30,12 @@ def test_over_http():
     assert c.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"}, headers=AUTH).status_code == 202
 
 
+def text(tool, args):
+    """A tool's result as JSON text, failing the test on a tool error."""
+    res = mcp.rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}}, "Bearer secret")
+    result = json.loads(res.body)["result"]
+    t = result["content"][0]["text"]
+    assert result["isError"] is False, f"{tool}: {t}"
+    return t
+
+
