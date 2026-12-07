@@ -444,3 +444,19 @@ def test_beacons_from_tab_switches_add_up_in_one_row_without_ip():
     assert rows[0]["ip"] is None
 
 
+def test_an_open_is_credited_only_with_what_followed_under_that_clients_code():
+    vid = "b" * 32
+    visits.referral_click(vid, RAVI, "10.0.0.1", ANDROID)
+    visits.plan_views(vid, RAVI, "/pricing", ["Starter:9:0"], ANDROID)
+    visits.referral_click(vid, 4, "10.0.0.1", ANDROID)  # then opens Priya's link
+    visits.plan_views(vid, 4, "/", ["Growth:30:1"], ANDROID)
+    priya = db.val("SELECT ref_code FROM students WHERE user_id=4")
+    db.run("INSERT INTO enquiries (name, phone, email, visitor, referral_code) VALUES ('V', '9000066666', 'w@x.test', %s, %s)", vid, priya)
+    ravi = visits.clicks_for(RAVI)[0]
+    assert ravi["plans"] == "Starter 9s"
+    assert ravi["enquiry_id"] is None
+    p = visits.clicks_for(4)[0]
+    assert p["plans"] == "Growth 30s (tapped)"
+    assert p["enquiry_id"] is not None
+
+
