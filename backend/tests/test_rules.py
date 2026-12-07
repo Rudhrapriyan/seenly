@@ -233,3 +233,13 @@ def test_wins_keep_every_score_and_count_streaks():
     assert blobs.public_file("t.png").status_code == 200
 
 
+def test_win_problems_are_tied_to_their_fields():
+    assert wins.problems("certificate", "Got my AWS certificate", "", "", "", "", []) == {}
+    assert set(wins.problems("score", " ", "", "", "abc", "0", [])) == {"title", "metric", "score", "outOf"}
+    assert wins.problems("score", "Sem 5", "", "CGPA", "11", "10", [])["score"] == "Your score can't be more than the total (10)."
+    assert wins.problems("score", "Mock test", "", "Mock", "120%", "", [])["score"] == "Your score can't be more than the total (100)."
+    assert wins.problems("score", "Mock test", "", "Mock", "75 %", "", []) == {}
+    assert wins.problems("score", "Sem", "", "CGPA", "8.255", "10", [])["score"] == "Enter a number, like 75 or 8.2 (up to 2 decimals)."
+    assert wins.problems("hack", "Something", "", "", "", "", [])["kind"] == "Pick what kind of win this is."
+
+
