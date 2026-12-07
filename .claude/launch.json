@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:SEENLY_DEV='1'; $env:DB_URL='mysql://127.0.0.1:3306/seenly_py'; Set-Location backend; ./.venv/Scripts/python.exe -m uvicorn seenly.main:app --port 8091 --reload"],
+      "port": 8091
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}
