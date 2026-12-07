@@ -356,3 +356,15 @@ def test_vapid_token_is_signed_by_the_key_browsers_subscribe_with():
     assert '"aud":"https://fcm.googleapis.com"' in d64(c).decode()
 
 
+def test_team_can_see_who_has_seen_a_message_to_many_clients():
+    def batch():
+        return next(m for m in messages.scheduled() if m["body"] == "Exam week: good luck!")
+    n = messages.broadcast("all", ADMIN, "Exam week: good luck!")
+    assert batch()["seen"] == 0
+    assert len(batch()["recipients"]) == n
+    messages.open(RAVI, True, True)  # Ravi opens his chat
+    assert batch()["seen"] == 1
+    messages.open(RAVI, False, True)  # the team opening the chat doesn't count as Ravi seeing it
+    assert batch()["seen"] == 1
+
+
