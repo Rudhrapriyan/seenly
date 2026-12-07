@@ -34,3 +34,29 @@ def login(page, email):
     page.wait_for_url(lambda u: "/app" in u or "/admin" in u, timeout=10000)
 
 
+def visit_all(p):
+    for who, paths in PAGES.items():
+        b = p.chromium.launch(channel="chrome")
+        page = b.new_page(viewport={"width": 1280, "height": 900})
+        watch(page, who)
+        if who != "anon":
+            login(page, who)
+        for path in paths:
+            statuses = []
+            page.on("response", lambda r, s=statuses: "/api" in r.url and "/api/session" not in r.url and s.append(r.status))
+            page.goto(B + path)
+            page.wait_for_load_state("networkidle")
+            main = page.locator("main#main")
+            text = main.inner_text() if main.count() else ""
+            h1 = page.locator("h1").first.inner_text() if page.locator("h1").count() else ""
+            name = (who.split("@")[0] + path.replace("/", "_"))[:80]
+            page.screenshot(path=str(OUT / f"{name}.png"), full_page=True)
+            want = EXPECTED_STATUS.get((who, path))
+            if want and want not in statuses:
+                problems.append(f"[{who}] {path}: expected {want}, got {statuses}")
+            if len(text.strip()) < 20 and path != "/nope-404" and not want:
+                problems.append(f"[{who}] {path}: page looks empty ({text[:60]!r})")
+            print(f"{who:20} {path:28} h1={h1[:40]!r} len={len(text)}")
+        b.close()
+
+
