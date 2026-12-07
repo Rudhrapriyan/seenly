@@ -193,3 +193,12 @@ def test_offers_are_worked_out_from_real_data():
     assert expired["was_price"] is None
 
 
+def test_staff_without_payments_access_is_blocked():
+    # The page checks themselves are AdminRouter's @Perm (every /admin route must name a module); this is the rule behind them.
+    staff = {"id": STAFF, "admin": False, "role": "staff"}
+    assert not web.can(staff, "payments")
+    assert not web.can(staff, "users")
+    assert web.can(staff, "posts")
+    assert web.can(staff, "students")
+
+
