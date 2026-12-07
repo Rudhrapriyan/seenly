@@ -280,3 +280,13 @@ def test_refund_gives_spent_credit_back():
     assert payments.credit_due(RAVI) == before
 
 
+def test_a_post_is_approved_only_once_even_if_tapped_twice():
+    s = payments.create_student("Twice", "twice@x.test", "9000066666", None, None, None, None)
+    pay(s, GROWTH, 299, 1, date.today())
+    pid = pending_post(s, in_days(3))
+    stale = posts.get(pid)  # what a second tab or the auto-approve job read a moment ago
+    posts.approve(pid, s)
+    with pytest.raises(Problem, match="just updated"):
+        posts._move(stale, "approved")
+
+
