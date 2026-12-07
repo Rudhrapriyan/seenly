@@ -421,3 +421,14 @@ def test_browser_names():
     assert visits.browser(None) is None
 
 
+def test_crawlers_and_repeats_dont_inflate_referral_opens():
+    def opens():
+        return db.val("SELECT COUNT(*) FROM visits WHERE referrer_id=%s AND kind='ref_click'", RAVI)
+    assert not visits.referral_click(visits.new_visitor(), RAVI, "127.0.0.1", "WhatsApp/2.24.1 A")
+    assert not visits.referral_click(visits.new_visitor(), RAVI, "127.0.0.1", "LinkedInBot/1.0 (compatible; Mozilla/5.0)")
+    assert opens() == 0
+    assert visits.referral_click(visits.new_visitor(), RAVI, "127.0.0.1", ANDROID)  # no cookies, twice from one IP
+    assert not visits.referral_click(visits.new_visitor(), RAVI, "127.0.0.1", ANDROID)
+    assert opens() == 1
+
+
