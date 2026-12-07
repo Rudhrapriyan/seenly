@@ -202,3 +202,34 @@ def test_staff_without_payments_access_is_blocked():
     assert web.can(staff, "students")
 
 
+def test_wins_keep_every_score_and_count_streaks():
+    wins.share(RAVI, "score", "Sem 4 result", "", "Semester CGPA", "7", "10", [])
+    wins.share(RAVI, "score", "Sem 5 result", "", "semester cgpa ", "75%", "100", [])
+    history = wins.score_history(wins.list(RAVI))
+    assert len(history) == 1  # same metric, any case or spacing
+    entries = history[0]["entries"]
+    assert len(entries) == 2  # both kept, the old one is not overwritten
+    assert entries[1]["delta"] == "5"  # 7/10 = 70%, then 75%
+    assert entries[1]["display"] == "75%"
+
+    mon = date(2026, 11, 2)
+    week = timedelta(weeks=1)
+    assert wins.streak({mon, mon - week, mon - 2 * week}, mon + timedelta(days=3)) == 3
+    assert wins.streak({mon - week, mon - 2 * week}, mon + timedelta(days=3)) == 2  # nothing yet this week: still alive
+    assert wins.streak({mon - 2 * week}, mon + timedelta(days=3)) == 0
+
+    assert wins.file_problem(upload("cert.pdf", "application/pdf", b"<html>")) == "cert.pdf doesn't look like the file type it says it is."
+    assert wins.file_problem(upload("cert.pdf", "application/pdf", b"%PDF-1.7 x")) is None
+    # Win files are private: /uploads never serves them
+    win = wins.share(RAVI, "certificate", "AWS cert", "", "", "", "", [upload("c.pdf", "application/pdf", b"%PDF-1.7 x")])
+    stored = db.val("SELECT path FROM win_files WHERE win_id=%s", win)
+    with pytest.raises(posts.NotFound):
+        blobs.public_file(stored)
+    assert wins.file(db.val("SELECT id FROM win_files WHERE win_id=%s", win), RAVI)["data"] == b"%PDF-1.7 x"
+    with pytest.raises(posts.NotFound):  # someone else's
+        wins.file(db.val("SELECT id FROM win_files WHERE win_id=%s", win), 4)
+    # A public file (a post image) is served there
+    blobs.put("t.png", "image/png", True, upload("t.png", "image/png", b"\x01"))
+    assert blobs.public_file("t.png").status_code == 200
+
+
