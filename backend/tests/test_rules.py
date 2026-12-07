@@ -318,3 +318,21 @@ def test_chat_read_marks_and_messages_to_everyone():
     assert any(m["body"] == "Hi all" for m in messages.open(RAVI, True, True))
 
 
+def test_a_scheduled_message_goes_out_once_at_its_time_and_can_be_edited_until_then():
+    with pytest.raises(Problem):
+        messages.schedule(None, "all", "Happy Diwali!", datetime.now() - timedelta(minutes=1), ADMIN)
+    messages.schedule(None, "all", "Happy Diwali!", in_days(1), ADMIN)
+    mid = db.val("SELECT MAX(id) FROM scheduled_messages")
+    messages.schedule(mid, "all", "Happy Diwali from Sync!", in_days(1), ADMIN)
+    assert messages.send_due() == 0  # not due yet
+    db.run("UPDATE scheduled_messages SET send_at=%s WHERE id=%s", datetime.now() - timedelta(minutes=1), mid)
+    assert messages.send_due() == 1
+    assert messages.send_due() == 0  # never twice
+    assert db.val("SELECT COUNT(*) FROM messages WHERE student_id=%s AND body='Happy Diwali from Sync!'", RAVI) == 1
+    assert db.val("SELECT sent_count FROM scheduled_messages WHERE id=%s", mid) >= 2
+    with pytest.raises(Problem):
+        messages.schedule(mid, "all", "too late", in_days(1), ADMIN)
+    with pytest.raises(Problem):
+        messages.unschedule(mid)
+
+
