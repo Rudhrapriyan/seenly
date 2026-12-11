@@ -1,4 +1,4 @@
-"""Login, logout, and /api/session: what every page needs (Advice.common in the Java app)."""
+"""Login, logout, and /api/session: what every page needs ."""
 import datetime
 
 from fastapi import APIRouter, Form, Request
@@ -81,7 +81,7 @@ def session(request: Request):
 @r.post("/login")
 @no_log
 def login(request: Request, email: str = Form(""), password: str = Form(""), remember: str = Form(None)):
-    """Spring formLogin: bad credentials → ?error; right password but email unverified → fresh link + ?unverified."""
+    """Form login: bad credentials → ?error; right password but email unverified → fresh link + ?unverified."""
     email = email.strip().lower()
     u = db.row(USER_SQL + "email=%s", email)
     addr = ip(request)

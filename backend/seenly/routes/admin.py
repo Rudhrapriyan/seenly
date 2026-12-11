@@ -1,7 +1,7 @@
-"""AdminController.java, part A: home, enquiries, students (and everything under a student), chat, scheduled and
+"""Admin routes, part A: home, enquiries, students (and everything under a student), chat, scheduled and
 birthday messages, reviews. Plans, payments, posts, referrals, users, audit and settings are in admin2.py.
 
-Redirects back to the page the form is on drop the Java "#anchor": the React page reloads in place and keeps its
+Redirects back to the page the form is on drop the "#anchor": the React page reloads in place and keeps its
 open section, and a hash-only change wouldn't reload the data."""
 import datetime
 import json
@@ -48,7 +48,7 @@ def blank(s):
 
 
 def to_int(s):
-    """Java's optional Long param: blank → None."""
+    """Optional integer param: blank → None."""
     s = blank(s)
     if s is None:
         return None
@@ -572,5 +572,5 @@ def refresh(id: int):
         return go(f"/admin/students/{id}", ok="LinkedIn status: " + publishing.refresh(id).replace("_", " "))
     except Problem:
         raise
-    except Exception as e:  # Java's IllegalStateException from the provider: shown, not a crash
+    except Exception as e:  # a provider failure is shown, not a crash
         return go(f"/admin/students/{id}", error=str(e))

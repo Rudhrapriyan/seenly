@@ -1,4 +1,4 @@
-"""Plans with their offer worked out from real data, never invented (Plans.java):
+"""Plans with their offer worked out from real data, never invented:
 the struck-through price is the plan's regular price, seats left come from actual sign-ups,
 and the countdown is the offer's real end date. An expired offer falls back to the regular price."""
 from datetime import date, datetime

@@ -1,4 +1,4 @@
-// Web push on this device (push.js in the Java app). The header bar, the setup page and Profile all use SyncPush.
+// Web push on this device. The header bar, the setup page and Profile all use SyncPush.
 import { HEADERS } from './api.jsx'
 
 const store = (k, v) => {

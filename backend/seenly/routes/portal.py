@@ -1,4 +1,4 @@
-"""Student portal (PortalController.java). Every query is scoped to the logged-in student's id; ids from the URL are only
+"""Student portal. Every query is scoped to the logged-in student's id; ids from the URL are only
 ever looked up together with it, so a student can never reach someone else's records.
 Drafts are internal and never shown. Provider details are never shown either.
 The static helpers (answers, GOALS, IDEAS, SETUP_STEPS, record_change, serve, ...) are shared with the admin and account routes."""
@@ -327,7 +327,7 @@ def chat(me=Depends(student)):
     return dict(thread=messages.open(me["id"], True, True))
 
 
-# ---------- actions (function names are the Java method names: they are the activity-log actions) ----------
+# ---------- actions (function names are the activity-log actions) ----------
 
 @r.post("/posts/{id}/approve")
 def approve(id: int, me=Depends(student)):
@@ -350,7 +350,7 @@ def comment(id: int, body: str = Form(""), me=Depends(student)):
     if not body.strip() or len(body) > 2000:
         raise Problem("A message can't be empty or over 2000 characters.")
     posts.student_message(id, me["id"], body.strip())
-    return go(f"/app/posts/{id}")  # Java: #comments; a hash would stop the in-place reload
+    return go(f"/app/posts/{id}")  # no #comments hash: it would stop the in-place reload
 
 
 @r.post("/wins")
@@ -436,7 +436,7 @@ def uploadResume(file: UploadFile = File(None), updatedOn: str = Form(""), back:
         resumes.save(uid, file)
         s = _student(uid)
         _tell_team(s, "profile", f"{s['name']} uploaded a resume", "#details")
-    # Java: #resume on the redirect; a hash would stop the in-place reload.
+    # no #resume on the redirect: a hash would stop the in-place reload.
     return go("/app/onboarding" if back == "onboarding" else "/app/profile", ok="Resume saved. Your writer can see it." if upload else "Saved.")
 
 

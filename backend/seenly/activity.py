@@ -1,4 +1,4 @@
-"""The activity log (Activity.java). Every POST by anyone, every login and every automatic action lands here.
+"""The activity log. Every POST by anyone, every login and every automatic action lands here.
 Fields whose name matches SECRET are dropped before logging."""
 import re
 

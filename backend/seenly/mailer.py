@@ -1,4 +1,4 @@
-"""Every notification is a bell row, a web push to the user's devices (see push) and an email (Mailer.java).
+"""Every notification is a bell row, a web push to the user's devices (see push) and an email.
 Email goes out through Mailjet's Send API on a background thread so forms stay fast."""
 import base64
 import logging
@@ -11,7 +11,7 @@ import httpx
 from . import config, db, push
 
 log = logging.getLogger(__name__)
-# Spring's applicationTaskExecutor: 8 threads.
+# 8 sender threads.
 executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mailer")
 
 

@@ -33,7 +33,7 @@ export default function Student({ data: d }) {
   const edit = can.students === 'edit'
   const pro = s.segment === 'professional'
   const base = `/admin/students/${s.id}`
-  // Forms show what's saved: a reload after any post remounts them with the new values (like the Java page reload).
+  // Forms show what's saved: a reload after any post remounts them with the new values.
   const ver = useMemo(() => JSON.stringify(d), [d])
   const [showPw, setShowPw] = useState(false)
 

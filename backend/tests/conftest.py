@@ -1,5 +1,5 @@
 """Tests run against a separate MySQL database, seenly_test_py, migrated with the dev seed.
-Each test runs in one transaction that is rolled back (Spring's @Transactional test)."""
+Each test runs in one transaction that is rolled back."""
 import pytest
 
 from seenly import config

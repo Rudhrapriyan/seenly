@@ -1,4 +1,4 @@
-"""In-person payments, the subscriptions they start or extend, and the referral rules that hang off them (Payments.java)."""
+"""In-person payments, the subscriptions they start or extend, and the referral rules that hang off them."""
 import calendar
 import math
 import re
@@ -12,7 +12,7 @@ MAX_REWARDS_PER_MONTH = 5
 
 
 def plus_months(d, n):
-    """Java LocalDate.plusMonths: same day, clamped to the month's last day."""
+    """Add months: same day, clamped to the month's last day."""
     y, m = divmod(d.month - 1 + n, 12)
     y, m = d.year + y, m + 1
     return d.replace(year=y, month=m, day=min(d.day, calendar.monthrange(y, m)[1]))
@@ -121,7 +121,7 @@ def update(payment_id, amount, method, paid_on, reference):
 def _student_of(payment_id):
     sid = db.val("SELECT student_id FROM payments WHERE id=%s", payment_id)
     if sid is None:
-        from .posts import NotFound  # Java's single() throws; a 404 is the honest answer
+        from .posts import NotFound  # a 404 is the honest answer
         raise NotFound()
     return sid
 
@@ -171,7 +171,7 @@ def check_referral(referred_id, today):
 
 
 def reward(base):
-    return math.floor(base * 0.10 + 0.5)  # Java Math.round: half up
+    return math.floor(base * 0.10 + 0.5)  # round half up
 
 
 def qualifying_base(referred_id, today):
@@ -185,9 +185,9 @@ def qualifying_base(referred_id, today):
     return None
 
 
-def Profile(segment, company, job_title, experience, linkedin_status, linkedin_url):  # noqa: N802 - Java record name
+def Profile(segment, company, job_title, experience, linkedin_status, linkedin_url):  # noqa: N802 - record-style name
     """Who the client is beyond contact details. Students fill college/year/branch; professionals fill company/title/experience.
-    A dict with the Java record's field names."""
+    Returned as a dict."""
     if segment not in ("student", "professional"):
         segment = "student"
     if linkedin_status != "new" or (linkedin_url is not None and linkedin_url.strip()):

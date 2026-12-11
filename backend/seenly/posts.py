@@ -1,4 +1,4 @@
-"""The post workflow from the brief (Posts.java):
+"""The post workflow from the brief:
 draft → pending_approval → approved → scheduled → published, with changes_requested and failed branches."""
 import threading
 from datetime import date, datetime, timedelta
@@ -23,11 +23,11 @@ NEXT = {
 # Staff may edit text, image and date only before approval, or after a Publora failure.
 EDITABLE = {"draft", "pending_approval", "changes_requested", "failed"}
 
-IST = ZoneInfo("Asia/Kolkata")  # the Java app's default zone
+IST = ZoneInfo("Asia/Kolkata")  # the app's time zone
 
 
 class NotFound(HTTPException):
-    """404 (Java's Posts.NotFound)."""
+    """404."""
 
     def __init__(self):
         super().__init__(404, "Not found")

@@ -1,4 +1,4 @@
-"""An MCP server for the founder's own Claude, on any laptop (McpController.java): claude mcp add --transport http seenly
+"""An MCP server for the founder's own Claude, on any laptop: claude mcp add --transport http seenly
 https://<site>/mcp --header "Authorization: Bearer $SEENLY_BOT_TOKEN". Off (404) unless SEENLY_BOT_TOKEN is set.
 Each call runs as the first active admin, and writes go through the admin route handlers, so they get the same checks,
 history and notifications as the admin pages. Read only: activity, reviews, payments, enquiries.
@@ -43,7 +43,7 @@ def one_of(description, *values):
 CLIENT_ID = p("integer", "A client's id, from list_clients")
 
 
-# ---------- argument helpers (same rules as the Java ones) ----------
+# ---------- argument helpers ----------
 
 def _s(v):
     return ("true" if v else "false") if isinstance(v, bool) else str(v)
@@ -98,7 +98,7 @@ def _admin_attr(name):
             continue
         if hasattr(m, name):
             return getattr(m, name)
-    raise AttributeError(f"admin route {name} isn't ported yet")
+    raise AttributeError(f"admin route {name} isn't available")
 
 
 def _coerce(v, ann):
@@ -116,7 +116,7 @@ def _coerce(v, ann):
 
 
 def admin(handler, me, /, **kw):
-    """Java's admin.someHandler(...): calls the handler with the Java @RequestParam names; the logged-in user, the
+    """Calls an admin route handler with its form field names; the logged-in user, the
     request and any form field not given are filled in. Returns the go() dict ({redirect, ok?, error?})."""
     fn = _admin_attr(handler)
     fake = Request({"type": "http", "method": "POST", "path": "/mcp", "headers": [], "query_string": b"", "client": None,
@@ -361,7 +361,7 @@ def text(t, error):
     return dict(content=[dict(type="text", text=t)], isError=error)
 
 
-def _java_map(m):
+def _map_text(m):
     return "{" + ", ".join(f"{k}={_s(v)}" for k, v in m.items()) + "}"
 
 
@@ -380,7 +380,7 @@ def call(prm):
             student = num(args, "client_id") if opt(args, "client_id") is not None \
                 else out.get("client_id") if isinstance(out, dict) and isinstance(out.get("client_id"), int) else None
             detail = {k: v for k, v in args.items() if not k.endswith("_id")}
-            activity.log(me["id"], student, t["action"], "mcp", None, "via MCP " + _java_map(detail), None)
+            activity.log(me["id"], student, t["action"], "mcp", None, "via MCP " + _map_text(detail), None)
         return text(json.dumps(jsonable_encoder(out), ensure_ascii=False, separators=(",", ":")), False)
     except HTTPException as e:
         return text("Not found." if e.status_code == 404 else str(e.detail), True)

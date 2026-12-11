@@ -1,5 +1,5 @@
-"""Each student's Seenly-owned posting account: login email, key, LinkedIn connection, monthly cap, offboarding (Publishing.java).
-Admin-facing failures (Java's IllegalStateException) are RuntimeError; user-facing ones are Problem."""
+"""Each student's Seenly-owned posting account: login email, key, LinkedIn connection, monthly cap, offboarding.
+Admin-facing failures are RuntimeError; user-facing ones are Problem."""
 import logging
 import uuid
 from datetime import date, datetime, timedelta
@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 
 
 def ym(m):
-    """A month (Java YearMonth) from a date/datetime, a (year, month) tuple or "YYYY-MM".
+    """A month from a date/datetime, a (year, month) tuple or "YYYY-MM".
     Returns (first day, first day of the next month, "YYYY-MM")."""
     if isinstance(m, str):
         y, mo = (int(x) for x in m.split("-")[:2])

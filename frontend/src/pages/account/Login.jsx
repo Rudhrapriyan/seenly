@@ -4,7 +4,7 @@ import { Form } from '../../api.jsx'
 import { Head, Password } from '../../components.jsx'
 
 export const path = '/login'
-export const layout = 'header' // like the Java page: no site footer
+export const layout = 'header' // no site footer
 
 export default function Login() {
   const [q] = useSearchParams()

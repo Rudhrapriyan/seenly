@@ -1,4 +1,4 @@
-"""A client's resume: one file, replaced on each upload (Resumes.java). Kept in blobs (private), served only through checked routes."""
+"""A client's resume: one file, replaced on each upload. Kept in blobs (private), served only through checked routes."""
 import io
 import logging
 import re

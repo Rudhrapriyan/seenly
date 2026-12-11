@@ -1,7 +1,7 @@
 // Talking to the FastAPI backend, and the page plumbing every page uses.
 //
-// A page is src/pages/**/<Name>.jsx exporting `path` (React Router pattern, same URL as the Java app) and a default
-// component. Its data comes from GET /api + the page URL (the Thymeleaf model); usePage() returns it.
+// A page is src/pages/**/<Name>.jsx exporting `path` (React Router pattern, same URL as its API) and a default
+// component. Its data comes from GET /api + the page URL; usePage() returns it.
 // Forms: <Form action="/admin/students/5"> posts its fields in the background to /api/admin/students/5 (like forms.js).
 // The server answers {redirect, ok?, error?, ...flash}: same page → data reloads in place with the flash; other page →
 // navigate there with the flash. {error} alone keeps the form as typed and shows the message.
@@ -71,7 +71,7 @@ export function usePageData(reloadSession) {
   return { data, reload: load, flash, setFlash, submit }
 }
 
-/** forms.js as a component. Pass action (the Java form action) or put formAction on a submit button.
+/** forms.js as a component. Pass action (the form action) or put formAction on a submit button.
  *  confirm="..." asks first. Without action it posts to the current page path. */
 export function Form({ action, confirm: ask, children, onDone, ...rest }) {
   const { submit } = usePage()
@@ -109,7 +109,7 @@ export function usePoll(ms = 3000) {
 }
 
 // ---------- dates: the server sends IST wall-clock strings ("2026-11-28T09:05:00", "2026-11-28"); format their parts
-// directly, so the browser's own time zone never shifts them (the Java app formatted server-side in IST). ----------
+// directly, so the browser's own time zone never shifts them (times are already in IST). ----------
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -121,7 +121,7 @@ export function parts(s) {
   return { y, mo, d, h, mi, sec, dow: new Date(Date.UTC(y, mo - 1, d)).getUTCDay() }
 }
 
-/** Java DateTimeFormatter patterns as the templates used them: d dd M MM MMM MMMM yy yyyy EEE EEEE h hh H HH mm a. */
+/** Date patterns: d dd M MM MMM MMMM yy yyyy EEE EEEE h hh H HH mm a. */
 export function fmt(s, pattern = 'd MMM yyyy') {
   const p = parts(s)
   if (!p) return ''

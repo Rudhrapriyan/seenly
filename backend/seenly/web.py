@@ -1,10 +1,10 @@
-"""Shared web plumbing: the logged-in user, permissions (Perms.java), rate limits and the Guard filter
-(Security.java), the activity-log middleware, and the error/redirect conventions every route uses.
+"""Shared web plumbing: the logged-in user, permissions, rate limits and the Guard filter,
+the activity-log middleware, and the error/redirect conventions every route uses.
 
-Conventions for routes (all under /api, same paths as the Java app):
-- GET page handlers return the page's model as a dict (what Thymeleaf got as model attributes).
-- POST handlers take Form(...) fields like Java's @RequestParam and return go("/next/page", ok="Saved.")
-  (the Java "redirect:" + flash attributes). raise Problem("message") is Java's IllegalArgumentException:
+Conventions for routes (all under /api):
+- GET page handlers return the page's model as a dict .
+- POST handlers take Form(...) fields and return go("/next/page", ok="Saved.")
+  (a redirect plus flash values). raise Problem("message") when a rule is broken:
   the form stays put and shows the message.
 """
 import hashlib
@@ -28,16 +28,16 @@ REMEMBER_AGE = 30 * 24 * 3600
 
 
 class Problem(Exception):
-    """A rule the user broke: shown as a message on the form they sent (Java's IllegalArgumentException)."""
+    """A rule the user broke: shown as a message on the form they sent ."""
 
 
 def go(path, **flash):
-    """Java's "redirect:path" with flash attributes (ok=..., error=..., anything else the next page shows)."""
+    """A redirect with flash values (ok=..., error=..., anything else the next page shows)."""
     return {"redirect": path, **flash}
 
 
 def failed(request: Request):
-    """Mark a POST as failed so it stays out of the activity log (Java's req.setAttribute("failed", true))."""
+    """Mark a POST as failed so it stays out of the activity log ."""
     request.state.failed = True
 
 
@@ -48,7 +48,7 @@ def ip(request: Request):
 # ---------- passwords and the logged-in user ----------
 
 def hash_password(pw: str) -> str:
-    # $2a$ like Spring's BCryptPasswordEncoder, so the Java app can read hashes written here.
+    # bcrypt with the $2a$ prefix, matching the stored hashes.
     return bcrypt.hashpw(pw.encode(), bcrypt.gensalt(10, prefix=b"2a")).decode()
 
 
@@ -115,7 +115,7 @@ def student(request: Request):
     return u
 
 
-# ---------- permissions (Perms.java) ----------
+# ---------- permissions ----------
 
 def level(u, module):
     if not u:

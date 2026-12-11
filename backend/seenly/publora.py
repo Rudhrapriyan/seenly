@@ -1,7 +1,7 @@
-"""The posting provider's REST API (Publora, docs.publora.com). Every provider detail lives here (Publora.java).
+"""The posting provider's REST API (Publora, docs.publora.com). Every provider detail lives here.
 Its name must never reach a student: messages raised from here say "provider" and are shown to admin only.
 
-Two ways to authenticate an account (a dict like Java's record Account(userId, apiKey)):
+Two ways to authenticate an account (an Account dict with userId and apiKey):
  - workspace: one Seenly workspace key + x-publora-user-id of the student's managed user (needs Workspace access)
  - personal: the student account's own API key, pasted by admin
 Connection(linkedinId, status) is a dict too: linkedinId copied verbatim, status connected, expired or not_connected."""
@@ -15,7 +15,7 @@ from . import config
 _http = httpx.Client(base_url=config.PUBLORA_URL, timeout=httpx.Timeout(30, connect=10))
 
 
-def Account(user_id, api_key):  # noqa: N802 - Java record name
+def Account(user_id, api_key):  # noqa: N802 - record-style name
     """user_id set = workspace mode; otherwise api_key is the account's personal key."""
     return {"userId": user_id, "apiKey": api_key}
 
@@ -65,7 +65,7 @@ def linkedin(a):
 def schedule(a, linkedin_id, content, at, media_url):
     """Schedules a post at `at` (an aware datetime). Returns the provider's postGroupId."""
     body = {"content": content, "platforms": [linkedin_id],
-            "scheduledTime": at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}  # Java Instant.toString
+            "scheduledTime": at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}  # UTC, ISO 8601
     if media_url is not None:
         body["mediaUrls"] = [media_url]
     res = _call("POST", "/create-post", _auth(a), body)

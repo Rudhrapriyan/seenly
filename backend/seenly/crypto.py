@@ -1,5 +1,4 @@
-"""AES-256-GCM for Publora API keys and the VAPID private key. Stored as base64(iv || ciphertext+tag),
-byte-for-byte the same format as Crypto.java, so rows written by the Java app decrypt here and back."""
+"""AES-256-GCM for Publora API keys and the VAPID private key. Stored as base64(iv || ciphertext+tag)."""
 import base64
 import os
 

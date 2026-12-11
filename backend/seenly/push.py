@@ -1,7 +1,7 @@
-"""Web push (Push.java): a phone or desktop pop-up for every bell notification, even with Sync closed.
+"""Web push: a phone or desktop pop-up for every bell notification, even with Sync closed.
 Payload encryption is RFC 8291 (aes128gcm, via http_ece/pywebpush), the server's identity is VAPID (RFC 8292).
-The key pair is made on first use and kept in settings exactly as the Java app keeps it (vapid_public = base64url raw
-point, vapid_private = Crypto-encrypted base64url 32-byte scalar), so keys either app made keep working in the other.
+The key pair is made on first use and kept in settings (vapid_public = base64url raw
+point, vapid_private = Crypto-encrypted base64url 32-byte scalar), so existing keys keep working.
 Changing it would cut off every subscribed device."""
 import base64
 import binascii
@@ -36,7 +36,7 @@ def _b64(b):
 
 
 def _d64(s):
-    """Strict base64url (padding optional), like Java's URL decoder."""
+    """Strict base64url (padding optional), for subscription keys."""
     s = s.strip()
     return base64.b64decode(s.translate(str.maketrans("-_", "+/")) + "=" * (-len(s) % 4), validate=True)
 
@@ -60,7 +60,7 @@ def _load():
 
 def public_key(raw_bytes=None):
     """No argument: what the browser needs to subscribe (applicationServerKey), base64url.
-    With raw bytes (0x04|x|y): that point as a key (Java's static Push.publicKey(byte[]))."""
+    With raw bytes (0x04|x|y): that point as a key ."""
     if raw_bytes is None:
         return _load()[1]
     try:

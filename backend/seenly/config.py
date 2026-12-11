@@ -1,4 +1,4 @@
-"""Settings from the environment. Same variable names as the Java app (see README)."""
+"""Settings from the environment. The variable names are listed in the README."""
 import os
 from urllib.parse import urlparse
 
@@ -6,7 +6,7 @@ DEV = os.environ.get("SEENLY_DEV", "") == "1"
 
 
 def _db():
-    # DB_URL accepts the Java form (jdbc:mysql://host:3306/seenly) or mysql://host:3306/seenly.
+    # DB_URL accepts mysql://host:3306/seenly, with or without a jdbc: prefix.
     u = urlparse(os.environ.get("DB_URL", "mysql://localhost:3306/seenly").removeprefix("jdbc:"))
     return dict(host=u.hostname or "localhost", port=u.port or 3306, database=(u.path or "/seenly").lstrip("/").split("?")[0],
                 user=os.environ.get("DB_USER", "root"), password=os.environ.get("DB_PASSWORD", ""))

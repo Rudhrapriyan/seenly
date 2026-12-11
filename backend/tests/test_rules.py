@@ -1,5 +1,5 @@
-"""The business rules from the brief (RulesTest.java), against the service modules. Runs on seenly_test_py with the dev seed;
-each test rolls back (conftest). Checks that went through Spring MockMvc pages belong to the route tests; where a rule
+"""The business rules from the brief, against the service modules. Runs on seenly_test_py with the dev seed;
+each test rolls back (conftest). Checks that go through pages belong to the route tests; where a rule
 lives in a service, the service is checked here instead."""
 import base64
 import io

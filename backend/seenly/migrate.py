@@ -1,6 +1,5 @@
-"""Flyway-compatible migrations. Reads and writes flyway_schema_history, so a database the Java app already
-migrated is left alone, and a database this app migrated can be handed back to the Java app.
-Runs db/migration (+ db/seed in dev) in version order; V17 was a Java migration and is ported below."""
+"""Versioned SQL migrations, recorded in flyway_schema_history.
+Runs db/migration (+ db/seed in dev) in version order; V17 is applied from Python, below."""
 import pathlib
 import re
 import zlib
@@ -51,7 +50,7 @@ def migrate(seed=config.DEV):
     try:
         with c.cursor() as cur:
             cur.execute(HISTORY)
-            # Same as the Java app's repair(): drop failed rows so a fixed migration can re-run.
+            # Repair: drop failed rows so a fixed migration can re-run.
             cur.execute("DELETE FROM flyway_schema_history WHERE success=0")
             cur.execute("SELECT version FROM flyway_schema_history WHERE version IS NOT NULL")
             done = {r["version"] for r in cur.fetchall()}

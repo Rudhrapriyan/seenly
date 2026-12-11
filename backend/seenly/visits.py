@@ -1,4 +1,4 @@
-"""Anonymous public-site visits, keyed by the seenly_vid cookie (Visits.java): referral link opens (browser and rough location)
+"""Anonymous public-site visits, keyed by the seenly_vid cookie: referral link opens (browser and rough location)
 and how long each plan was on screen. Linked to an enquiry or sign-up once that visitor writes in."""
 import ipaddress
 import re
@@ -56,7 +56,7 @@ def plan_views(visitor, referrer_id, page, views, user_agent):
     b, pg = browser(user_agent), None if page is None else page[:100]
     for v in views[:20]:
         p = v.split(":")
-        while p and p[-1] == "":  # Java's split drops trailing empties
+        while p and p[-1] == "":  # drop trailing empties
             p.pop()
         if len(p) != 3 or p[0] not in plans or not re.fullmatch(r"[0-9]{1,6}", p[1]):
             continue

@@ -1,5 +1,5 @@
 """AdminController, part B: plans, payments, posts, referrals, team (users), activity, settings.
-Every handler carries its @Perm (AdminRouter). POST handler names are the Java method names (activity-log actions)."""
+Every handler carries its @Perm (AdminRouter). POST handler names are the activity-log actions."""
 import datetime
 import re
 import uuid
@@ -23,7 +23,7 @@ def nz(s):
 
 
 def opt_int(s):
-    """Spring binds an empty/missing optional number as null; FastAPI would 422 on ""."""
+    """An empty/missing optional number is None; FastAPI alone would 422 on ""."""
     s = blank(s)
     if s is None:
         return None
@@ -250,7 +250,7 @@ def comment(id: int, request: Request, body: str = Form("")):
     posts.team_replied(id)
     if p["status"] != "draft":
         mailer.notify(p["student_id"], "comment", f"New comment on: {p['title']}", f"/app/posts/{id}")
-    # ponytail: Java went to #comments; same-path redirect reloads in place, the thread is at the bottom of the page
+    # ponytail: same-path redirect reloads in place, the thread is at the bottom of the page
     return go(f"/admin/posts/{id}")
 
 
@@ -310,7 +310,7 @@ def user(id: int):
 
 @r.post("/users/{id}/perms", "users", edit=False)
 async def savePerms(id: int, request: Request):
-    # ponytail: async only to read the whole form (Java's @RequestParam Map); the DB calls are a handful of quick writes.
+    # ponytail: async only to read the whole form ; the DB calls are a handful of quick writes.
     form = await request.form()
     with db.tx():
         for m in MODULES:

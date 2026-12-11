@@ -1,4 +1,4 @@
-"""Uploaded files, kept in the database: the host's disk is wiped on every deploy (Blobs.java).
+"""Uploaded files, kept in the database: the host's disk is wiped on every deploy.
 Only public files (post images, which the posting provider fetches) are served at /uploads;
 resumes and win files go out only through their checked routes."""
 from fastapi import Response

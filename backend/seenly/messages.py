@@ -1,5 +1,4 @@
-"""The chat between a client and the team, plus the team's messages to many clients at once (reminders, birthday wishes)
-(Messages.java)."""
+"""The chat between a client and the team, plus the team's messages to many clients at once (reminders, birthday wishes)."""
 import calendar
 import logging
 from datetime import date, datetime
@@ -17,7 +16,7 @@ def problem(body):
     return "A message can't be empty or over 2000 characters." if body is None or not body.strip() or len(body.strip()) > 2000 else None
 
 
-def open(student_id, as_client, mark_read):  # noqa: A001 - Java name
+def open(student_id, as_client, mark_read):  # noqa: A001 - shadows builtin
     """The whole thread, oldest first. mark_read: the other side's messages count as read (seen by the client, or
     handled by someone on the team who can reply; a view-only look mustn't clear "waiting for a reply")."""
     if mark_read:

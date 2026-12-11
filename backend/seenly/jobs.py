@@ -1,4 +1,4 @@
-"""Background jobs (Jobs.java) and the startup checks from SeenlyApplication.java. start() is called once by main.py."""
+"""Background jobs and the startup checks. start() is called once by main.py."""
 import logging
 from datetime import date, datetime, timedelta
 
@@ -134,7 +134,7 @@ def start():
     first_admin()
     if scheduler.running:
         return
-    # 5-field crontab; a Spring 6-field value (seconds first) from the Java app's env also works, its seconds dropped.
+    # 5-field crontab; a 6-field value (seconds first) also works, its seconds dropped.
     scheduler.add_job(daily, CronTrigger.from_crontab(" ".join(config.DAILY_CRON.split()[-5:]), timezone=TZ), id="daily")
     _every(auto_approve, 300, 30)
     _every(send_scheduled_messages, 60, 45)

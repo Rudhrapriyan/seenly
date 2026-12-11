@@ -1,4 +1,4 @@
-"""Sign-up, password links, email verification, the LinkedIn connect page and the notification bell (AccountController.java).
+"""Sign-up, password links, email verification, the LinkedIn connect page and the notification bell.
 Login and logout are in session.py."""
 from urllib.parse import quote
 import datetime
@@ -23,7 +23,7 @@ def signupForm(u=Depends(me_or_none), seenly_ref: str | None = Cookie(None)):
 
 
 def _profile(segment, linkedin_status):
-    # Payments.Profile(segment, company, jobTitle, experience, linkedinStatus, linkedinUrl), positional like the Java record.
+    # Payments.Profile(segment, company, jobTitle, experience, linkedinStatus, linkedinUrl), positional.
     return payments.Profile(segment, None, None, None, linkedin_status, None)
 
 

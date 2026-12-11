@@ -1,4 +1,4 @@
-"""For scripts/rewrite.py on the founder's laptop (BotController.java): it fetches posts with changes requested, has
+"""For scripts/rewrite.py on the founder's laptop: it fetches posts with changes requested, has
 Claude Code rewrite them, and sends the new text back. Off (404) unless SEENLY_BOT_TOKEN is set; every call needs that token.
 Mounted at /bot (not under /api), so the script's URLs are unchanged."""
 import hmac
@@ -33,6 +33,6 @@ def rewrite(id: int, authorization: str = Header(""), body: str = Form("")):
         admin = db.val("SELECT id FROM users WHERE role='admin' AND active ORDER BY id LIMIT 1")
         posts.rewrite(id, body.strip(), admin)
     except Problem as e:
-        # Java answered a refused rewrite with a page (200), which the script reports as "refused" and moves on.
+        # A refused rewrite is answered with a page (200), which the script reports as "refused" and moves on.
         return dict(ok=False, error=str(e))
     return dict(ok=True)

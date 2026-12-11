@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Head } from '../../components.jsx'
 
 export const path = '/error'
-export const layout = 'header' // like the Java page: no site footer
+export const layout = 'header' // no site footer
 
 export default function ErrorPage() {
   const [q] = useSearchParams()

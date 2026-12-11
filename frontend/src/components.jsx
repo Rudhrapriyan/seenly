@@ -1,4 +1,4 @@
-// The Thymeleaf fragments (fragments.html) as components. Same markup and class names, so site.css styles them as before.
+// Shared page pieces as components. Class names match site.css.
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { cap, fmt, money, post, usePage, useSession } from './api.jsx'

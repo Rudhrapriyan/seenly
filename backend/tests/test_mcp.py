@@ -1,6 +1,6 @@
-"""The MCP endpoint over HTTP, then every tool against the dev seed (McpTest.java).
+"""The MCP endpoint over HTTP, then every tool against the dev seed.
 Needs the dev database: SEENLY_DEV=1 DB_URL=mysql://localhost:3306/seenly_py .venv/bin/pytest tests/test_mcp.py
-The Java test rolled back; here the handlers commit, so the client it makes is deleted at the end."""
+The handlers commit, so the client it makes is deleted at the end."""
 import datetime
 import json
 import random

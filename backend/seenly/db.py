@@ -1,4 +1,4 @@
-"""Raw SQL helpers, the Python twin of Spring's JdbcClient.
+"""Raw SQL helpers.
 
 One connection per thread (FastAPI runs sync handlers in a thread pool), autocommit on.
 Placeholders are pymysql's: %s (positional) or %(name)s; a literal % in SQL is written %%.
@@ -19,7 +19,7 @@ _INT = {pymysql.constants.FIELD_TYPE.TINY, pymysql.constants.FIELD_TYPE.LONG, py
 
 class Cursor(pymysql.cursors.DictCursor):
     """Rows as dicts, with one-digit integer columns as True/False: TINYINT(1) flags and expressions like EXISTS(...) or
-    `x IS NULL`, which Java read with getBoolean. Without this React prints a stray "0" for {flag && ...}."""
+    `x IS NULL`, which are booleans. Without this React prints a stray "0" for {flag && ...}."""
 
     def _conv_row(self, row):
         r = super()._conv_row(row)
@@ -39,8 +39,8 @@ class Cursor(pymysql.cursors.DictCursor):
 def connect(database=None, multi=False):
     return pymysql.connect(**{**config.DB, **({"database": database} if database else {})}, autocommit=True,
                            charset="utf8mb4", cursorclass=Cursor,
-                           init_command="SET time_zone='+05:30'",  # every time in the app is IST, like the Java pool
-                           # FOUND_ROWS: an UPDATE reports matched rows, like the Java driver, not only changed ones.
+                           init_command="SET time_zone='+05:30'",  # every time in the app is IST
+                           # FOUND_ROWS: an UPDATE reports matched rows, not only changed ones.
                            client_flag=CLIENT.FOUND_ROWS | (CLIENT.MULTI_STATEMENTS if multi else 0))
 
 
@@ -91,7 +91,7 @@ def run(sql, *params):
 
 @contextlib.contextmanager
 def tx():
-    """Everything inside runs in one transaction on this thread's connection (Spring's @Transactional)."""
+    """Everything inside runs in one transaction on this thread's connection."""
     c = conn()
     if getattr(_local, "in_tx", False):
         yield

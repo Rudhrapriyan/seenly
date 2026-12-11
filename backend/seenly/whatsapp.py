@@ -1,4 +1,4 @@
-"""WhatsApp to the admin's own number via Meta's Cloud API (WhatsApp.java). With a template (body = one {{1}}) it arrives
+"""WhatsApp to the admin's own number via Meta's Cloud API. With a template (body = one {{1}}) it arrives
 any time; without one Meta only delivers free text inside a 24h window after you last messaged the bot."""
 import logging
 import re

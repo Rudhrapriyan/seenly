@@ -1,4 +1,4 @@
-"""Wins: what a client tells their writer (a certificate, a project, a score) (Wins.java). Append-only for the client, so the
+"""Wins: what a client tells their writer (a certificate, a project, a score). Append-only for the client, so the
 team sees every version. Also works out the streak, level and badges shown to the client.
 Files are UploadFiles; they are private blobs: never at /uploads, they go out only through the checked routes."""
 import re
@@ -107,7 +107,7 @@ def _real(files):
 def number(v):
     """A plain number from 0 to under a million with at most 2 decimals ("75%" counts as 75), or None."""
     s = re.sub(r"%$", "", v.strip()).strip()
-    if not re.fullmatch(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", s):  # what Java's BigDecimal parses
+    if not re.fullmatch(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", s):  # a plain decimal number
         return None
     try:
         n = Decimal(s)
@@ -146,7 +146,7 @@ def file_problem(f):
     return None if ok else f"{name} doesn't look like the file type it says it is."
 
 
-def list(student_id):  # noqa: A001 - Java name
+def list(student_id):  # noqa: A001 - shadows builtin
     """Newest first, each with its files, a display score and a status label."""
     wins = db.rows("""SELECT w.*, p.title post_title FROM wins w LEFT JOIN posts p ON p.id=w.post_id
         WHERE w.student_id=%s ORDER BY w.id DESC""", student_id)

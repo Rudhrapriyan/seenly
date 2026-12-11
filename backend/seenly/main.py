@@ -1,4 +1,4 @@
-"""The app: JSON API under /api (same paths as the Java app's pages), the built React app for everything else.
+"""The app: JSON API under /api (same paths as the pages), the built React app for everything else.
 Run: uvicorn seenly.main:app --port 8091   (SEENLY_DEV=1 adds the dev seed data and the dev encryption key)"""
 import contextlib
 import hashlib
@@ -15,7 +15,7 @@ from .web import Guard, install_errors
 
 DIST = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
-# (module, prefix). Bot and MCP keep their Java paths: scripts/rewrite.py and MCP clients call /bot/... and /mcp.
+# (module, prefix). Bot and MCP sit at the root: scripts/rewrite.py and MCP clients call /bot/... and /mcp.
 ROUTERS = [("session", "/api"), ("public", "/api"), ("account", "/api"), ("portal", "/api/app"), ("admin", "/api/admin"), ("admin2", "/api/admin"),
            ("bot", "/bot"), ("mcp", "")]
 
@@ -53,7 +53,7 @@ for name, prefix in ROUTERS:
             raise
         continue
     app.include_router(mod.r, prefix=prefix)
-    if hasattr(mod, "raw"):  # non-JSON paths at their Java URLs: /r/CODE, robots.txt, sitemap.xml, file downloads
+    if hasattr(mod, "raw"):  # non-JSON paths: /r/CODE, robots.txt, sitemap.xml, file downloads
         app.include_router(mod.raw)
 
 

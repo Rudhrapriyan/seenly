@@ -1,4 +1,4 @@
-"""The public site (PublicController.java): home, try, pricing, how it works, FAQ, privacy, terms, the enquiry form,
+"""The public site: home, try, pricing, how it works, FAQ, privacy, terms, the enquiry form,
 the referral link /r/CODE, the plan-view beacon, robots.txt and sitemap.xml. /healthz lives in main.py."""
 import json
 import re
@@ -42,7 +42,7 @@ def common():
     (limited seats first, then a dated offer)."""
     ps = plans.for_sale()
     live = [p for p in ps if p["offer_live"] and not p["sold_out"]]
-    live.sort(key=lambda p: p["seats_left"] is None)  # stable, like Java's sorted()
+    live.sort(key=lambda p: p["seats_left"] is None)  # stable sort
     return dict(plans=ps, addon=dict(posts=payments.addon_posts(), price=payments.addon_price()), offer=live[0] if live else None)
 
 

@@ -4,7 +4,7 @@ import { Form } from '../../api.jsx'
 import { Head } from '../../components.jsx'
 
 export const path = '/forgot-password'
-export const layout = 'header' // like the Java page: no site footer
+export const layout = 'header' // no site footer
 
 export default function ForgotPassword() {
   const [q] = useSearchParams()

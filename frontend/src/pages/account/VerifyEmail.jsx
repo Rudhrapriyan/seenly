@@ -4,7 +4,7 @@ import { Form, usePage } from '../../api.jsx'
 import { Head, Password } from '../../components.jsx'
 
 export const path = '/verify-email'
-export const layout = 'header' // like the Java page: no site footer
+export const layout = 'header' // no site footer
 
 export default function VerifyEmail({ data }) {
   const { flash } = usePage()
